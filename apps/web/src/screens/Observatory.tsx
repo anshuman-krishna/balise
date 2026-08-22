@@ -136,7 +136,7 @@ export function Observatory() {
     tFr.observatory.headers.footprint,
     tFr.observatory.headers.grade,
     tFr.observatory.headers.kb,
-    tFr.observatory.headers.trend,
+    fill(tFr.observatory.headers.trend, { days: obs.sweepDays }),
     tFr.observatory.headers.hosting,
     tFr.observatory.headers.declaration,
     tFr.observatory.headers.agency,
@@ -277,7 +277,7 @@ export function Observatory() {
               unchecked: corpusCanon.hostingUnchecked,
             })}
             <br />
-            {tFr.observatory.footerTrend}
+            {fill(tFr.observatory.footerTrend, { days: obs.sweepDays })}
           </div>
         </div>
       </div>

@@ -26,7 +26,7 @@ export const CANON_CONFIG_SOURCE = `# balise.yml · sevre-et-loire.fr · pack rg
 version: 1
 service: portail-metropolitain
 runs: 5
-profiles: [desktop-fibre, mobile-4g]
+profiles: [mobile-4g]
 reference_model: swd@4.0
 # deltas below the computed noise floor are never failures
 noise_floor: auto

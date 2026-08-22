@@ -1,7 +1,7 @@
 import type { Confidence, MetricId, Unit } from '@balise/schemas';
 import { classifyDelta } from '@balise/measure-core';
 import { estimateMeasured, REFERENCE_MODEL_ID } from './carbon-canon-source';
-import { canonFloor, canonMetric } from './measurement-canon-source';
+import { canonAggregationAt, canonFloor, canonMetric } from './measurement-canon-source';
 import { buildCriteriaCanon } from './criteria-canon-source';
 import { CONTRACT } from '../src/lib/contract-terms';
 import { latestEntryAt } from '../src/lib/declaration-view';
@@ -328,12 +328,36 @@ function trendOf(engagement: AuthoredEngagement) {
     { ...shared, median: metric.median, mad: metric.mad, min: metric.min, max: metric.max },
     metric.floor,
   );
+  const oldestAt = new Date(oldest.at);
   return {
     classification: delta.classification,
     before: delta.before,
     after: delta.after,
     periods: metric.history.length,
+    /**
+     * the days the history behind this trend covers. the column above it read
+     * `TENDANCE 90 J` over aggregations that carried no date, and what the
+     * register retains is a good deal shorter than a quarter.
+     */
+    spanDays: Math.round(
+      (canonAggregationAt(aggregationId).getTime() - oldestAt.getTime()) / 86_400_000,
+    ),
   };
+}
+
+/**
+ * the one span every trend on the tracker covers. they all read the service
+ * scenario, so a column header can state it; two spans in one column would be
+ * two different claims printed once.
+ */
+function trendSpanDays(engagements: readonly { trend: { spanDays: number } | null }[]): number {
+  const spans = new Set(
+    engagements.map((entry) => entry.trend?.spanDays).filter((days): days is number => days !== undefined),
+  );
+  if (spans.size !== 1) {
+    throw new Error(`the tracker's trend column would state ${spans.size} different spans`);
+  }
+  return [...spans][0]!;
 }
 
 function build(engagement: AuthoredEngagement) {
@@ -370,6 +394,8 @@ export function buildEngagementCanon() {
     /** reporting periods closed, and reports the register holds against them. */
     periodsElapsed: periodsElapsed(),
     reportsDelivered: reportsDelivered(),
+    /** the span the trend column states, from the history it draws. */
+    trendSpanDays: trendSpanDays(engagements),
     /** the definition, published with the numbers it produced. */
     headroomDefinitionFr:
       "Marge = (seuil - valeur mesurée) / seuil. Le dénominateur est le seuil signé, jamais la valeur mesurée.",

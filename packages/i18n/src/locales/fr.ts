@@ -166,7 +166,7 @@ export const fr: Catalog = {
       dispersionHigh: 'dispersion élevée · {varied} relevés sur {total} ont varié',
     },
     trend: {
-      title: 'OCTETS TRANSFÉRÉS · 30 JOURS · DÉPLOIEMENTS',
+      title: 'OCTETS TRANSFÉRÉS · {days} JOURS · DÉPLOIEMENTS',
       journeyLabel: 'parcours : {journey}',
       medianMad: 'médiane · MAD {mad}',
       budgetLabel: 'BUDGET {value} Ko',
@@ -629,7 +629,7 @@ export const fr: Catalog = {
       seuil: 'SEUIL',
       actuel: 'ACTUEL',
       headroom: 'MARGE',
-      trend: 'TENDANCE 90 J',
+      trend: 'TENDANCE {days} J',
       status: 'STATUT',
     },
     statuses: {
@@ -656,7 +656,7 @@ export const fr: Catalog = {
     summary: {
       breaches: 'DÉPASSEMENTS',
       staleDecl: 'DÉCL. PÉRIMÉES',
-      deadlines: 'ÉCHÉANCES 30 J',
+      deadlines: 'ÉCHÉANCES {days} J',
     },
     headers: {
       service: 'SERVICE',
@@ -885,7 +885,7 @@ export const fr: Catalog = {
       footprint: 'EMPREINTE / VISITE',
       grade: 'NOTE',
       kb: 'KB',
-      trend: 'TEND. 90J',
+      trend: 'TEND. {days}J',
       hosting: 'HÉBERG.',
       declaration: 'DÉCLARATION',
       agency: 'AGENCE',
@@ -907,7 +907,7 @@ export const fr: Catalog = {
     footerHosting:
       "Hébergement vérifié auprès de la Green Web Foundation pour {verified} services sur {total} ; {unchecked} n'ont jamais été vérifiés et leur estimation ne porte aucun crédit d'hébergement.",
     footerTrend:
-      "La tendance compare deux mesures à quatre-vingt-dix jours d'écart, lues contre le plancher de bruit du scénario. Sous le plancher, aucun mouvement n'est une évolution.",
+      "La tendance compare deux mesures à {days} jours d'écart, lues contre le plancher de bruit du scénario. Sous le plancher, aucun mouvement n'est une évolution.",
     filteredFooter: '{shown} services sur {total} correspondent au filtre.',
     emptyTitle: 'Aucun service ne correspond',
     emptyBody:

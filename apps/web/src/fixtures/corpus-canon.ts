@@ -82,6 +82,7 @@ export const corpusCanon = {
         "source": "recorded"
       },
       "scenarioId": "corpus:craonnais.fr",
+      "priorScenarioId": "corpus:craonnais.fr:prior",
       "measured": {
         "transferredBytes": 210000,
         "requestCount": 18,
@@ -136,6 +137,7 @@ export const corpusCanon = {
         "source": "assessed"
       },
       "scenarioId": "corpus:mairie-lanvaux.fr",
+      "priorScenarioId": "corpus:mairie-lanvaux.fr:prior",
       "measured": {
         "transferredBytes": 318000,
         "requestCount": 26,
@@ -190,6 +192,7 @@ export const corpusCanon = {
         "source": "assessed"
       },
       "scenarioId": "corpus:ville-de-plessac.fr",
+      "priorScenarioId": "corpus:ville-de-plessac.fr:prior",
       "measured": {
         "transferredBytes": 402000,
         "requestCount": 34,
@@ -244,6 +247,7 @@ export const corpusCanon = {
         "source": "assessed"
       },
       "scenarioId": "corpus:musees-selo.fr",
+      "priorScenarioId": "corpus:musees-selo.fr:prior",
       "measured": {
         "transferredBytes": 604000,
         "requestCount": 44,
@@ -298,6 +302,7 @@ export const corpusCanon = {
         "source": "assessed"
       },
       "scenarioId": "corpus:prefecture-arvor.fr",
+      "priorScenarioId": "corpus:prefecture-arvor.fr:prior",
       "measured": {
         "transferredBytes": 712000,
         "requestCount": 48,
@@ -352,6 +357,7 @@ export const corpusCanon = {
         "source": "assessed"
       },
       "scenarioId": "corpus:sevre-et-loire.fr",
+      "priorScenarioId": "corpus:sevre-et-loire.fr:prior",
       "measured": {
         "transferredBytes": 842000,
         "requestCount": 52,
@@ -406,6 +412,7 @@ export const corpusCanon = {
         "source": "recorded"
       },
       "scenarioId": "corpus:bibliotheques-selo.fr",
+      "priorScenarioId": "corpus:bibliotheques-selo.fr:prior",
       "measured": {
         "transferredBytes": 980000,
         "requestCount": 61,
@@ -460,6 +467,7 @@ export const corpusCanon = {
         "source": "recorded"
       },
       "scenarioId": "corpus:eau-selo.fr",
+      "priorScenarioId": "corpus:eau-selo.fr:prior",
       "measured": {
         "transferredBytes": 1246000,
         "requestCount": 58,
@@ -514,6 +522,7 @@ export const corpusCanon = {
         "source": "assessed"
       },
       "scenarioId": "corpus:ars-bretagne.fr",
+      "priorScenarioId": "corpus:ars-bretagne.fr:prior",
       "measured": {
         "transferredBytes": 1588000,
         "requestCount": 74,
@@ -568,6 +577,7 @@ export const corpusCanon = {
         "source": "recorded"
       },
       "scenarioId": "corpus:transports-selo.fr",
+      "priorScenarioId": "corpus:transports-selo.fr:prior",
       "measured": {
         "transferredBytes": 2184000,
         "requestCount": 96,
@@ -622,6 +632,7 @@ export const corpusCanon = {
         "source": "recorded"
       },
       "scenarioId": "corpus:chu-armorique.fr",
+      "priorScenarioId": "corpus:chu-armorique.fr:prior",
       "measured": {
         "transferredBytes": 3062000,
         "requestCount": 118,
@@ -673,6 +684,7 @@ export const corpusCanon = {
         "source": "assessed"
       },
       "scenarioId": "corpus:portail-arvor.fr",
+      "priorScenarioId": "corpus:portail-arvor.fr:prior",
       "measured": {
         "transferredBytes": 4418000,
         "requestCount": 142,

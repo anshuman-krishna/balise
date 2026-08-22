@@ -140,6 +140,8 @@ function buildService(service: CorpusService) {
         ? { pct: AUDITED_RGESN_PCT, source: 'assessed' as const }
         : { pct: service.rgesnPct, source: 'recorded' as const },
     scenarioId: id,
+    /** the sweep this one is compared against, so the index can date the gap. */
+    priorScenarioId: corpusPriorId(service.domain),
     measured,
     confidence,
     sampleCount: canonMetric(id, 'transferred_bytes').sampleCount,

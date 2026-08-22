@@ -21,6 +21,15 @@ import {
 } from '@balise/measure-core';
 import { BASELINE_CAPTURE, CANDIDATE_CAPTURE, SCAN_CAPTURE } from './capture-canon-source';
 import { CORPUS_SERVICES, corpusPriorId, corpusScenarioId, type CorpusService } from './corpus-services';
+import {
+  RUN_SERIES,
+  cadenceOf,
+  cycleInterval,
+  latestRunOf,
+  runAt,
+  scenarioOfRun,
+  type RegisterScenario,
+} from '../src/lib/run-series';
 
 /**
  * every median, dispersion, noise floor and confidence grade the application
@@ -124,6 +133,13 @@ export interface AggregationSpec {
   capture?: RawCapture;
 }
 
+export interface Timing {
+  /** the moment of each published aggregation, in the order they are declared. */
+  at: readonly Date[];
+  /** ms between two aggregations of this scenario, for dating its history. */
+  cadenceMs: number;
+}
+
 export interface ScenarioSpec {
   id: string;
   label: string;
@@ -138,6 +154,14 @@ export interface ScenarioSpec {
   coverage?: boolean;
   /** what the scenario settles at. the history is drawn from this. */
   metrics: Spreads;
+  /**
+   * where this scenario sits in time. an aggregation is a register entry, so
+   * its moment is that entry's; the history behind it steps back at the rate
+   * the runner comes back round to the scenario. nothing here is a date typed
+   * to suit a label: the two surfaces that printed a span were reading `17 JUL`
+   * and `90 J` off nothing at all.
+   */
+  timing: Timing;
   /** aggregations before the ones published here. below the minimum there is no floor. */
   historyCount: number;
   /** what past aggregations measured around, oldest first, where the history is a story. */
@@ -262,8 +286,32 @@ function fingerprintFor(spec: ScenarioSpec): EnvironmentFingerprint {
   });
 }
 
+/**
+ * the moment of each historical aggregation, oldest first: the cadence stepped
+ * back from the first aggregation the scenario publishes, because the history
+ * is the run-up to it.
+ */
+function historyMoments(spec: ScenarioSpec): Date[] {
+  const first = spec.timing.at[0];
+  if (first === undefined) throw new Error(`scenario ${spec.id} publishes no aggregation`);
+  if (spec.historyCount > 0 && spec.timing.cadenceMs <= 0) {
+    throw new Error(`scenario ${spec.id} has history and no cadence to date it at`);
+  }
+  return Array.from(
+    { length: spec.historyCount },
+    (_, index) =>
+      new Date(first.getTime() - spec.timing.cadenceMs * (spec.historyCount - index)),
+  );
+}
+
 function buildScenario(spec: ScenarioSpec) {
   const history = buildHistory(spec);
+  const moments = historyMoments(spec);
+  if (spec.timing.at.length !== spec.aggregations.length) {
+    throw new Error(
+      `scenario ${spec.id} publishes ${spec.aggregations.length} aggregations and ${spec.timing.at.length} moments`,
+    );
+  }
 
   // one floor per metric, from the scenario's history. every aggregation the
   // scenario publishes is read against it.
@@ -276,7 +324,7 @@ function buildScenario(spec: ScenarioSpec) {
     floors.set(shareId, computeNoiseFloor(history, shareId));
   }
 
-  const aggregations = spec.aggregations.map((aggregation) => {
+  const aggregations = spec.aggregations.map((aggregation, aggregationIndex) => {
     const runs = buildMetricSets(
       aggregation.metrics ?? spec.metrics,
       spec.pass,
@@ -304,9 +352,15 @@ function buildScenario(spec: ScenarioSpec) {
         }),
         ...(kept
           ? {
-              history: history.map((past) => {
+              history: history.map((past, index) => {
                 const at = past.metrics.find((candidate) => candidate.metricId === metric.metricId)!;
-                return { median: at.median, low: at.min, high: at.max, mad: at.mad };
+                return {
+                  at: moments[index]!.toISOString(),
+                  median: at.median,
+                  low: at.min,
+                  high: at.max,
+                  mad: at.mad,
+                };
               }),
             }
           : {}),
@@ -317,6 +371,7 @@ function buildScenario(spec: ScenarioSpec) {
       id: aggregation.id,
       scenarioId: spec.id,
       label: aggregation.label,
+      at: spec.timing.at[aggregationIndex]!.toISOString(),
       pass: spec.pass,
       sampleCount: aggregate.sampleCount,
       fingerprintStable: aggregation.fingerprintStable,
@@ -331,6 +386,8 @@ function buildScenario(spec: ScenarioSpec) {
       label: spec.label,
       pass: spec.pass,
       historyCount: spec.historyCount,
+      /** ms between two aggregations of this scenario, so a span is arithmetic. */
+      cadenceMs: spec.timing.cadenceMs,
       fingerprint: fingerprintFor(spec),
       aggregationIds: spec.aggregations.map((aggregation) => aggregation.id),
     },
@@ -341,6 +398,41 @@ function buildScenario(spec: ScenarioSpec) {
 // ---------------------------------------------------------------------------
 // the scenarios
 // ---------------------------------------------------------------------------
+
+const ROUTE: RegisterScenario = '/demarches/acte-naissance';
+const JOURNEY: RegisterScenario = 'journey:demande-acte';
+
+/** the two runs the comparison holds. both are runs of the route, or this throws. */
+const BASELINE_RUN = routeRun(4790);
+const CANDIDATE_RUN = routeRun(RUN_SERIES.count);
+
+function routeRun(number: number): number {
+  if (scenarioOfRun(number) !== ROUTE) {
+    throw new Error(`run #${number} measured ${scenarioOfRun(number)}, not ${ROUTE}`);
+  }
+  return number;
+}
+
+/**
+ * the free scan is a stranger's page measured once on request. it is not in
+ * the register and has no cadence, so its moment is authored: it is the one
+ * measurement here that no chain records.
+ */
+const SCAN_AT = new Date('2026-08-15T11:20:00.000Z');
+
+/**
+ * the public index compares each service against the sweep ninety days before
+ * it. that gap is what the trend column on the observatory states, and it is
+ * the only place a ninety-day span in this product is real.
+ */
+const CORPUS_SWEEP_DAYS = 90;
+
+/**
+ * how often the index measures a corpus service between sweeps. a floor needs
+ * twenty aggregations behind it, so an index that only measured every ninety
+ * days would carry five years of history to report one trend.
+ */
+const CORPUS_CADENCE_MS = 24 * 3_600_000;
 
 /**
  * what the journey measured around, aggregation by aggregation, oldest first.
@@ -363,6 +455,9 @@ const SCENARIOS: readonly ScenarioSpec[] = [
     // and moves js_execution_ms, so it is not carried on the scenario that
     // runs several times a day.
     throttleProfile: 'mobile-4g',
+    // the median over the service is published when a pass across its
+    // scenarios completes, which is one rotation of the runner.
+    timing: { at: [new Date(RUN_SERIES.lastAt)], cadenceMs: cycleInterval() },
     historyCount: 24,
     // the contractual engagements are read against this scenario, and a
     // quarterly tracker draws the movement of the thing it holds. the history
@@ -392,6 +487,10 @@ const SCENARIOS: readonly ScenarioSpec[] = [
     // environment from the service median and is never compared to it.
     throttleProfile: 'mobile-4g',
     coverage: true,
+    timing: {
+      at: [runAt(BASELINE_RUN), runAt(CANDIDATE_RUN)],
+      cadenceMs: cadenceOf(ROUTE),
+    },
     historyCount: 24,
     metrics: fromCapture(BASELINE_CAPTURE, {
       transferred_bytes: 12_000,
@@ -401,10 +500,10 @@ const SCENARIOS: readonly ScenarioSpec[] = [
       third_party_bytes: 4_000,
     }),
     aggregations: [
-      { id: 'baseline', label: '#4790 · main', runCount: 5, fingerprintStable: true },
+      { id: 'baseline', label: `#${BASELINE_RUN} · main`, runCount: 5, fingerprintStable: true },
       {
         id: 'candidate',
-        label: '#4812 · pr/412',
+        label: `#${CANDIDATE_RUN} · pr/412`,
         runCount: 5,
         fingerprintStable: true,
         capture: CANDIDATE_CAPTURE,
@@ -420,9 +519,13 @@ const SCENARIOS: readonly ScenarioSpec[] = [
   },
   {
     id: 'journey-demande-acte',
-    label: 'journey:demande-acte',
+    label: JOURNEY,
     pass: 'cold',
     throttleProfile: 'mobile-4g',
+    timing: {
+      at: [runAt(latestRunOf(JOURNEY))],
+      cadenceMs: cadenceOf(JOURNEY),
+    },
     historyCount: JOURNEY_HISTORY_BYTES.length,
     metrics: {
       transferred_bytes: { centre: 1_258_000, spread: 24_000 },
@@ -448,6 +551,7 @@ const SCENARIOS: readonly ScenarioSpec[] = [
     // a stranger's page, measured once. coverage is not captured, which is why
     // the scan's unexecuted-byte findings come back withheld rather than zero.
     throttleProfile: 'mobile-4g',
+    timing: { at: [SCAN_AT], cadenceMs: 0 },
     historyCount: 0,
     metrics: fromCapture(SCAN_CAPTURE, {
       transferred_bytes: 0,
@@ -518,12 +622,19 @@ function corpusScenario(service: CorpusService): ScenarioSpec {
     // the index compares twelve services, so all twelve are measured in one
     // environment. a rank across two profiles would rank the profiles.
     throttleProfile: 'mobile-4g',
+    timing: {
+      at: [
+        new Date(Date.parse(RUN_SERIES.lastAt) - CORPUS_SWEEP_DAYS * 86_400_000),
+        new Date(RUN_SERIES.lastAt),
+      ],
+      cadenceMs: CORPUS_CADENCE_MS,
+    },
     historyCount: service.historyCount,
     metrics,
     aggregations: [
       {
         id: corpusPriorId(service.domain),
-        label: `${service.domain} · j-90`,
+        label: `${service.domain} · j-${CORPUS_SWEEP_DAYS}`,
         runCount: 5,
         fingerprintStable: true,
         metrics: {
@@ -543,6 +654,7 @@ export function buildMeasurementCanon() {
   const built = [...SCENARIOS, ...CORPUS_SERVICES.map(corpusScenario)].map(buildScenario);
   return {
     scalingFactor: PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR,
+    corpusSweepDays: CORPUS_SWEEP_DAYS,
     minHistory: NOISE_FLOOR_MIN_HISTORY,
     runOffsets: RUN_OFFSETS,
     scenarios: built.map((entry) => entry.scenario),
@@ -570,6 +682,15 @@ export function canonMetric(aggregationId: string, metricId: MetricId): CanonMet
     throw new Error(`aggregation "${aggregationId}" measured no ${metricId}`);
   }
   return found;
+}
+
+/** when an aggregation was measured, for the generators that state a span. */
+export function canonAggregationAt(aggregationId: string): Date {
+  const aggregation = BUILT.aggregations.find((entry) => entry.id === aggregationId);
+  if (aggregation === undefined) {
+    throw new Error(`the measurement canon holds no aggregation "${aggregationId}"`);
+  }
+  return new Date(aggregation.at);
 }
 
 /**

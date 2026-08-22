@@ -66,9 +66,47 @@ export function kb(bytes: number): number {
 }
 
 export interface TrendPoint {
+  /** the moment the aggregation was measured. a trend without one states a span it cannot hold. */
+  at: Date;
   median: number;
   low: number;
   high: number;
+}
+
+/** when an aggregation was measured, from the register's run series. */
+export function aggregationAt(id: string): Date {
+  return new Date(aggregation(id).at);
+}
+
+export interface MeasuredSpan {
+  from: Date;
+  to: Date;
+  /** whole calendar days, for a label that names a period. */
+  days: number;
+}
+
+export function spanOf(points: readonly { at: Date }[]): MeasuredSpan | null {
+  const first = points[0];
+  const last = points.at(-1);
+  if (first === undefined || last === undefined) return null;
+  return {
+    from: first.at,
+    to: last.at,
+    days: Math.round((last.at.getTime() - first.at.getTime()) / 86_400_000),
+  };
+}
+
+/**
+ * the span the whole kept history of a metric covers, oldest aggregation to
+ * the published one. the contract tracker's trend column named ninety days
+ * over a history nothing dated, and this is what it actually holds.
+ */
+export function historySpan(aggregationId: string, metricId: MetricId): MeasuredSpan | null {
+  const current = metric(aggregationId, metricId);
+  const history = current.history ?? [];
+  const oldest = history[0];
+  if (oldest === undefined) return null;
+  return spanOf([{ at: new Date(oldest.at) }, { at: aggregationAt(aggregationId) }]);
 }
 
 /**
@@ -82,8 +120,18 @@ export function trendPoints(aggregationId: string, metricId: MetricId, count: nu
   const history = current.history ?? [];
   const past: readonly CanonHistoryPoint[] = history.slice(Math.max(0, history.length - (count - 1)));
   return [
-    ...past.map((point) => ({ median: kb(point.median), low: kb(point.low), high: kb(point.high) })),
-    { median: kb(current.median), low: kb(current.min), high: kb(current.max) },
+    ...past.map((point) => ({
+      at: new Date(point.at),
+      median: kb(point.median),
+      low: kb(point.low),
+      high: kb(point.high),
+    })),
+    {
+      at: aggregationAt(aggregationId),
+      median: kb(current.median),
+      low: kb(current.min),
+      high: kb(current.max),
+    },
   ];
 }
 

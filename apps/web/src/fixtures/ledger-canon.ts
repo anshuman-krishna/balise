@@ -7,7 +7,7 @@ import type { LedgerEntry } from '@balise/schemas';
 export const ledgerCanon = {
   organizationId: "org_atelier_sextant",
   entryCount: 4821,
-  merkleRoot: "86a59c5e0b86bee3e6c69cc4ac703222b72aff10531b84f48eec2f5698e71705",
+  merkleRoot: "14656f7ee02b81211f49a926076098703aea6d69ee2d6959c2e95ac1a88caca1",
   anchoredAt: "2026-08-15T04:00:00.000Z",
   /** the runs the register retains, which is what "measured since" counts. */
   runs: {"count":4812,"firstAt":"2026-03-03T09:00:00.000Z","lastAt":"2026-08-15T14:02:41.000Z"},
@@ -56,8 +56,8 @@ export const ledgerCanon = {
     "sequence": 4819,
     "createdAt": "2026-08-15T14:02:41.000Z",
     "payloadHash": "c75a770cf93f18a9593ea0836c7eccddf37f67097be34cf25f092586cbf3c801",
-    "prevHash": "bfa88adedf4df063882edca282595740dd76cab1e4a44e5d301cc092ab418015",
-    "entryHash": "8ec4b0aa694aaf334772379a0e41340be99470cc792a4fe68ceab4a0c8479b5e"
+    "prevHash": "f0a4ef046d33f6f2ade361407755129c50a26b2e7db9896f1f3189efda55c517",
+    "entryHash": "de711707309568ad8fb759e8a9ad29599a780a98cb39f5d95becc6e546180356"
   },
   {
     "organizationId": "org_atelier_sextant",
@@ -66,16 +66,16 @@ export const ledgerCanon = {
     "payload": {
       "runId": "#4790",
       "scenario": "/demarches/acte-naissance",
-      "profile": "desktop-fibre",
+      "profile": "mobile-4g",
       "pass": "cold",
       "runs": 5,
       "methodologyVersion": "v1.2"
     },
     "sequence": 4795,
     "createdAt": "2026-08-14T19:54:47.348Z",
-    "payloadHash": "2f05d22583006d47c53d91c4dee8667e28e541ec91262355ecc9b2a3e32f291d",
-    "prevHash": "23a9cf7cf1676dcae7245e52c88c3ddc9ce0a408347d4d6cb2122e08d228ed0b",
-    "entryHash": "e5537c8f2ff9062daf3bc92dbe38d1aa1ecbdf11cf97fa25d4178712897844af"
+    "payloadHash": "93a09092f04ceee46feef75dcc2f543ba86079ac456ff242cf74fc1f9f7b0e01",
+    "prevHash": "73798fff2c5e30f46af24c26ad61296ceed376122fdcbb4e3830caf08e346e0f",
+    "entryHash": "c817a58c534a9866ca19e216cc1ce74ded4bb0550619559026f3fa63c321d707"
   },
   {
     "organizationId": "org_atelier_sextant",
@@ -83,17 +83,17 @@ export const ledgerCanon = {
     "refId": "run_4612",
     "payload": {
       "runId": "#4612",
-      "scenario": "/accueil",
-      "profile": "desktop-fibre",
+      "scenario": "/demarches/acte-naissance",
+      "profile": "mobile-4g",
       "pass": "cold",
       "runs": 5,
       "methodologyVersion": "v1.2"
     },
     "sequence": 4616,
     "createdAt": "2026-08-08T17:12:44.159Z",
-    "payloadHash": "835fa0cf06851fe96842fd5fa9603ec1b4e232e9ad76b36ef92d355f02d891af",
-    "prevHash": "3ba677ef66d3e74e6cba440baeaf3759ea3d7e44a2709a27bbab593888781de7",
-    "entryHash": "b603c68b45ce38eb5e2ba8f5ce433f5767390ac16f28b702e65dc9165857456f"
+    "payloadHash": "14f289c3e264aa4020f666e8f5a19bb95a0bb10ae62c1e9f138d6107c00195b0",
+    "prevHash": "1833ae1631878b24645a3d06158bf4f2416ac9991229d07ce29ef73e0804b128",
+    "entryHash": "051f069fadd9c92dbbcaba77b4b8987500124abe4d518d9f81ddb55b70a87958"
   },
   {
     "organizationId": "org_atelier_sextant",
@@ -110,8 +110,8 @@ export const ledgerCanon = {
     "sequence": 3907,
     "createdAt": "2026-07-15T09:40:00.000Z",
     "payloadHash": "a65a26d38bada4097b778b31ad1994a1175e078dbff5fff6c4007b6a238e8985",
-    "prevHash": "f2d8c2d5c128ae77fe3b24beff5ace77b4f8838ef462d99d94147795f9976899",
-    "entryHash": "8d6a718455d3bb4fa1b743c51b4c03cb4a52a816216cf76cb742474c83c2d257"
+    "prevHash": "759501abfd2864cefde72f9a6818878961925b777273e6c9a282c46e313d0d30",
+    "entryHash": "a13b5360c64324a05d2825bcc228208d852b2a6e5a8ee30f6875c3de178f22e1"
   },
   {
     "organizationId": "org_atelier_sextant",
@@ -128,8 +128,8 @@ export const ledgerCanon = {
     "sequence": 4820,
     "createdAt": "2026-08-15T15:20:08.000Z",
     "payloadHash": "e980bf33f5bef0ae554d87bb984f56d7f298e28789706341993d829c97240d7a",
-    "prevHash": "8ec4b0aa694aaf334772379a0e41340be99470cc792a4fe68ceab4a0c8479b5e",
-    "entryHash": "cfb4356cd83b366558291d9bac8cef72f9a36fe6210f442c42c3fa52ccd5b693"
+    "prevHash": "de711707309568ad8fb759e8a9ad29599a780a98cb39f5d95becc6e546180356",
+    "entryHash": "c00e20717d9d5f2c0e85616ac15451fd220f1820ed8a58f4e29ce2a6e47dd474"
   },
   {
     "organizationId": "org_atelier_sextant",
@@ -144,8 +144,8 @@ export const ledgerCanon = {
     "sequence": 20,
     "createdAt": "2026-03-04T00:00:00.000Z",
     "payloadHash": "37fc04fc36a13a9d3004b9167a53358a9e5346df86052d497077a5e4d3f76979",
-    "prevHash": "5912038027a289b2b13522d295efc23e5edd5a76b3f204f199ca1718c568415b",
-    "entryHash": "384e81546b715fbb5a2340059823db58574bbea0fcb61ed64f30512f9f1140bb"
+    "prevHash": "e143d0b2cc74efee33e60b9dce2a9d062f3abf2a6640c0ad66dd3b29ba68228a",
+    "entryHash": "6792cf8e8d521a3df3e636c965a44ae29879d3454676772b8b277d56580cfe4a"
   },
   {
     "organizationId": "org_atelier_sextant",
@@ -160,8 +160,8 @@ export const ledgerCanon = {
     "sequence": 254,
     "createdAt": "2026-03-12T00:00:00.000Z",
     "payloadHash": "48782bf2206dc8a01ebbb276fcc955b398c4de65fed3508645dac0b79ffbf97c",
-    "prevHash": "d61d52f6589094ce35924bc5b745d5a09bd8562399eb5c2d3553ca8d1273d99d",
-    "entryHash": "f42dae04c9dd3eefb7c2ee14dc7f2cff8876a304ebc484836eee10adb04c660d"
+    "prevHash": "25985591d588aafa19cb64d07d7fa1637495d7e8745685345ed03e2e6d4759c4",
+    "entryHash": "eb98085d677b0e3846abe1272c3b4c5b13e1035e2af9bb62e96a50a78ba3f459"
   },
   {
     "organizationId": "org_atelier_sextant",
@@ -176,8 +176,8 @@ export const ledgerCanon = {
     "sequence": 4801,
     "createdAt": "2026-08-15T00:00:00.000Z",
     "payloadHash": "7b0eeb929df4f775096c469f542ae937b027e36eb65c2a05507c65b1544b3bf8",
-    "prevHash": "ffd51463a6658a46d9c0170d9835788c2d3c7fe3fb6f29dc13cb8b5581f199e7",
-    "entryHash": "b6ff321bc9b4e8fe80db9e98a1df048d0fcf70d47f42333c5ad4afba8b4f7e4d"
+    "prevHash": "ef3a1709cedee826002b4f053237e5e1c960537cb9b019268c03c27f2c096064",
+    "entryHash": "7a262f4a6f6039b3c9282b3d7db5b20b8f48b6608ae8c6cd446ed3a8a1983309"
   },
   {
     "organizationId": "org_atelier_sextant",
@@ -192,8 +192,8 @@ export const ledgerCanon = {
     "sequence": 3704,
     "createdAt": "2026-07-08T11:05:00.000Z",
     "payloadHash": "5bf30bfdc5f5ad6b540b1c1766726f9f992d3770f17a407511a5a271d6e71682",
-    "prevHash": "3fdd6445142e38db9d8b75030b89b8f5d865334db34a1ece0a5ffb7ecce5eb1c",
-    "entryHash": "102ae1927d6c5e26efe9c6065c07db3fa8077ee950da148ba2a5b9fd25a2f726"
+    "prevHash": "dfc002c7bf50d6b6aafffcf1eab75f9159ec26c307a468bb918a3a2c92fd1a1e",
+    "entryHash": "26444bd0e9fe45b4d4fc17051de394476208e6f40715320c7f1186582b7226af"
   },
   {
     "organizationId": "org_atelier_sextant",
@@ -208,8 +208,8 @@ export const ledgerCanon = {
     "sequence": 4796,
     "createdAt": "2026-08-14T20:30:47.348Z",
     "payloadHash": "58f7607f8714c3c60cfc16629d0b49be70bc185ce4741594abb6b2763ec7a29e",
-    "prevHash": "e5537c8f2ff9062daf3bc92dbe38d1aa1ecbdf11cf97fa25d4178712897844af",
-    "entryHash": "c1f57a039cbdf21939713d27ecd62d91d9e41f6f18b1c8c57c3b1685e4e3101b"
+    "prevHash": "c817a58c534a9866ca19e216cc1ce74ded4bb0550619559026f3fa63c321d707",
+    "entryHash": "59e67456039c06bbdcd6e97ebf8acff0379554d6fbf04b575445e874aa184d6c"
   },
   {
     "organizationId": "org_atelier_sextant",
@@ -224,8 +224,8 @@ export const ledgerCanon = {
     "sequence": 4617,
     "createdAt": "2026-08-08T17:59:44.159Z",
     "payloadHash": "622d0460b5bb6298ab62cd5fb42948879bab213be0ff336d6b136f9080f86a61",
-    "prevHash": "b603c68b45ce38eb5e2ba8f5ce433f5767390ac16f28b702e65dc9165857456f",
-    "entryHash": "3de94127cc5488a85c6e204eb4d9df34971a1f22310f94606c48b9f9e5380ecd"
+    "prevHash": "051f069fadd9c92dbbcaba77b4b8987500124abe4d518d9f81ddb55b70a87958",
+    "entryHash": "bdc52ba44b528d3fdbc38e4917bf06551cf27ed1fb85003e8b98974759b95569"
   },
   {
     "organizationId": "org_atelier_sextant",

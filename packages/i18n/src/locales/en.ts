@@ -169,7 +169,7 @@ export const en = {
       dispersionHigh: 'dispersion high · {varied} of {total} runs varied',
     },
     trend: {
-      title: 'TRANSFERRED BYTES · 30 DAYS · DEPLOY MARKERS',
+      title: 'TRANSFERRED BYTES · {days} DAYS · DEPLOY MARKERS',
       journeyLabel: 'journey: {journey}',
       medianMad: 'median · MAD {mad}',
       budgetLabel: 'BUDGET {value} KB',
@@ -634,7 +634,7 @@ export const en = {
       seuil: 'SEUIL',
       actuel: 'ACTUEL',
       headroom: 'HEADROOM',
-      trend: 'TREND 90 D',
+      trend: 'TREND {days} D',
       status: 'STATUS',
     },
     statuses: {
@@ -660,7 +660,7 @@ export const en = {
     summary: {
       breaches: 'BREACHES',
       staleDecl: 'STALE DECL.',
-      deadlines: 'DEADLINES 30 D',
+      deadlines: 'DEADLINES {days} D',
     },
     headers: {
       service: 'SERVICE',
@@ -882,7 +882,7 @@ export const en = {
       footprint: 'EMPREINTE / VISITE',
       grade: 'NOTE',
       kb: 'KB',
-      trend: 'TEND. 90J',
+      trend: 'TEND. {days}J',
       hosting: 'HÉBERG.',
       declaration: 'DÉCLARATION',
       agency: 'AGENCE',
@@ -904,7 +904,7 @@ export const en = {
     footerHosting:
       "Hébergement vérifié auprès de la Green Web Foundation pour {verified} services sur {total} ; {unchecked} n'ont jamais été vérifiés et leur estimation ne porte aucun crédit d'hébergement.",
     footerTrend:
-      "La tendance compare deux mesures à quatre-vingt-dix jours d'écart, lues contre le plancher de bruit du scénario. Sous le plancher, aucun mouvement n'est une évolution.",
+      "La tendance compare deux mesures à {days} jours d'écart, lues contre le plancher de bruit du scénario. Sous le plancher, aucun mouvement n'est une évolution.",
     filteredFooter: '{shown} services sur {total} correspondent au filtre.',
     emptyTitle: 'Aucun service ne correspond',
     emptyBody:

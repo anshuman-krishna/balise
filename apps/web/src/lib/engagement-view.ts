@@ -23,6 +23,14 @@ export function proposedEngagements(): readonly Engagement[] {
 }
 
 /** only what was signed. a contract surface never shows anything else. */
+/**
+ * the days the trend column covers, from the history it draws. the header
+ * stated ninety over a history that carried no dates at all.
+ */
+export function trendSpanDays(): number {
+  return engagementCanon.trendSpanDays;
+}
+
 export function signedEngagements(): readonly Engagement[] {
   return engagementCanon.offered;
 }

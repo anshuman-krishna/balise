@@ -7,6 +7,8 @@ import type { Confidence, MetricId, NoiseFloor, Unit } from '@balise/schemas';
  */
 
 export interface CanonHistoryPoint {
+  /** the moment this aggregation was measured, from the register's run series. */
+  at: string;
   median: number;
   low: number;
   high: number;

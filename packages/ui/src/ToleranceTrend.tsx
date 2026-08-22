@@ -76,7 +76,9 @@ export function ToleranceTrend(props: ToleranceTrendProps) {
           <line key={value} x1={layout.plotLeft} y1={y(value)} x2={layout.plotRight} y2={y(value)} />
         ))}
       </g>
-      <g fill="#8B939B" fontFamily={MONO} fontSize="7.5">
+      {/* uppercased here rather than in the string, so what is read out is
+          `12 août` and not a run of capitals. */}
+      <g fill="#8B939B" fontFamily={MONO} fontSize="7.5" style={{ textTransform: 'uppercase' }}>
         {grid.map((value) => (
           <text key={value} x={0} y={y(value) + 3}>
             {value}
@@ -161,7 +163,9 @@ export function ToleranceTrend(props: ToleranceTrendProps) {
         );
       })}
 
-      <g fill="#8B939B" fontFamily={MONO} fontSize="7.5">
+      {/* uppercased here rather than in the string, so what is read out is
+          `12 août` and not a run of capitals. */}
+      <g fill="#8B939B" fontFamily={MONO} fontSize="7.5" style={{ textTransform: 'uppercase' }}>
         <text x={layout.plotLeft} y={layout.labelY}>
           {startLabel}
         </text>

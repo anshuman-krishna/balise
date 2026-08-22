@@ -191,7 +191,7 @@ export function Dashboard() {
       <div className="dashboard-cols">
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span className="eyebrow">{d.trend.title}</span>
+            <span className="eyebrow">{fill(d.trend.title, { days: canon.trend.spanDays })}</span>
             <span className="mono" style={{ fontSize: 9.5, color: 'var(--text-secondary)' }}>
               {fill(d.trend.journeyLabel, { journey: canon.trend.journey })}
             </span>

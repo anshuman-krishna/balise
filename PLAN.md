@@ -665,6 +665,28 @@ Later versions: see roadmap; detailed to-dos are appended when the version start
 
 ## Decisions log
 
+- **2026-08-22 · An aggregation is a register entry, so it carries that entry's moment.** The
+  dashboard's trend axis read `17 JUL` to `15 AUG` and the contract tracker's column header read
+  `TENDANCE 90 J`, over aggregations that carried no date at all. `lib/run-series.ts` holds the
+  register's series and nothing else authored: first run, last run, count, one profile, and the
+  order the runner takes the service's scenarios in. Every interval is arithmetic over that. Six
+  spans followed, including two that were literal text in both locales.
+- **2026-08-22 · A trend states the history it draws, and this one is five days.** The tracker's
+  column claimed a quarter. Twenty-four aggregations of the service median is four days and
+  twenty-three hours, because the median is published when a pass across the service completes.
+  Retaining four hundred aggregations to make the label true would be authoring a window to fit
+  copy. A quarterly trend needs a retention rule, which is a section 29 decision.
+- **2026-08-22 · A run's scenario and profile come from the runner, not from the run's parity.**
+  The register assigned a scenario by `index % 3` and a throttle profile by `index % 2`. Two of
+  the three runs the product cites were therefore recorded against a page they did not measure,
+  and the two runs of the comparison were recorded in different environments, under a
+  `FINGERPRINT MATCH` chip. The rotation is six slots with the transactional route on every
+  second one, which is the only shape that puts all three cited runs on it; the generator refuses
+  if one of them is not. `balise.yml` declares the one profile the service is measured on.
+- **2026-08-22 · The free scan is outside the run series and says so.** A stranger's page
+  measured once on request has no cadence and no register entry. Its moment is authored, and a
+  test states that rather than leaving the gap to read as an oversight.
+
 - **2026-08-22 · A register entry may not cite a run that has not happened.** Both re-baselines
   carried a date picked independently of the run they point at: `main → #4790` was recorded on
   3 August, and the register records run #4790 on the 14th. The chain verified. A hash chain

@@ -14,6 +14,7 @@ export const engagementCanon = {
   "referenceModelId": "swd",
   "periodsElapsed": 1,
   "reportsDelivered": 2,
+  "trendSpanDays": 5,
   "headroomDefinitionFr": "Marge = (seuil - valeur mesurée) / seuil. Le dénominateur est le seuil signé, jamais la valeur mesurée.",
   "engagements": [
     {
@@ -71,7 +72,8 @@ export const engagementCanon = {
         "classification": "no-significant-change",
         "before": 1258000,
         "after": 1258000,
-        "periods": 24
+        "periods": 24,
+        "spanDays": 5
       }
     },
     {
@@ -136,7 +138,8 @@ export const engagementCanon = {
         "classification": "no-significant-change",
         "before": 1258000,
         "after": 1258000,
-        "periods": 24
+        "periods": 24,
+        "spanDays": 5
       }
     },
     {
@@ -245,7 +248,8 @@ export const engagementCanon = {
         "classification": "no-significant-change",
         "before": 37.99682034976153,
         "after": 37.99682034976153,
-        "periods": 24
+        "periods": 24,
+        "spanDays": 5
       }
     }
   ],
@@ -305,7 +309,8 @@ export const engagementCanon = {
         "classification": "no-significant-change",
         "before": 1258000,
         "after": 1258000,
-        "periods": 24
+        "periods": 24,
+        "spanDays": 5
       }
     },
     {
@@ -370,7 +375,8 @@ export const engagementCanon = {
         "classification": "no-significant-change",
         "before": 1258000,
         "after": 1258000,
-        "periods": 24
+        "periods": 24,
+        "spanDays": 5
       }
     },
     {
@@ -481,7 +487,8 @@ export const engagementCanon = {
         "classification": "no-significant-change",
         "before": 37.99682034976153,
         "after": 37.99682034976153,
-        "periods": 24
+        "periods": 24,
+        "spanDays": 5
       }
     }
   ]

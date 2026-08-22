@@ -27,6 +27,8 @@ import type { CanonHistoryPoint, CanonMetric } from './measurement-types';
 
 export const measurementCanon = {
   scalingFactor: ${canon.scalingFactor},
+  /** the gap the public index compares a service across. */
+  corpusSweepDays: ${canon.corpusSweepDays},
   minHistory: ${canon.minHistory},
   runOffsets: ${JSON.stringify(canon.runOffsets)},
   scenarios: ${JSON.stringify(canon.scenarios, null, 2)} as ReadonlyArray<{
@@ -34,6 +36,8 @@ export const measurementCanon = {
     label: string;
     pass: 'cold' | 'warm';
     historyCount: number;
+    /** ms between two aggregations of this scenario. */
+    cadenceMs: number;
     /**
      * the environment this scenario was measured in, expanded from its named
      * profile by the kernel. two scenarios are comparable only where these
@@ -48,6 +52,8 @@ export const measurementCanon = {
     id: string;
     scenarioId: string;
     label: string;
+    /** when it was measured, from the register's run series. */
+    at: string;
     pass: 'cold' | 'warm';
     sampleCount: number;
     fingerprintStable: boolean;

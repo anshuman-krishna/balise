@@ -35,13 +35,12 @@ export const budgetCanon: BudgetCanon = {
   file: 'balise.yml',
   branchName: 'main',
   service: "portail-metropolitain",
-  source: "# balise.yml · sevre-et-loire.fr · pack rgesn-2024-v2\nversion: 1\nservice: portail-metropolitain\nruns: 5\nprofiles: [desktop-fibre, mobile-4g]\nreference_model: swd@4.0\n# deltas below the computed noise floor are never failures\nnoise_floor: auto\n\nbudgets:\n  - scope: /accueil\n    bytes: { warn: 860KB, fail: 900KB }\n  - scope: /demarches/*\n    bytes: { warn: 1250KB, fail: 1300KB }\n    requests: { fail: 90 }\n  - scope: /actualites\n    bytes: { warn: 860KB, fail: 900KB }\n  - scope: journey:demande-acte\n    bytes: { fail: 1400KB }\n  - scope: service\n    third_party_share: { fail: 30% }\n    relative_to_baseline: { warn: +3% }\n\ncheck:\n  block_merge_on: fail\n  annotate_files: true\n",
+  source: "# balise.yml · sevre-et-loire.fr · pack rgesn-2024-v2\nversion: 1\nservice: portail-metropolitain\nruns: 5\nprofiles: [mobile-4g]\nreference_model: swd@4.0\n# deltas below the computed noise floor are never failures\nnoise_floor: auto\n\nbudgets:\n  - scope: /accueil\n    bytes: { warn: 860KB, fail: 900KB }\n  - scope: /demarches/*\n    bytes: { warn: 1250KB, fail: 1300KB }\n    requests: { fail: 90 }\n  - scope: /actualites\n    bytes: { warn: 860KB, fail: 900KB }\n  - scope: journey:demande-acte\n    bytes: { fail: 1400KB }\n  - scope: service\n    third_party_share: { fail: 30% }\n    relative_to_baseline: { warn: +3% }\n\ncheck:\n  block_merge_on: fail\n  annotate_files: true\n",
   config: {
   "version": 1,
   "service": "portail-metropolitain",
   "runs": 5,
   "profiles": [
-    "desktop-fibre",
     "mobile-4g"
   ],
   "referenceModel": "swd@4.0",
@@ -186,7 +185,7 @@ export const budgetCanon: BudgetCanon = {
   "recordedAt": "2026-07-08T11:05:00.000Z",
   "expiresAt": "2026-09-01T00:00:00.000Z",
   "requestedIn": "PR #401",
-  "ledgerRef": "102ae192"
+  "ledgerRef": "26444bd0"
 },
   main: {
     assessments: [
@@ -354,7 +353,7 @@ export const budgetCanon: BudgetCanon = {
             "recordedAt": "2026-07-08T11:05:00.000Z",
             "expiresAt": "2026-09-01T00:00:00.000Z",
             "requestedIn": "PR #401",
-            "ledgerRef": "102ae192"
+            "ledgerRef": "26444bd0"
         },
         "status": "breach",
         "observed": 1240000,
@@ -784,7 +783,7 @@ export const budgetCanon: BudgetCanon = {
                 "recordedAt": "2026-07-08T11:05:00.000Z",
                 "expiresAt": "2026-09-01T00:00:00.000Z",
                 "requestedIn": "PR #401",
-                "ledgerRef": "102ae192"
+                "ledgerRef": "26444bd0"
             },
             "status": "breach",
             "observed": 1240000,
@@ -1656,8 +1655,8 @@ export const budgetCanon: BudgetCanon = {
     "onebyte@0.1.0"
   ],
   "runId": "#4812",
-  "ledgerRef": "8ec4b0aa",
-  "verificationUrl": "balise.fr/v/8ec4b0aa",
+  "ledgerRef": "de711707",
+  "verificationUrl": "balise.fr/v/de711707",
   "fingerprintMatched": true
 },
 };

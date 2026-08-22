@@ -13,6 +13,8 @@ import type { CanonHistoryPoint, CanonMetric } from './measurement-types';
 
 export const measurementCanon = {
   scalingFactor: 1.2,
+  /** the gap the public index compares a service across. */
+  corpusSweepDays: 90,
   minHistory: 20,
   runOffsets: [-0.45,1,0,-1,0.5],
   scenarios: [
@@ -21,6 +23,7 @@ export const measurementCanon = {
     "label": "médiane du service",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 17801905.21721056,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -42,6 +45,7 @@ export const measurementCanon = {
     "label": "/demarches/acte-naissance",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 5933968.405736853,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -64,6 +68,7 @@ export const measurementCanon = {
     "label": "journey:demande-acte",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 17801905.21721056,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -85,6 +90,7 @@ export const measurementCanon = {
     "label": "bibliotheques-selo.fr",
     "pass": "cold",
     "historyCount": 0,
+    "cadenceMs": 0,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -106,6 +112,7 @@ export const measurementCanon = {
     "label": "craonnais.fr",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -128,6 +135,7 @@ export const measurementCanon = {
     "label": "mairie-lanvaux.fr",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -150,6 +158,7 @@ export const measurementCanon = {
     "label": "ville-de-plessac.fr",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -172,6 +181,7 @@ export const measurementCanon = {
     "label": "musees-selo.fr",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -194,6 +204,7 @@ export const measurementCanon = {
     "label": "prefecture-arvor.fr",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -216,6 +227,7 @@ export const measurementCanon = {
     "label": "sevre-et-loire.fr",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -238,6 +250,7 @@ export const measurementCanon = {
     "label": "bibliotheques-selo.fr",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -260,6 +273,7 @@ export const measurementCanon = {
     "label": "eau-selo.fr",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -282,6 +296,7 @@ export const measurementCanon = {
     "label": "ars-bretagne.fr",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -304,6 +319,7 @@ export const measurementCanon = {
     "label": "transports-selo.fr",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -326,6 +342,7 @@ export const measurementCanon = {
     "label": "chu-armorique.fr",
     "pass": "cold",
     "historyCount": 11,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -348,6 +365,7 @@ export const measurementCanon = {
     "label": "portail-arvor.fr",
     "pass": "cold",
     "historyCount": 24,
+    "cadenceMs": 86400000,
     "fingerprint": {
       "browserBuild": "127.0.6533.88",
       "imageDigest": "sha256:4e91c2a7",
@@ -370,6 +388,8 @@ export const measurementCanon = {
     label: string;
     pass: 'cold' | 'warm';
     historyCount: number;
+    /** ms between two aggregations of this scenario. */
+    cadenceMs: number;
     /**
      * the environment this scenario was measured in, expanded from its named
      * profile by the kernel. two scenarios are comparable only where these
@@ -385,6 +405,7 @@ export const measurementCanon = {
     "id": "service",
     "scenarioId": "service",
     "label": "médiane du service",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -415,144 +436,168 @@ export const measurementCanon = {
         "confidence": "high",
         "history": [
           {
+            "at": "2026-08-10T15:21:55.274Z",
             "median": 1258000,
             "low": 1248400,
             "high": 1267600,
             "mad": 4800
           },
           {
+            "at": "2026-08-10T20:18:37.180Z",
             "median": 1258000,
             "low": 1244800,
             "high": 1271200,
             "mad": 6600
           },
           {
+            "at": "2026-08-11T01:15:19.085Z",
             "median": 1258000,
             "low": 1247200,
             "high": 1268800,
             "mad": 5400
           },
           {
+            "at": "2026-08-11T06:12:00.990Z",
             "median": 1258000,
             "low": 1242400,
             "high": 1273600,
             "mad": 7800
           },
           {
+            "at": "2026-08-11T11:08:42.895Z",
             "median": 1258000,
             "low": 1246000,
             "high": 1270000,
             "mad": 6000
           },
           {
+            "at": "2026-08-11T16:05:24.800Z",
             "median": 1258000,
             "low": 1249600,
             "high": 1266400,
             "mad": 4200
           },
           {
+            "at": "2026-08-11T21:02:06.706Z",
             "median": 1258000,
             "low": 1243600,
             "high": 1272400,
             "mad": 7200
           },
           {
+            "at": "2026-08-12T01:58:48.611Z",
             "median": 1258000,
             "low": 1246600,
             "high": 1269400,
             "mad": 5700
           },
           {
+            "at": "2026-08-12T06:55:30.516Z",
             "median": 1258000,
             "low": 1245400,
             "high": 1270600,
             "mad": 6300
           },
           {
+            "at": "2026-08-12T11:52:12.421Z",
             "median": 1258000,
             "low": 1244200,
             "high": 1271800,
             "mad": 6900
           },
           {
+            "at": "2026-08-12T16:48:54.326Z",
             "median": 1258000,
             "low": 1248400,
             "high": 1267600,
             "mad": 4800
           },
           {
+            "at": "2026-08-12T21:45:36.232Z",
             "median": 1258000,
             "low": 1244800,
             "high": 1271200,
             "mad": 6600
           },
           {
+            "at": "2026-08-13T02:42:18.137Z",
             "median": 1258000,
             "low": 1247200,
             "high": 1268800,
             "mad": 5400
           },
           {
+            "at": "2026-08-13T07:39:00.042Z",
             "median": 1258000,
             "low": 1242400,
             "high": 1273600,
             "mad": 7800
           },
           {
+            "at": "2026-08-13T12:35:41.947Z",
             "median": 1258000,
             "low": 1246000,
             "high": 1270000,
             "mad": 6000
           },
           {
+            "at": "2026-08-13T17:32:23.853Z",
             "median": 1258000,
             "low": 1249600,
             "high": 1266400,
             "mad": 4200
           },
           {
+            "at": "2026-08-13T22:29:05.758Z",
             "median": 1258000,
             "low": 1243600,
             "high": 1272400,
             "mad": 7200
           },
           {
+            "at": "2026-08-14T03:25:47.663Z",
             "median": 1258000,
             "low": 1246600,
             "high": 1269400,
             "mad": 5700
           },
           {
+            "at": "2026-08-14T08:22:29.568Z",
             "median": 1258000,
             "low": 1245400,
             "high": 1270600,
             "mad": 6300
           },
           {
+            "at": "2026-08-14T13:19:11.473Z",
             "median": 1258000,
             "low": 1244200,
             "high": 1271800,
             "mad": 6900
           },
           {
+            "at": "2026-08-14T18:15:53.379Z",
             "median": 1258000,
             "low": 1248400,
             "high": 1267600,
             "mad": 4800
           },
           {
+            "at": "2026-08-14T23:12:35.284Z",
             "median": 1258000,
             "low": 1244800,
             "high": 1271200,
             "mad": 6600
           },
           {
+            "at": "2026-08-15T04:09:17.189Z",
             "median": 1258000,
             "low": 1247200,
             "high": 1268800,
             "mad": 5400
           },
           {
+            "at": "2026-08-15T09:05:59.094Z",
             "median": 1258000,
             "low": 1242400,
             "high": 1273600,
@@ -686,144 +731,168 @@ export const measurementCanon = {
         "confidence": "high",
         "history": [
           {
+            "at": "2026-08-10T15:21:55.274Z",
             "median": 37.99682034976153,
             "low": 37.14105396023982,
             "high": 38.86574815764178,
             "mad": 0.41808616545766597
           },
           {
+            "at": "2026-08-10T20:18:37.180Z",
             "median": 37.99682034976153,
             "low": 36.82347388294525,
             "high": 39.19505141388175,
             "mad": 0.5756122812625435
           },
           {
+            "at": "2026-08-11T01:15:19.085Z",
             "median": 37.99682034976153,
             "low": 37.03499369482976,
             "high": 38.975304682488776,
             "mad": 0.47054961688225916
           },
           {
+            "at": "2026-08-11T06:12:00.990Z",
             "median": 37.99682034976153,
             "low": 36.612751256281406,
             "high": 39.415647134578236,
             "mad": 0.6808563517045272
           },
           {
+            "at": "2026-08-11T11:08:42.895Z",
             "median": 37.99682034976153,
             "low": 36.92913385826772,
             "high": 39.08507223113965,
             "mad": 0.5230583026414735
           },
           {
+            "at": "2026-08-11T16:05:24.800Z",
             "median": 37.99682034976153,
             "low": 37.24731522425774,
             "high": 38.756402048655566,
             "mad": 0.36566788994123556
           },
           {
+            "at": "2026-08-11T21:02:06.706Z",
             "median": 37.99682034976153,
             "low": 36.71801320339516,
             "high": 39.30524284335799,
             "mad": 0.6282116113737288
           },
           {
+            "at": "2026-08-12T01:58:48.611Z",
             "median": 37.99682034976153,
             "low": 36.98203875846857,
             "high": 39.030162040750845,
             "mad": 0.49679830181445794
           },
           {
+            "at": "2026-08-12T06:55:30.516Z",
             "median": 37.99682034976153,
             "low": 36.8762789233433,
             "high": 39.140035330014456,
             "mad": 0.5493296266823862
           },
           {
+            "at": "2026-08-12T11:52:12.421Z",
             "median": 37.99682034976153,
             "low": 36.77071866645699,
             "high": 39.2501205593956,
             "mad": 0.6019062737136522
           },
           {
+            "at": "2026-08-12T16:48:54.326Z",
             "median": 37.99682034976153,
             "low": 37.14105396023982,
             "high": 38.86574815764178,
             "mad": 0.41808616545766597
           },
           {
+            "at": "2026-08-12T21:45:36.232Z",
             "median": 37.99682034976153,
             "low": 36.82347388294525,
             "high": 39.19505141388175,
             "mad": 0.5756122812625435
           },
           {
+            "at": "2026-08-13T02:42:18.137Z",
             "median": 37.99682034976153,
             "low": 37.03499369482976,
             "high": 38.975304682488776,
             "mad": 0.47054961688225916
           },
           {
+            "at": "2026-08-13T07:39:00.042Z",
             "median": 37.99682034976153,
             "low": 36.612751256281406,
             "high": 39.415647134578236,
             "mad": 0.6808563517045272
           },
           {
+            "at": "2026-08-13T12:35:41.947Z",
             "median": 37.99682034976153,
             "low": 36.92913385826772,
             "high": 39.08507223113965,
             "mad": 0.5230583026414735
           },
           {
+            "at": "2026-08-13T17:32:23.853Z",
             "median": 37.99682034976153,
             "low": 37.24731522425774,
             "high": 38.756402048655566,
             "mad": 0.36566788994123556
           },
           {
+            "at": "2026-08-13T22:29:05.758Z",
             "median": 37.99682034976153,
             "low": 36.71801320339516,
             "high": 39.30524284335799,
             "mad": 0.6282116113737288
           },
           {
+            "at": "2026-08-14T03:25:47.663Z",
             "median": 37.99682034976153,
             "low": 36.98203875846857,
             "high": 39.030162040750845,
             "mad": 0.49679830181445794
           },
           {
+            "at": "2026-08-14T08:22:29.568Z",
             "median": 37.99682034976153,
             "low": 36.8762789233433,
             "high": 39.140035330014456,
             "mad": 0.5493296266823862
           },
           {
+            "at": "2026-08-14T13:19:11.473Z",
             "median": 37.99682034976153,
             "low": 36.77071866645699,
             "high": 39.2501205593956,
             "mad": 0.6019062737136522
           },
           {
+            "at": "2026-08-14T18:15:53.379Z",
             "median": 37.99682034976153,
             "low": 37.14105396023982,
             "high": 38.86574815764178,
             "mad": 0.41808616545766597
           },
           {
+            "at": "2026-08-14T23:12:35.284Z",
             "median": 37.99682034976153,
             "low": 36.82347388294525,
             "high": 39.19505141388175,
             "mad": 0.5756122812625435
           },
           {
+            "at": "2026-08-15T04:09:17.189Z",
             "median": 37.99682034976153,
             "low": 37.03499369482976,
             "high": 38.975304682488776,
             "mad": 0.47054961688225916
           },
           {
+            "at": "2026-08-15T09:05:59.094Z",
             "median": 37.99682034976153,
             "low": 36.612751256281406,
             "high": 39.415647134578236,
@@ -837,6 +906,7 @@ export const measurementCanon = {
     "id": "baseline",
     "scenarioId": "route-acte-naissance",
     "label": "#4790 · main",
+    "at": "2026-08-14T19:54:47.348Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -997,6 +1067,7 @@ export const measurementCanon = {
     "id": "candidate",
     "scenarioId": "route-acte-naissance",
     "label": "#4812 · pr/412",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -1923,6 +1994,7 @@ export const measurementCanon = {
     "id": "journey",
     "scenarioId": "journey-demande-acte",
     "label": "demande d'acte",
+    "at": "2026-08-15T11:34:20.047Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -1953,144 +2025,168 @@ export const measurementCanon = {
         "confidence": "high",
         "history": [
           {
+            "at": "2026-08-10T12:53:34.321Z",
             "median": 1236000,
             "low": 1216800,
             "high": 1255200,
             "mad": 9600
           },
           {
+            "at": "2026-08-10T17:50:16.227Z",
             "median": 1229000,
             "low": 1202600,
             "high": 1255400,
             "mad": 13200
           },
           {
+            "at": "2026-08-10T22:46:58.132Z",
             "median": 1241000,
             "low": 1219400,
             "high": 1262600,
             "mad": 10800
           },
           {
+            "at": "2026-08-11T03:43:40.037Z",
             "median": 1233000,
             "low": 1201800,
             "high": 1264200,
             "mad": 15600
           },
           {
+            "at": "2026-08-11T08:40:21.942Z",
             "median": 1246000,
             "low": 1222000,
             "high": 1270000,
             "mad": 12000
           },
           {
+            "at": "2026-08-11T13:37:03.847Z",
             "median": 1238000,
             "low": 1221200,
             "high": 1254800,
             "mad": 8400
           },
           {
+            "at": "2026-08-11T18:33:45.753Z",
             "median": 1252000,
             "low": 1223200,
             "high": 1280800,
             "mad": 14400
           },
           {
+            "at": "2026-08-11T23:30:27.658Z",
             "median": 1244000,
             "low": 1221200,
             "high": 1266800,
             "mad": 11400
           },
           {
+            "at": "2026-08-12T04:27:09.563Z",
             "median": 1237000,
             "low": 1211800,
             "high": 1262200,
             "mad": 12600
           },
           {
+            "at": "2026-08-12T09:23:51.468Z",
             "median": 1250000,
             "low": 1222400,
             "high": 1277600,
             "mad": 13800
           },
           {
+            "at": "2026-08-12T14:20:33.373Z",
             "median": 1243000,
             "low": 1223800,
             "high": 1262200,
             "mad": 9600
           },
           {
+            "at": "2026-08-12T19:17:15.279Z",
             "median": 1242000,
             "low": 1215600,
             "high": 1268400,
             "mad": 13200
           },
           {
+            "at": "2026-08-13T00:13:57.184Z",
             "median": 1238000,
             "low": 1216400,
             "high": 1259600,
             "mad": 10800
           },
           {
+            "at": "2026-08-13T05:10:39.089Z",
             "median": 1251000,
             "low": 1219800,
             "high": 1282200,
             "mad": 15600
           },
           {
+            "at": "2026-08-13T10:07:20.994Z",
             "median": 1247000,
             "low": 1223000,
             "high": 1271000,
             "mad": 12000
           },
           {
+            "at": "2026-08-13T15:04:02.900Z",
             "median": 1244000,
             "low": 1227200,
             "high": 1260800,
             "mad": 8400
           },
           {
+            "at": "2026-08-13T20:00:44.805Z",
             "median": 1258000,
             "low": 1229200,
             "high": 1286800,
             "mad": 14400
           },
           {
+            "at": "2026-08-14T00:57:26.710Z",
             "median": 1262000,
             "low": 1239200,
             "high": 1284800,
             "mad": 11400
           },
           {
+            "at": "2026-08-14T05:54:08.615Z",
             "median": 1255000,
             "low": 1229800,
             "high": 1280200,
             "mad": 12600
           },
           {
+            "at": "2026-08-14T10:50:50.520Z",
             "median": 1249000,
             "low": 1221400,
             "high": 1276600,
             "mad": 13800
           },
           {
+            "at": "2026-08-14T15:47:32.426Z",
             "median": 1421000,
             "low": 1401800,
             "high": 1440200,
             "mad": 9600
           },
           {
+            "at": "2026-08-14T20:44:14.331Z",
             "median": 1418000,
             "low": 1391600,
             "high": 1444400,
             "mad": 13200
           },
           {
+            "at": "2026-08-15T01:40:56.236Z",
             "median": 1424000,
             "low": 1402400,
             "high": 1445600,
             "mad": 10800
           },
           {
+            "at": "2026-08-15T06:37:38.141Z",
             "median": 1263000,
             "low": 1231800,
             "high": 1294200,
@@ -2204,6 +2300,7 @@ export const measurementCanon = {
     "id": "scan",
     "scenarioId": "scan",
     "label": "bibliotheques-selo.fr",
+    "at": "2026-08-15T11:20:00.000Z",
     "pass": "cold",
     "sampleCount": 1,
     "fingerprintStable": true,
@@ -2830,6 +2927,7 @@ export const measurementCanon = {
     "id": "corpus:craonnais.fr:prior",
     "scenarioId": "corpus:craonnais.fr",
     "label": "craonnais.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -2965,6 +3063,7 @@ export const measurementCanon = {
     "id": "corpus:craonnais.fr",
     "scenarioId": "corpus:craonnais.fr",
     "label": "craonnais.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -3100,6 +3199,7 @@ export const measurementCanon = {
     "id": "corpus:mairie-lanvaux.fr:prior",
     "scenarioId": "corpus:mairie-lanvaux.fr",
     "label": "mairie-lanvaux.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -3235,6 +3335,7 @@ export const measurementCanon = {
     "id": "corpus:mairie-lanvaux.fr",
     "scenarioId": "corpus:mairie-lanvaux.fr",
     "label": "mairie-lanvaux.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -3370,6 +3471,7 @@ export const measurementCanon = {
     "id": "corpus:ville-de-plessac.fr:prior",
     "scenarioId": "corpus:ville-de-plessac.fr",
     "label": "ville-de-plessac.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -3505,6 +3607,7 @@ export const measurementCanon = {
     "id": "corpus:ville-de-plessac.fr",
     "scenarioId": "corpus:ville-de-plessac.fr",
     "label": "ville-de-plessac.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -3640,6 +3743,7 @@ export const measurementCanon = {
     "id": "corpus:musees-selo.fr:prior",
     "scenarioId": "corpus:musees-selo.fr",
     "label": "musees-selo.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -3775,6 +3879,7 @@ export const measurementCanon = {
     "id": "corpus:musees-selo.fr",
     "scenarioId": "corpus:musees-selo.fr",
     "label": "musees-selo.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -3910,6 +4015,7 @@ export const measurementCanon = {
     "id": "corpus:prefecture-arvor.fr:prior",
     "scenarioId": "corpus:prefecture-arvor.fr",
     "label": "prefecture-arvor.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -4045,6 +4151,7 @@ export const measurementCanon = {
     "id": "corpus:prefecture-arvor.fr",
     "scenarioId": "corpus:prefecture-arvor.fr",
     "label": "prefecture-arvor.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -4180,6 +4287,7 @@ export const measurementCanon = {
     "id": "corpus:sevre-et-loire.fr:prior",
     "scenarioId": "corpus:sevre-et-loire.fr",
     "label": "sevre-et-loire.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -4315,6 +4423,7 @@ export const measurementCanon = {
     "id": "corpus:sevre-et-loire.fr",
     "scenarioId": "corpus:sevre-et-loire.fr",
     "label": "sevre-et-loire.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -4450,6 +4559,7 @@ export const measurementCanon = {
     "id": "corpus:bibliotheques-selo.fr:prior",
     "scenarioId": "corpus:bibliotheques-selo.fr",
     "label": "bibliotheques-selo.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -4585,6 +4695,7 @@ export const measurementCanon = {
     "id": "corpus:bibliotheques-selo.fr",
     "scenarioId": "corpus:bibliotheques-selo.fr",
     "label": "bibliotheques-selo.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -4720,6 +4831,7 @@ export const measurementCanon = {
     "id": "corpus:eau-selo.fr:prior",
     "scenarioId": "corpus:eau-selo.fr",
     "label": "eau-selo.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -4855,6 +4967,7 @@ export const measurementCanon = {
     "id": "corpus:eau-selo.fr",
     "scenarioId": "corpus:eau-selo.fr",
     "label": "eau-selo.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -4990,6 +5103,7 @@ export const measurementCanon = {
     "id": "corpus:ars-bretagne.fr:prior",
     "scenarioId": "corpus:ars-bretagne.fr",
     "label": "ars-bretagne.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -5125,6 +5239,7 @@ export const measurementCanon = {
     "id": "corpus:ars-bretagne.fr",
     "scenarioId": "corpus:ars-bretagne.fr",
     "label": "ars-bretagne.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -5260,6 +5375,7 @@ export const measurementCanon = {
     "id": "corpus:transports-selo.fr:prior",
     "scenarioId": "corpus:transports-selo.fr",
     "label": "transports-selo.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -5395,6 +5511,7 @@ export const measurementCanon = {
     "id": "corpus:transports-selo.fr",
     "scenarioId": "corpus:transports-selo.fr",
     "label": "transports-selo.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -5530,6 +5647,7 @@ export const measurementCanon = {
     "id": "corpus:chu-armorique.fr:prior",
     "scenarioId": "corpus:chu-armorique.fr",
     "label": "chu-armorique.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -5655,6 +5773,7 @@ export const measurementCanon = {
     "id": "corpus:chu-armorique.fr",
     "scenarioId": "corpus:chu-armorique.fr",
     "label": "chu-armorique.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -5780,6 +5899,7 @@ export const measurementCanon = {
     "id": "corpus:portail-arvor.fr:prior",
     "scenarioId": "corpus:portail-arvor.fr",
     "label": "portail-arvor.fr · j-90",
+    "at": "2026-05-17T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -5915,6 +6035,7 @@ export const measurementCanon = {
     "id": "corpus:portail-arvor.fr",
     "scenarioId": "corpus:portail-arvor.fr",
     "label": "portail-arvor.fr",
+    "at": "2026-08-15T14:02:41.000Z",
     "pass": "cold",
     "sampleCount": 5,
     "fingerprintStable": true,
@@ -6050,6 +6171,8 @@ export const measurementCanon = {
     id: string;
     scenarioId: string;
     label: string;
+    /** when it was measured, from the register's run series. */
+    at: string;
     pass: 'cold' | 'warm';
     sampleCount: number;
     fingerprintStable: boolean;

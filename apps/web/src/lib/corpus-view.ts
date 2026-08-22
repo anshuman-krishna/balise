@@ -5,6 +5,7 @@ import type { Catalog } from '@balise/i18n';
 import { fill } from '../i18n';
 import { corpusCanon } from '../fixtures/corpus-canon';
 import { checkFailed } from './budget-view';
+import { aggregationAt, spanOf } from './measurement-view';
 
 /**
  * the corpus, read for the fleet and the public index. this selects and
@@ -25,6 +26,41 @@ export function corpusRows(): readonly CorpusRow[] {
 /** the tenant agency's own services. the fleet is a subset of the index. */
 export function fleetRows(): readonly CorpusRow[] {
   return corpusCanon.rows.filter((row) => row.inFleet);
+}
+
+/**
+ * when the index last measured the corpus. every service is swept together or
+ * this throws: a rank drawn from twelve measurements taken on twelve different
+ * days would be ranking the days.
+ */
+export function corpusSweptAt(): Date {
+  const moments = new Set(corpusRows().map((row) => aggregationAt(row.scenarioId).toISOString()));
+  if (moments.size !== 1) {
+    throw new Error(`the corpus was swept at ${moments.size} different moments`);
+  }
+  return new Date([...moments][0]!);
+}
+
+/**
+ * the gap the index compares a service across, in days, read from the two
+ * aggregations it holds rather than from the column header. the header said
+ * ninety and nothing under it carried a date.
+ */
+export function corpusSweepDays(): number {
+  const spans = new Set(
+    corpusRows().map((row) => {
+      const span = spanOf([
+        { at: aggregationAt(row.priorScenarioId) },
+        { at: aggregationAt(row.scenarioId) },
+      ]);
+      if (span === null) throw new Error(`the corpus holds no sweep for ${row.domain}`);
+      return span.days;
+    }),
+  );
+  if (spans.size !== 1) {
+    throw new Error(`the corpus compares across ${spans.size} different spans`);
+  }
+  return [...spans][0]!;
 }
 
 export function corpusRow(domain: string): CorpusRow {

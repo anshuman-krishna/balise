@@ -18,6 +18,7 @@ import {
   thresholdText,
   trendColor,
   trendLine,
+  trendSpanDays,
   headroomDefinition,
   type Engagement,
 } from '../lib/engagement-view';
@@ -152,7 +153,7 @@ export function Contract() {
             t.contract.headers.seuil,
             t.contract.headers.actuel,
             t.contract.headers.headroom,
-            t.contract.headers.trend,
+            fill(t.contract.headers.trend, { days: trendSpanDays() }),
             t.contract.headers.status,
           ].map((header, index) => (
             <span

@@ -3,6 +3,7 @@ import { fill, t } from '../i18n';
 import { canon, fleetFixture as fleet, observatoryFixture as obs } from '../fixtures/canon';
 import { corpusCanon } from '../fixtures/corpus-canon';
 import { referenceModelRef } from '../lib/carbon-view';
+import { DEADLINE_WINDOW_DAYS } from '../lib/contract-view';
 import {
   alertFor,
   benchmark,
@@ -138,7 +139,10 @@ export function Fleet() {
         >
           <SummaryStat label={t.fleet.summary.breaches} value={String(summary.breaches)} color="var(--breach)" />
           <SummaryStat label={t.fleet.summary.staleDecl} value={String(summary.staleDeclarations)} color="var(--caution)" />
-          <SummaryStat label={t.fleet.summary.deadlines} value={String(fleet.deadlines30d)} />
+          <SummaryStat
+            label={fill(t.fleet.summary.deadlines, { days: DEADLINE_WINDOW_DAYS })}
+            value={String(fleet.deadlines30d)}
+          />
         </div>
       </div>
 

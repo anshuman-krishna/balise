@@ -4,6 +4,7 @@ import { buildCarbonCanon } from './carbon-canon-source';
 import { canonMetric } from './measurement-canon-source';
 import { buildCriteriaCanon } from './criteria-canon-source';
 import { CONTRACT, reportPeriod } from '../src/lib/contract-terms';
+import { RUN_SERIES, runAt, scenarioOfRun } from '../src/lib/run-series';
 
 /**
  * the canon's register, as an actual chain rather than a set of hashes typed
@@ -49,25 +50,17 @@ const RUN_PAGE = (() => {
   return page;
 })();
 
-const RUN_COUNT = 4812;
-const FIRST_RUN_AT = Date.parse('2026-03-03T09:00:00.000Z');
-const LAST_RUN_AT = Date.parse('2026-08-15T14:02:41.000Z');
-
-const SCENARIOS = ['/accueil', '/demarches/acte-naissance', "journey:demande-acte"] as const;
+const RUN_COUNT = RUN_SERIES.count;
 
 interface Planned {
   at: string;
   input: LedgerEntryInput;
 }
 
-function runAt(index: number): string {
-  const span = LAST_RUN_AT - FIRST_RUN_AT;
-  const at = FIRST_RUN_AT + Math.round((span * index) / (RUN_COUNT - 1));
-  return new Date(at).toISOString();
-}
-
 /** every run's recorded moment, so a period can be counted rather than typed. */
-const RUN_AT: readonly string[] = Array.from({ length: RUN_COUNT }, (_, index) => runAt(index));
+const RUN_AT: readonly string[] = Array.from({ length: RUN_COUNT }, (_, index) =>
+  runAt(index + 1).toISOString(),
+);
 
 /** the moment a run was recorded, by the number every surface calls it. */
 function runRecordedAt(number: number): string {
@@ -97,18 +90,20 @@ function runsBetween(from: Date, to: Date): number {
 }
 
 function runEntry(number: number): Planned {
-  const index = number - 1;
-  const scenario = SCENARIOS[index % SCENARIOS.length]!;
   return {
-    at: runAt(index),
+    at: runRecordedAt(number),
     input: {
       organizationId: ORGANIZATION,
       kind: 'run',
       refId: `run_${number}`,
       payload: {
         runId: `#${number}`,
-        scenario,
-        profile: index % 2 === 0 ? 'mobile-4g' : 'desktop-fibre',
+        // the scenario and the profile are the runner's, read from the series
+        // rather than from the run's parity. the parity rule recorded #4612
+        // against /accueil and #4812 against the journey, and put the two runs
+        // the comparison holds on different throttle profiles.
+        scenario: scenarioOfRun(number),
+        profile: RUN_SERIES.profile,
         pass: 'cold',
         runs: 5,
         methodologyVersion: 'v1.2',
@@ -121,22 +116,22 @@ function runEntry(number: number): Planned {
 // rather than the compact one the history uses.
 function finalRunEntry(): Planned {
   return {
-    at: new Date(LAST_RUN_AT).toISOString(),
+    at: runRecordedAt(RUN_COUNT),
     input: {
       organizationId: ORGANIZATION,
       kind: 'run',
       refId: `run_${RUN_COUNT}`,
       payload: {
         runId: `#${RUN_COUNT}`,
-        scenario: '/demarches/acte-naissance',
-        profile: 'mobile-4g',
+        scenario: scenarioOfRun(RUN_COUNT),
+        profile: RUN_SERIES.profile,
         pass: 'cold',
         runs: 5,
         methodologyVersion: 'v1.2',
         fingerprint: {
           browserBuild: '127.0.6533.88',
           imageDigest: 'sha256:4e91c2a7',
-          throttleProfile: 'mobile-4g',
+          throttleProfile: RUN_SERIES.profile,
           region: 'eu-west-par',
         },
         models: CARBON.assumptions.map((model) => `${model.id}@${model.version}`),

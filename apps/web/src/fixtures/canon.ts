@@ -6,6 +6,7 @@ import {
   kb,
   metric,
   runsVaried,
+  spanOf,
   trendPoints,
 } from '../lib/measurement-view';
 import {
@@ -15,6 +16,7 @@ import {
   scenarioPass,
 } from '../lib/fingerprint-view';
 import { contractCalendar, latestReport } from '../lib/contract-view';
+import { corpusSweepDays, corpusSweptAt } from '../lib/corpus-view';
 import { CONTRACT } from '../lib/contract-terms';
 import {
   draftVersion,
@@ -23,7 +25,15 @@ import {
   measurementSpan,
   slashDate,
 } from '../lib/declaration-view';
-import { clockTime, fullTimestamp, lastRun, rebaselines, runMoment, shortDateTime } from '../lib/register-view';
+import {
+  clockTime,
+  fullTimestamp,
+  lastRun,
+  rebaselines,
+  runMoment,
+  shortDate,
+  shortDateTime,
+} from '../lib/register-view';
 import { elidedHash, groupedHash, REF, verifyUrl } from './ledger-refs';
 import { ledgerCanon } from './ledger-canon';
 
@@ -35,6 +45,16 @@ const SERVICE_BYTES = metric('service', 'transferred_bytes');
 const SERVICE_DOM = metric('service', 'dom_node_count');
 const SERVICE_SHARE = metric('service', 'third_party_share_pct');
 const SERVICE_REQUESTS = metric('service', 'request_count');
+
+// the fourteen aggregations the dashboard trend draws, and the span they
+// cover. the points are dated, so the axis states a period rather than naming
+// one.
+const TREND_POINTS = trendPoints('journey', 'transferred_bytes', 14);
+const TREND_SPAN = (() => {
+  const span = spanOf(TREND_POINTS);
+  if (span === null) throw new Error('the journey trend draws no points');
+  return span;
+})();
 
 // a floor is null until the history establishes one, and a tile with no floor
 // draws no noise region rather than a region of zero width.
@@ -140,13 +160,17 @@ export const canon = {
   trend: {
     journey: "demande d'acte",
     budgetKb: 1300,
-    startLabel: '17 JUL',
-    endLabel: '15 AUG',
+    // the axis read `17 JUL` to `15 AUG` beside fourteen aggregations that
+    // carried no date at all, so it described a month the history never held.
+    // both ends are now the moment the aggregation under them was measured.
+    startLabel: shortDate(TREND_SPAN.from),
+    endLabel: shortDate(TREND_SPAN.to),
+    spanDays: TREND_SPAN.days,
     gridValues: [1250, 1350, 1450],
     // the last fourteen aggregations of the journey, medians in kilobytes
     // inside each aggregation's own run spread. the envelope is measured
     // dispersion, never a smoothing applied to make the line read better.
-    points: trendPoints('journey', 'transferred_bytes', 14),
+    points: TREND_POINTS,
     // classification is the kernel's vocabulary, not a drawing instruction:
     // the trend component draws breach only for 'regression'. the two
     // unclassified deploys had no delta measured against them.
@@ -557,7 +581,10 @@ export const scanFixture = {
  * what remains here is the date of the sweep and the profile it ran on.
  */
 export const observatoryFixture = {
-  measuredOn: '15 août 2026',
+  // the sweep is the corpus's own latest aggregation, which is dated now.
+  measuredOn: longDateFr(corpusSweptAt()),
+  /** the gap the trend column compares across, read from the two sweeps it holds. */
+  sweepDays: corpusSweepDays(),
   // one profile across the whole corpus, or corpusProfile throws: a rank
   // across two profiles would be ranking the profiles.
   profile: corpusProfile(),
