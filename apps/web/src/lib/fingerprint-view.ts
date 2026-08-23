@@ -54,7 +54,13 @@ export function aggregationFingerprint(aggregationId: string): EnvironmentFinger
  * other people's, and the app bar describes this tenant's service rather than
  * everything the canon happens to hold.
  */
-export const SERVICE_SCENARIOS = ['service', 'route-acte-naissance', 'journey-demande-acte'] as const;
+export const SERVICE_SCENARIOS = [
+  'service',
+  'accueil',
+  'route-acte-naissance',
+  'actualites',
+  'journey-demande-acte',
+] as const;
 
 export function serviceFingerprintSummary() {
   return summariseFingerprints(SERVICE_SCENARIOS.map(scenarioFingerprint));

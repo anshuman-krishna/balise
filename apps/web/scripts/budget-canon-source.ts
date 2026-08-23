@@ -7,7 +7,7 @@ import {
   type CheckProvenance,
   type ScenarioMeasurement,
 } from '@balise/budgets';
-import { ROUTE } from './capture-canon-source';
+import { ACCUEIL, ACTUALITES, ROUTE } from './capture-canon-source';
 import { aggregateFrom, canonAggregate, canonMetric } from './measurement-canon-source';
 import { ledgerEntry, REF, shortHash, verifyUrl } from '../src/fixtures/ledger-refs';
 
@@ -55,9 +55,9 @@ check:
 // ---------------------------------------------------------------------------
 
 /**
- * the floors the budgets are read against, from the service scenario's own
- * history rather than typed in. a budget that failed on a delta the floor
- * would have absorbed is the failure mode this removes.
+ * the floors the budgets are read against, computed from history rather than
+ * typed in. a budget that failed on a delta the floor would have absorbed is
+ * the failure mode this removes.
  */
 const FLOOR_METRICS: readonly MetricId[] = [
   'transferred_bytes',
@@ -65,9 +65,51 @@ const FLOOR_METRICS: readonly MetricId[] = [
   'third_party_share_pct',
 ];
 
-function floors(): NoiseFloor[] {
-  return FLOOR_METRICS.map((metricId) => canonMetric('service', metricId).floor);
+/**
+ * a floor belongs to a scenario, so a budget on a scenario is read against
+ * that scenario's own. every rule here used to be judged against the service
+ * median's floor, which is the widest one the canon holds: a change on a page
+ * whose runs sit within a few kilobytes of each other was measured against the
+ * dispersion of a median taken across fourteen of them.
+ */
+function floors(aggregationId: string): NoiseFloor[] {
+  return FLOOR_METRICS.map((metricId) => canonMetric(aggregationId, metricId).floor);
 }
+
+/** the scenario in the measurement canon each budget scope is measured by. */
+const AGGREGATION: Record<string, string> = {
+  [ACCUEIL]: 'accueil',
+  [ROUTE]: 'baseline',
+  [ACTUALITES]: 'actualites',
+  'demande-acte': 'journey',
+};
+
+/**
+ * every scope is now an aggregation the kernel produced from a capture.
+ * `/accueil` and `/actualites` were three numbers each, typed here, and the
+ * home page's were a second description of a page the public index already
+ * held: 61 requests against 52, and 185 KB of third-party weight against 74.
+ */
+const MAIN: Record<string, AggregatedMetrics> = {
+  [ACCUEIL]: canonAggregate('accueil'),
+  [ROUTE]: canonAggregate('baseline'),
+  [ACTUALITES]: canonAggregate('actualites'),
+  'demande-acte': canonAggregate('journey'),
+};
+
+/**
+ * what the pull request measured. it touched the route, so the route is the
+ * only page the canon holds two aggregations of.
+ *
+ * the journey's pull-request side is still authored: a journey is measured, so
+ * it should be an aggregation of the measurement canon like the other five,
+ * and the register holds no run of it on the branch to date one from.
+ */
+const HEAD: Record<string, AggregatedMetrics> = {
+  [ACCUEIL]: canonAggregate('accueil-pr'),
+  [ROUTE]: canonAggregate('candidate'),
+  'demande-acte': fromMeasured({ bytes: 1_442_000, requests: 100, thirdPartyBytes: 296_000, mad: 9_000 }),
+};
 
 interface Measured {
   bytes: number;
@@ -80,9 +122,7 @@ interface Measured {
 /**
  * an aggregation built from runs, through the kernel's own aggregator. the
  * spread is twice the mad because the run offsets put the mad at half of it,
- * and the third-party share is divided out of each run rather than declared:
- * the version of this that typed `min: median - mad` was describing a
- * distribution no runs produced.
+ * and the third-party share is divided out of each run rather than declared.
  */
 function fromMeasured(measured: Measured): AggregatedMetrics {
   const share = measured.thirdPartyBytes / measured.bytes;
@@ -97,23 +137,6 @@ function fromMeasured(measured: Measured): AggregatedMetrics {
   );
 }
 
-const MAIN: Record<string, AggregatedMetrics> = {
-  '/accueil': fromMeasured({ bytes: 840_000, requests: 61, thirdPartyBytes: 184_800, mad: 3_000 }),
-  // the route the comparison screen is about, exactly as the kernel aggregated
-  // the captures. nothing here re-sums a resource list.
-  [ROUTE]: canonAggregate('baseline'),
-  // the video hero the override is about: 340 KB past a 900 KB budget, and the
-  // reason the service third-party share is where it is.
-  '/actualites': fromMeasured({ bytes: 1_240_000, requests: 74, thirdPartyBytes: 480_000, mad: 11_000 }),
-  'demande-acte': fromMeasured({ bytes: 1_258_000, requests: 96, thirdPartyBytes: 226_000, mad: 9_000 }),
-};
-
-const HEAD: Record<string, AggregatedMetrics> = {
-  '/accueil': fromMeasured({ bytes: 842_000, requests: 61, thirdPartyBytes: 185_240, mad: 3_000 }),
-  [ROUTE]: canonAggregate('candidate'),
-  'demande-acte': fromMeasured({ bytes: 1_442_000, requests: 100, thirdPartyBytes: 296_000, mad: 9_000 }),
-};
-
 function scenario(
   id: string,
   label: string,
@@ -126,21 +149,21 @@ function scenario(
     label,
     candidate: head ?? MAIN[id]!,
     baseline: head === undefined ? undefined : MAIN[id]!,
-    floors: floors(),
+    floors: floors(AGGREGATION[id]!),
   };
 }
 
 /** the branch view: the latest measurement of main, with nothing to compare to. */
 const BRANCH_SCENARIOS: ScenarioMeasurement[] = [
-  scenario('/accueil', '/accueil', 'route'),
+  scenario(ACCUEIL, ACCUEIL, 'route'),
   scenario(ROUTE, ROUTE, 'route'),
-  scenario('/actualites', '/actualites', 'route'),
+  scenario(ACTUALITES, ACTUALITES, 'route'),
   scenario('demande-acte', "journey: demande d'acte", 'journey'),
 ];
 
 /** the pull request: the scenarios its changed routes cover, against main. */
 const PR_SCENARIOS: ScenarioMeasurement[] = [
-  scenario('/accueil', '/accueil', 'route', HEAD['/accueil']),
+  scenario(ACCUEIL, ACCUEIL, 'route', HEAD[ACCUEIL]),
   scenario(ROUTE, ROUTE, 'route', HEAD[ROUTE]),
   scenario('demande-acte', "journey: demande d'acte", 'journey', HEAD['demande-acte']),
 ];

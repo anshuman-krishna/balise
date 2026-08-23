@@ -100,6 +100,14 @@ export function latestRunOf(scenario: RegisterScenario): number {
   throw new Error(`the register holds no run of ${scenario}`);
 }
 
+/** the run of a scenario immediately before a given run. */
+export function previousRunOf(scenario: RegisterScenario, before: number): number {
+  for (let number = before - 1; number >= 1; number -= 1) {
+    if (scenarioOfRun(number) === scenario) return number;
+  }
+  throw new Error(`the register holds no run of ${scenario} before #${before}`);
+}
+
 /** the days a span covers, rounded, for a label that states one. */
 export function spanDays(from: Date, to: Date): number {
   return Math.round((to.getTime() - from.getTime()) / 86_400_000);

@@ -25,6 +25,9 @@ export const ROUTE = '/demarches/acte-naissance';
 export const BASELINE_BUNDLE = `${ORIGIN}/assets/vendor-dates.a91b.js`;
 export const CANDIDATE_BUNDLE = `${ORIGIN}/assets/vendor-dates.c40e.js`;
 export const DAILYMOTION = 'https://player.dailymotion.com/embed.js';
+export const DAILYMOTION_POSTER = 'https://player.dailymotion.com/poster/x8k2p1.jpg';
+export const MATOMO = 'https://matomo.selo.fr/matomo.js';
+export const TARTEAUCITRON = 'https://tarteaucitron.io/load.js';
 
 /** what each run of the route weighs, and how many requests it takes. */
 const BASELINE_TRANSFERRED = 1_114_000;
@@ -473,12 +476,27 @@ export const SCAN_CAPTURE = capture({
 /** what the urls look like. the only thing a stack decides here. */
 type Stack = 'wordpress' | 'drupal' | 'typo3' | 'spa';
 
+/**
+ * where a stack puts its files, given the page.
+ *
+ * the page token is what keeps two pages of one origin from claiming the same
+ * file at two weights. a built spa content-hashes a chunk per route, so its
+ * code and its media are per page; a wordpress theme serves one stylesheet to
+ * every page of the site, so those stay shared and any two pages that declare
+ * them have to agree on what they weigh.
+ */
 interface StackPaths {
-  stylesheet: (index: number) => string;
-  script: (index: number) => string;
-  font: (index: number) => string;
-  image: (index: number) => string;
-  tail: string;
+  stylesheet: (index: number, page: string) => string;
+  script: (index: number, page: string) => string;
+  font: (index: number, page: string) => string;
+  image: (index: number, page: string) => string;
+  tail: (page: string) => string;
+}
+
+/** the page a path belongs to. a site's index is `index`. */
+function pageToken(path: string): string {
+  const slug = path.replace(/^\/+|\/+$/g, '').replace(/\//g, '-');
+  return slug === '' ? 'index' : slug;
 }
 
 const STACK: Record<Stack, StackPaths> = {
@@ -489,8 +507,8 @@ const STACK: Record<Stack, StackPaths> = {
         index
       ] ?? `/wp-content/plugins/plugin-${index}/script.js`,
     font: (index) => `/wp-content/themes/site/fonts/face-${index + 1}.woff2`,
-    image: (index) => `/wp-content/uploads/2026/0${(index % 8) + 1}/visuel-${index + 1}.jpg`,
-    tail: '/wp-content/uploads/2026/08/vignette-{n}.jpg',
+    image: (index, page) => `/wp-content/uploads/2026/0${(index % 8) + 1}/${page}-visuel-${index + 1}.jpg`,
+    tail: (page) => `/wp-content/uploads/2026/08/${page}-vignette-{n}.jpg`,
   },
   drupal: {
     stylesheet: (index) => `/sites/default/files/css/css_${index + 1}.css`,
@@ -498,22 +516,22 @@ const STACK: Record<Stack, StackPaths> = {
       ['/core/misc/drupal.js', '/sites/default/files/js/js_aggregate.js', '/core/misc/ajax.js'][index] ??
       `/sites/default/files/js/js_${index}.js`,
     font: (index) => `/themes/custom/site/fonts/face-${index + 1}.woff2`,
-    image: (index) => `/sites/default/files/styles/large/public/visuel-${index + 1}.jpg`,
-    tail: '/sites/default/files/styles/thumbnail/public/vignette-{n}.jpg',
+    image: (index, page) => `/sites/default/files/styles/large/public/${page}-visuel-${index + 1}.jpg`,
+    tail: (page) => `/sites/default/files/styles/thumbnail/public/${page}-vignette-{n}.jpg`,
   },
   typo3: {
     stylesheet: (index) => `/typo3temp/assets/css/bundle-${index + 1}.css`,
     script: (index) => `/typo3conf/ext/site/Resources/Public/JavaScript/bundle-${index + 1}.js`,
     font: (index) => `/typo3conf/ext/site/Resources/Public/Fonts/face-${index + 1}.woff2`,
-    image: (index) => `/fileadmin/user_upload/visuel-${index + 1}.jpg`,
-    tail: '/fileadmin/_processed_/vignette-{n}.jpg',
+    image: (index, page) => `/fileadmin/user_upload/${page}-visuel-${index + 1}.jpg`,
+    tail: (page) => `/fileadmin/_processed_/${page}-vignette-{n}.jpg`,
   },
   spa: {
-    stylesheet: (index) => `/assets/index-${index + 1}.css`,
-    script: (index) => `/assets/${['index', 'vendor', 'charts'][index] ?? `chunk-${index}`}.js`,
-    font: (index) => `/assets/fonts/face-${index + 1}.woff2`,
-    image: (index) => `/assets/media/visuel-${index + 1}.jpg`,
-    tail: '/assets/media/vignette-{n}.jpg',
+    stylesheet: (index, page) => `/assets/${page}-${index + 1}.css`,
+    script: (index, page) => `/assets/${page}-${['index', 'vendor', 'charts'][index] ?? `chunk-${index}`}.js`,
+    font: (index, page) => `/assets/fonts/${page}-face-${index + 1}.woff2`,
+    image: (index, page) => `/assets/media/${page}-visuel-${index + 1}.jpg`,
+    tail: (page) => `/assets/media/${page}-vignette-{n}.jpg`,
   },
 };
 
@@ -557,6 +575,24 @@ const VENDOR = {
     transferredBytes,
     decodedBytes: transferredBytes * 4.6,
   }),
+  dailymotionPoster: (transferredBytes: number): Vendor => ({
+    url: DAILYMOTION_POSTER,
+    type: 'image',
+    transferredBytes,
+  }),
+  /** the thumbnails a page listing videos pulls from the player's cdn. */
+  dailymotionThumbs: (transferredBytes: number, count: number): Vendor[] =>
+    Array.from({ length: count }, (_, index) => ({
+      url: `https://static.dmcdn.net/thumbs/x8k2p${index + 1}.jpg`,
+      type: 'image' as ResourceType,
+      transferredBytes,
+    })),
+  tarteaucitron: (transferredBytes: number): Vendor => ({
+    url: TARTEAUCITRON,
+    type: 'script',
+    transferredBytes,
+    decodedBytes: transferredBytes * 4.6,
+  }),
   leaflet: (transferredBytes: number): Vendor => ({
     url: 'https://unpkg.com/leaflet/dist/leaflet.js',
     type: 'script',
@@ -584,6 +620,8 @@ const VENDOR = {
 
 interface SiteSpec {
   origin: string;
+  /** the page this is a capture of. a site's index is `/`. */
+  path?: string;
   stack: Stack;
   documentBytes: number;
   stylesheetBytes: readonly number[];
@@ -606,6 +644,7 @@ interface SiteSpec {
  */
 function site(spec: SiteSpec): RawCapture {
   const paths = STACK[spec.stack];
+  const page = pageToken(spec.path ?? '/');
   const named: Authored[] = [];
   let at = 0;
 
@@ -622,20 +661,25 @@ function site(spec: SiteSpec): RawCapture {
     at += 14;
   };
 
-  push(`${spec.origin}/`, 'document', spec.documentBytes, 240 + Math.round(spec.documentBytes / 200));
+  push(
+    `${spec.origin}${spec.path ?? '/'}`,
+    'document',
+    spec.documentBytes,
+    240 + Math.round(spec.documentBytes / 200),
+  );
   at = 300;
   spec.stylesheetBytes.forEach((bytes, index) =>
-    push(`${spec.origin}${paths.stylesheet(index)}`, 'stylesheet', bytes, 160 + Math.round(bytes / 300)),
+    push(`${spec.origin}${paths.stylesheet(index, page)}`, 'stylesheet', bytes, 160 + Math.round(bytes / 300)),
   );
   spec.scriptBytes.forEach((bytes, index) =>
-    push(`${spec.origin}${paths.script(index)}`, 'script', bytes, 190 + Math.round(bytes / 300)),
+    push(`${spec.origin}${paths.script(index, page)}`, 'script', bytes, 190 + Math.round(bytes / 300)),
   );
   spec.fontBytes.forEach((bytes, index) =>
-    push(`${spec.origin}${paths.font(index)}`, 'font', bytes, 170 + index * 8),
+    push(`${spec.origin}${paths.font(index, page)}`, 'font', bytes, 170 + index * 8),
   );
   at = 460;
   spec.imageBytes.forEach((bytes, index) =>
-    push(`${spec.origin}${paths.image(index)}`, 'image', bytes, 280 + Math.round(bytes / 300)),
+    push(`${spec.origin}${paths.image(index, page)}`, 'image', bytes, 280 + Math.round(bytes / 300)),
   );
   // a third party arrives late by construction: it is fetched by a script the
   // page had to parse first.
@@ -652,13 +696,78 @@ function site(spec: SiteSpec): RawCapture {
     named,
     requestCount: spec.requestCount,
     transferredBytes: spec.transferredBytes,
-    tailName: paths.tail,
+    tailName: paths.tail(page),
     tailFirstStartMs: 620,
     domAtLoad: spec.domAtLoad,
     domAtNetworkIdle: spec.domAtNetworkIdle,
     jsExecutionMs: spec.jsExecutionMs,
   });
 }
+
+/**
+ * the service's own index. one capture, read by two scenarios: the tenant's
+ * continuous monitoring of `/accueil` and the public index's quarterly sweep
+ * of `sevre-et-loire.fr`. they are the same page, and the canon used to
+ * describe it twice, with two request counts and two third-party weights.
+ */
+export const ACCUEIL = '/accueil';
+
+export const ACCUEIL_CAPTURE = site({
+  origin: ORIGIN,
+  path: ACCUEIL,
+  stack: 'spa',
+  documentBytes: 24_000,
+  stylesheetBytes: [38_000, 12_000],
+  scriptBytes: [96_000, 62_000, 18_000],
+  fontBytes: [18_000, 18_000],
+  imageBytes: [118_000, 62_000, 44_000, 32_000],
+  // the service's tag stack, at the weights its other captures record for
+  // the same urls. this carried matomo at 12 KB, where the route's capture
+  // serves the same file at 72 KB, and a video player the register's
+  // override and both documents put on /actualites.
+  thirdParties: [VENDOR.matomo(72_000), VENDOR.tarteaucitron(96_000)],
+  requestCount: 61,
+  transferredBytes: 842_000,
+  domAtLoad: 1_588,
+  domAtNetworkIdle: 1_620,
+  jsExecutionMs: 420,
+});
+
+/**
+ * the news page, which is the page the register's budget override is about.
+ *
+ * it had no capture: the budget engine judged it from three numbers typed into
+ * a fixture, and two documents described the video on it in figures nothing
+ * measured. it is a slot in the runner's rotation like the other three, so it
+ * is a scenario like the other three.
+ *
+ * the tag stack is the service's own, at the weights the route's capture
+ * records for the same urls. one url served on one day weighs one thing.
+ */
+export const ACTUALITES = '/actualites';
+
+export const ACTUALITES_CAPTURE = site({
+  origin: ORIGIN,
+  path: ACTUALITES,
+  stack: 'spa',
+  documentBytes: 28_000,
+  stylesheetBytes: [38_000, 12_000],
+  scriptBytes: [122_000, 46_000],
+  fontBytes: [62_000, 62_000],
+  imageBytes: [186_000, 94_000],
+  thirdParties: [
+    VENDOR.matomo(72_000),
+    VENDOR.tarteaucitron(96_000),
+    VENDOR.dailymotion(176_000),
+    VENDOR.dailymotionPoster(22_000),
+    ...VENDOR.dailymotionThumbs(26_000, 4),
+  ],
+  requestCount: 74,
+  transferredBytes: 1_240_000,
+  domAtLoad: 1_940,
+  domAtNetworkIdle: 1_980,
+  jsExecutionMs: 560,
+});
 
 /**
  * the twelve. `bibliotheques-selo.fr` is not among them because it is already
@@ -742,21 +851,7 @@ export const CORPUS_CAPTURES: Readonly<Record<string, RawCapture>> = {
     domAtNetworkIdle: 1_486,
     jsExecutionMs: 380,
   }),
-  'sevre-et-loire.fr': site({
-    origin: ORIGIN,
-    stack: 'spa',
-    documentBytes: 24_000,
-    stylesheetBytes: [38_000, 12_000],
-    scriptBytes: [96_000, 62_000, 18_000],
-    fontBytes: [18_000, 18_000],
-    imageBytes: [118_000, 62_000, 44_000, 32_000],
-    thirdParties: [VENDOR.matomo(12_000), VENDOR.dailymotion(62_000)],
-    requestCount: 52,
-    transferredBytes: 842_000,
-    domAtLoad: 1_588,
-    domAtNetworkIdle: 1_620,
-    jsExecutionMs: 420,
-  }),
+  'sevre-et-loire.fr': ACCUEIL_CAPTURE,
   'eau-selo.fr': site({
     origin: 'https://eau-selo.fr',
     stack: 'wordpress',

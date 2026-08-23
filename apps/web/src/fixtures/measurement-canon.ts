@@ -64,6 +64,51 @@ export const measurementCanon = {
     ]
   },
   {
+    "id": "accueil",
+    "label": "/accueil",
+    "pass": "cold",
+    "historyCount": 24,
+    "cadenceMs": 17801905.21721056,
+    "fingerprint": {
+      "browserBuild": "127.0.6533.88",
+      "imageDigest": "sha256:4e91c2a7",
+      "throttleProfile": "mobile-4g",
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "deviceScaleFactor": 3,
+      "locale": "fr-FR",
+      "timezone": "Europe/Paris",
+      "region": "eu-west-par",
+      "coverageEnabled": false
+    },
+    "aggregationIds": [
+      "accueil",
+      "accueil-pr"
+    ]
+  },
+  {
+    "id": "actualites",
+    "label": "/actualites",
+    "pass": "cold",
+    "historyCount": 24,
+    "cadenceMs": 17801905.21721056,
+    "fingerprint": {
+      "browserBuild": "127.0.6533.88",
+      "imageDigest": "sha256:4e91c2a7",
+      "throttleProfile": "mobile-4g",
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "deviceScaleFactor": 3,
+      "locale": "fr-FR",
+      "timezone": "Europe/Paris",
+      "region": "eu-west-par",
+      "coverageEnabled": false
+    },
+    "aggregationIds": [
+      "actualites"
+    ]
+  },
+  {
     "id": "journey-demande-acte",
     "label": "journey:demande-acte",
     "pass": "cold",
@@ -1988,6 +2033,1724 @@ export const measurementCanon = {
       "domNodeCountAtLoad": 2062,
       "domNodeCountAtNetworkIdle": 2140,
       "jsExecutionMs": 612
+    }
+  },
+  {
+    "id": "accueil",
+    "scenarioId": "accueil",
+    "label": "/accueil",
+    "at": "2026-08-15T04:58:44.174Z",
+    "pass": "cold",
+    "sampleCount": 5,
+    "fingerprintStable": true,
+    "metrics": [
+      {
+        "metricId": "transferred_bytes",
+        "unit": "bytes",
+        "median": 842000,
+        "mad": 3000,
+        "min": 836000,
+        "max": 848000,
+        "sampleCount": 5,
+        "runValues": [
+          839300,
+          848000,
+          842000,
+          836000,
+          845000
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "transferred_bytes",
+          "unit": "bytes",
+          "value": 3690,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "request_count",
+        "unit": "count",
+        "median": 61,
+        "mad": 1,
+        "min": 59,
+        "max": 63,
+        "sampleCount": 5,
+        "runValues": [
+          60,
+          63,
+          61,
+          59,
+          62
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "request_count",
+          "unit": "count",
+          "value": 1.2,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "dom_node_count",
+        "unit": "count",
+        "median": 1620,
+        "mad": 100,
+        "min": 1420,
+        "max": 1820,
+        "sampleCount": 5,
+        "runValues": [
+          1530,
+          1820,
+          1620,
+          1420,
+          1720
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "dom_node_count",
+          "unit": "count",
+          "value": 123,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "medium"
+      },
+      {
+        "metricId": "js_execution_ms",
+        "unit": "ms",
+        "median": 420,
+        "mad": 10,
+        "min": 400,
+        "max": 440,
+        "sampleCount": 5,
+        "runValues": [
+          411,
+          440,
+          420,
+          400,
+          430
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "js_execution_ms",
+          "unit": "ms",
+          "value": 12.299999999999999,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "third_party_bytes",
+        "unit": "bytes",
+        "median": 168000,
+        "mad": 1000,
+        "min": 166000,
+        "max": 170000,
+        "sampleCount": 5,
+        "runValues": [
+          169000,
+          166000,
+          168000,
+          170000,
+          167100
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "third_party_bytes",
+          "unit": "bytes",
+          "value": 1230,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "third_party_share_pct",
+        "unit": "pct",
+        "median": 19.95249406175772,
+        "mad": 0.18333341351929633,
+        "min": 19.57547169811321,
+        "max": 20.334928229665074,
+        "sampleCount": 5,
+        "runValues": [
+          20.135827475277015,
+          19.57547169811321,
+          19.95249406175772,
+          20.334928229665074,
+          19.775147928994084
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "third_party_share_pct",
+          "unit": "pct",
+          "value": 0.22551867960723226,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      }
+    ],
+    "capture": {
+      "serviceOrigin": "https://sevre-et-loire.fr",
+      "pass": "cold",
+      "resources": [
+        {
+          "url": "https://sevre-et-loire.fr/accueil",
+          "resourceType": "document",
+          "transferredBytes": 24000,
+          "decodedBytes": 134400,
+          "unusedDecodedBytes": null,
+          "startMs": 0,
+          "durationMs": 360
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/accueil-1.css",
+          "resourceType": "stylesheet",
+          "transferredBytes": 38000,
+          "decodedBytes": 193800,
+          "unusedDecodedBytes": null,
+          "startMs": 300,
+          "durationMs": 287
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/accueil-2.css",
+          "resourceType": "stylesheet",
+          "transferredBytes": 12000,
+          "decodedBytes": 61200,
+          "unusedDecodedBytes": null,
+          "startMs": 314,
+          "durationMs": 200
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/accueil-index.js",
+          "resourceType": "script",
+          "transferredBytes": 96000,
+          "decodedBytes": 441600,
+          "unusedDecodedBytes": null,
+          "startMs": 328,
+          "durationMs": 510
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/accueil-vendor.js",
+          "resourceType": "script",
+          "transferredBytes": 62000,
+          "decodedBytes": 285200,
+          "unusedDecodedBytes": null,
+          "startMs": 342,
+          "durationMs": 397
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/accueil-charts.js",
+          "resourceType": "script",
+          "transferredBytes": 18000,
+          "decodedBytes": 82800,
+          "unusedDecodedBytes": null,
+          "startMs": 356,
+          "durationMs": 250
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/fonts/accueil-face-1.woff2",
+          "resourceType": "font",
+          "transferredBytes": 18000,
+          "decodedBytes": 18000,
+          "unusedDecodedBytes": null,
+          "startMs": 370,
+          "durationMs": 170
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/fonts/accueil-face-2.woff2",
+          "resourceType": "font",
+          "transferredBytes": 18000,
+          "decodedBytes": 18000,
+          "unusedDecodedBytes": null,
+          "startMs": 384,
+          "durationMs": 178
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-visuel-1.jpg",
+          "resourceType": "image",
+          "transferredBytes": 118000,
+          "decodedBytes": 118000,
+          "unusedDecodedBytes": null,
+          "startMs": 460,
+          "durationMs": 673
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-visuel-2.jpg",
+          "resourceType": "image",
+          "transferredBytes": 62000,
+          "decodedBytes": 62000,
+          "unusedDecodedBytes": null,
+          "startMs": 474,
+          "durationMs": 487
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-visuel-3.jpg",
+          "resourceType": "image",
+          "transferredBytes": 44000,
+          "decodedBytes": 44000,
+          "unusedDecodedBytes": null,
+          "startMs": 488,
+          "durationMs": 427
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-visuel-4.jpg",
+          "resourceType": "image",
+          "transferredBytes": 32000,
+          "decodedBytes": 32000,
+          "unusedDecodedBytes": null,
+          "startMs": 502,
+          "durationMs": 387
+        },
+        {
+          "url": "https://stats.data.gouv.fr/matomo.js",
+          "resourceType": "script",
+          "transferredBytes": 72000,
+          "decodedBytes": 331200,
+          "unusedDecodedBytes": null,
+          "startMs": 1120,
+          "durationMs": 580
+        },
+        {
+          "url": "https://tarteaucitron.io/load.js",
+          "resourceType": "script",
+          "transferredBytes": 96000,
+          "decodedBytes": 441599.99999999994,
+          "unusedDecodedBytes": null,
+          "startMs": 1180,
+          "durationMs": 700
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-01.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1685,
+          "decodedBytes": 1685,
+          "unusedDecodedBytes": null,
+          "startMs": 620,
+          "durationMs": 120
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-02.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2516,
+          "decodedBytes": 2516,
+          "unusedDecodedBytes": null,
+          "startMs": 642,
+          "durationMs": 173
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-03.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3348,
+          "decodedBytes": 3348,
+          "unusedDecodedBytes": null,
+          "startMs": 664,
+          "durationMs": 226
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-04.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1932,
+          "decodedBytes": 1932,
+          "unusedDecodedBytes": null,
+          "startMs": 686,
+          "durationMs": 139
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-05.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2764,
+          "decodedBytes": 2764,
+          "unusedDecodedBytes": null,
+          "startMs": 708,
+          "durationMs": 192
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-06.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3595,
+          "decodedBytes": 3595,
+          "unusedDecodedBytes": null,
+          "startMs": 730,
+          "durationMs": 245
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-07.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2179,
+          "decodedBytes": 2179,
+          "unusedDecodedBytes": null,
+          "startMs": 752,
+          "durationMs": 158
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-08.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3011,
+          "decodedBytes": 3011,
+          "unusedDecodedBytes": null,
+          "startMs": 774,
+          "durationMs": 211
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-09.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3842,
+          "decodedBytes": 3842,
+          "unusedDecodedBytes": null,
+          "startMs": 796,
+          "durationMs": 124
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-10.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2427,
+          "decodedBytes": 2427,
+          "unusedDecodedBytes": null,
+          "startMs": 818,
+          "durationMs": 177
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-11.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3258,
+          "decodedBytes": 3258,
+          "unusedDecodedBytes": null,
+          "startMs": 840,
+          "durationMs": 230
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-12.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1842,
+          "decodedBytes": 1842,
+          "unusedDecodedBytes": null,
+          "startMs": 862,
+          "durationMs": 143
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-13.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2674,
+          "decodedBytes": 2674,
+          "unusedDecodedBytes": null,
+          "startMs": 884,
+          "durationMs": 196
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-14.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3505,
+          "decodedBytes": 3505,
+          "unusedDecodedBytes": null,
+          "startMs": 906,
+          "durationMs": 249
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-15.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2090,
+          "decodedBytes": 2090,
+          "unusedDecodedBytes": null,
+          "startMs": 928,
+          "durationMs": 162
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-16.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2921,
+          "decodedBytes": 2921,
+          "unusedDecodedBytes": null,
+          "startMs": 950,
+          "durationMs": 215
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-17.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3752,
+          "decodedBytes": 3752,
+          "unusedDecodedBytes": null,
+          "startMs": 972,
+          "durationMs": 128
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-18.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2337,
+          "decodedBytes": 2337,
+          "unusedDecodedBytes": null,
+          "startMs": 994,
+          "durationMs": 181
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-19.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3168,
+          "decodedBytes": 3168,
+          "unusedDecodedBytes": null,
+          "startMs": 1016,
+          "durationMs": 234
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-20.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1753,
+          "decodedBytes": 1753,
+          "unusedDecodedBytes": null,
+          "startMs": 1038,
+          "durationMs": 147
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-21.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2584,
+          "decodedBytes": 2584,
+          "unusedDecodedBytes": null,
+          "startMs": 1060,
+          "durationMs": 200
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-22.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3415,
+          "decodedBytes": 3415,
+          "unusedDecodedBytes": null,
+          "startMs": 1082,
+          "durationMs": 253
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-23.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2000,
+          "decodedBytes": 2000,
+          "unusedDecodedBytes": null,
+          "startMs": 1104,
+          "durationMs": 166
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-24.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2831,
+          "decodedBytes": 2831,
+          "unusedDecodedBytes": null,
+          "startMs": 1126,
+          "durationMs": 219
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-25.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3662,
+          "decodedBytes": 3662,
+          "unusedDecodedBytes": null,
+          "startMs": 1148,
+          "durationMs": 132
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-26.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2247,
+          "decodedBytes": 2247,
+          "unusedDecodedBytes": null,
+          "startMs": 1170,
+          "durationMs": 185
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-27.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3078,
+          "decodedBytes": 3078,
+          "unusedDecodedBytes": null,
+          "startMs": 1192,
+          "durationMs": 238
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-28.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3909,
+          "decodedBytes": 3909,
+          "unusedDecodedBytes": null,
+          "startMs": 1214,
+          "durationMs": 151
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-29.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2494,
+          "decodedBytes": 2494,
+          "unusedDecodedBytes": null,
+          "startMs": 1236,
+          "durationMs": 204
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-30.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3325,
+          "decodedBytes": 3325,
+          "unusedDecodedBytes": null,
+          "startMs": 1258,
+          "durationMs": 257
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-31.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1910,
+          "decodedBytes": 1910,
+          "unusedDecodedBytes": null,
+          "startMs": 1280,
+          "durationMs": 170
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-32.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2741,
+          "decodedBytes": 2741,
+          "unusedDecodedBytes": null,
+          "startMs": 1302,
+          "durationMs": 223
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-33.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3572,
+          "decodedBytes": 3572,
+          "unusedDecodedBytes": null,
+          "startMs": 1324,
+          "durationMs": 136
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-34.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2157,
+          "decodedBytes": 2157,
+          "unusedDecodedBytes": null,
+          "startMs": 1346,
+          "durationMs": 189
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-35.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2988,
+          "decodedBytes": 2988,
+          "unusedDecodedBytes": null,
+          "startMs": 1368,
+          "durationMs": 242
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-36.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3820,
+          "decodedBytes": 3820,
+          "unusedDecodedBytes": null,
+          "startMs": 1390,
+          "durationMs": 155
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-37.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2404,
+          "decodedBytes": 2404,
+          "unusedDecodedBytes": null,
+          "startMs": 1412,
+          "durationMs": 208
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-38.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3235,
+          "decodedBytes": 3235,
+          "unusedDecodedBytes": null,
+          "startMs": 1434,
+          "durationMs": 121
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-39.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1820,
+          "decodedBytes": 1820,
+          "unusedDecodedBytes": null,
+          "startMs": 1456,
+          "durationMs": 174
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-40.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2651,
+          "decodedBytes": 2651,
+          "unusedDecodedBytes": null,
+          "startMs": 1478,
+          "durationMs": 227
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-41.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3483,
+          "decodedBytes": 3483,
+          "unusedDecodedBytes": null,
+          "startMs": 1500,
+          "durationMs": 140
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-42.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2067,
+          "decodedBytes": 2067,
+          "unusedDecodedBytes": null,
+          "startMs": 1522,
+          "durationMs": 193
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-43.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2898,
+          "decodedBytes": 2898,
+          "unusedDecodedBytes": null,
+          "startMs": 1544,
+          "durationMs": 246
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-44.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3730,
+          "decodedBytes": 3730,
+          "unusedDecodedBytes": null,
+          "startMs": 1566,
+          "durationMs": 159
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-45.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2314,
+          "decodedBytes": 2314,
+          "unusedDecodedBytes": null,
+          "startMs": 1588,
+          "durationMs": 212
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-46.jpg",
+          "resourceType": "image",
+          "transferredBytes": 3146,
+          "decodedBytes": 3146,
+          "unusedDecodedBytes": null,
+          "startMs": 1610,
+          "durationMs": 125
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/accueil-vignette-47.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2920,
+          "decodedBytes": 2920,
+          "unusedDecodedBytes": null,
+          "startMs": 1632,
+          "durationMs": 178
+        }
+      ],
+      "requestCount": 61,
+      "domNodeCountAtLoad": 1588,
+      "domNodeCountAtNetworkIdle": 1620,
+      "jsExecutionMs": 420
+    }
+  },
+  {
+    "id": "accueil-pr",
+    "scenarioId": "accueil",
+    "label": "/accueil · pr/412",
+    "at": "2026-08-15T09:55:26.079Z",
+    "pass": "cold",
+    "sampleCount": 5,
+    "fingerprintStable": true,
+    "metrics": [
+      {
+        "metricId": "transferred_bytes",
+        "unit": "bytes",
+        "median": 844000,
+        "mad": 3000,
+        "min": 838000,
+        "max": 850000,
+        "sampleCount": 5,
+        "runValues": [
+          841300,
+          850000,
+          844000,
+          838000,
+          847000
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "transferred_bytes",
+          "unit": "bytes",
+          "value": 3690,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "request_count",
+        "unit": "count",
+        "median": 61,
+        "mad": 1,
+        "min": 59,
+        "max": 63,
+        "sampleCount": 5,
+        "runValues": [
+          60,
+          63,
+          61,
+          59,
+          62
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "request_count",
+          "unit": "count",
+          "value": 1.2,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "dom_node_count",
+        "unit": "count",
+        "median": 1620,
+        "mad": 100,
+        "min": 1420,
+        "max": 1820,
+        "sampleCount": 5,
+        "runValues": [
+          1530,
+          1820,
+          1620,
+          1420,
+          1720
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "dom_node_count",
+          "unit": "count",
+          "value": 123,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "medium"
+      },
+      {
+        "metricId": "js_execution_ms",
+        "unit": "ms",
+        "median": 420,
+        "mad": 10,
+        "min": 400,
+        "max": 440,
+        "sampleCount": 5,
+        "runValues": [
+          411,
+          440,
+          420,
+          400,
+          430
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "js_execution_ms",
+          "unit": "ms",
+          "value": 12.299999999999999,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "third_party_bytes",
+        "unit": "bytes",
+        "median": 168000,
+        "mad": 1000,
+        "min": 166000,
+        "max": 170000,
+        "sampleCount": 5,
+        "runValues": [
+          169000,
+          166000,
+          168000,
+          170000,
+          167100
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "third_party_bytes",
+          "unit": "bytes",
+          "value": 1230,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "third_party_share_pct",
+        "unit": "pct",
+        "median": 19.90521327014218,
+        "mad": 0.18274584075761524,
+        "min": 19.52941176470588,
+        "max": 20.286396181384248,
+        "sampleCount": 5,
+        "runValues": [
+          20.087959110899796,
+          19.52941176470588,
+          19.90521327014218,
+          20.286396181384248,
+          19.728453364817
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "third_party_share_pct",
+          "unit": "pct",
+          "value": 0.22551867960723226,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      }
+    ]
+  },
+  {
+    "id": "actualites",
+    "scenarioId": "actualites",
+    "label": "/actualites",
+    "at": "2026-08-15T13:13:14.016Z",
+    "pass": "cold",
+    "sampleCount": 5,
+    "fingerprintStable": true,
+    "metrics": [
+      {
+        "metricId": "transferred_bytes",
+        "unit": "bytes",
+        "median": 1240000,
+        "mad": 11000,
+        "min": 1218000,
+        "max": 1262000,
+        "sampleCount": 5,
+        "runValues": [
+          1230100,
+          1262000,
+          1240000,
+          1218000,
+          1251000
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "transferred_bytes",
+          "unit": "bytes",
+          "value": 13530,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "request_count",
+        "unit": "count",
+        "median": 74,
+        "mad": 1,
+        "min": 72,
+        "max": 76,
+        "sampleCount": 5,
+        "runValues": [
+          73,
+          76,
+          74,
+          72,
+          75
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "request_count",
+          "unit": "count",
+          "value": 1.2,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "dom_node_count",
+        "unit": "count",
+        "median": 1980,
+        "mad": 150,
+        "min": 1680,
+        "max": 2280,
+        "sampleCount": 5,
+        "runValues": [
+          1845,
+          2280,
+          1980,
+          1680,
+          2130
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "dom_node_count",
+          "unit": "count",
+          "value": 184.79999999999998,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "medium"
+      },
+      {
+        "metricId": "js_execution_ms",
+        "unit": "ms",
+        "median": 560,
+        "mad": 15,
+        "min": 530,
+        "max": 590,
+        "sampleCount": 5,
+        "runValues": [
+          546.5,
+          590,
+          560,
+          530,
+          575
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "js_execution_ms",
+          "unit": "ms",
+          "value": 18.45,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "third_party_bytes",
+        "unit": "bytes",
+        "median": 470000,
+        "mad": 3000,
+        "min": 464000,
+        "max": 476000,
+        "sampleCount": 5,
+        "runValues": [
+          473000,
+          464000,
+          470000,
+          476000,
+          467300
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "third_party_bytes",
+          "unit": "bytes",
+          "value": 3690,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      },
+      {
+        "metricId": "third_party_share_pct",
+        "unit": "pct",
+        "median": 37.903225806451616,
+        "mad": 0.5491090998169241,
+        "min": 36.76703645007924,
+        "max": 39.08045977011494,
+        "sampleCount": 5,
+        "runValues": [
+          38.45215836110885,
+          36.76703645007924,
+          37.903225806451616,
+          39.08045977011494,
+          37.35411670663469
+        ],
+        "floor": {
+          "status": "established",
+          "metricId": "third_party_share_pct",
+          "unit": "pct",
+          "value": 0.6754321885183217,
+          "sampleCount": 24,
+          "scalingFactor": 1.2
+        },
+        "confidence": "high"
+      }
+    ],
+    "capture": {
+      "serviceOrigin": "https://sevre-et-loire.fr",
+      "pass": "cold",
+      "resources": [
+        {
+          "url": "https://sevre-et-loire.fr/actualites",
+          "resourceType": "document",
+          "transferredBytes": 28000,
+          "decodedBytes": 156800,
+          "unusedDecodedBytes": null,
+          "startMs": 0,
+          "durationMs": 380
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/actualites-1.css",
+          "resourceType": "stylesheet",
+          "transferredBytes": 38000,
+          "decodedBytes": 193800,
+          "unusedDecodedBytes": null,
+          "startMs": 300,
+          "durationMs": 287
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/actualites-2.css",
+          "resourceType": "stylesheet",
+          "transferredBytes": 12000,
+          "decodedBytes": 61200,
+          "unusedDecodedBytes": null,
+          "startMs": 314,
+          "durationMs": 200
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/actualites-index.js",
+          "resourceType": "script",
+          "transferredBytes": 122000,
+          "decodedBytes": 561200,
+          "unusedDecodedBytes": null,
+          "startMs": 328,
+          "durationMs": 597
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/actualites-vendor.js",
+          "resourceType": "script",
+          "transferredBytes": 46000,
+          "decodedBytes": 211600,
+          "unusedDecodedBytes": null,
+          "startMs": 342,
+          "durationMs": 343
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/fonts/actualites-face-1.woff2",
+          "resourceType": "font",
+          "transferredBytes": 62000,
+          "decodedBytes": 62000,
+          "unusedDecodedBytes": null,
+          "startMs": 356,
+          "durationMs": 170
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/fonts/actualites-face-2.woff2",
+          "resourceType": "font",
+          "transferredBytes": 62000,
+          "decodedBytes": 62000,
+          "unusedDecodedBytes": null,
+          "startMs": 370,
+          "durationMs": 178
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-visuel-1.jpg",
+          "resourceType": "image",
+          "transferredBytes": 186000,
+          "decodedBytes": 186000,
+          "unusedDecodedBytes": null,
+          "startMs": 460,
+          "durationMs": 900
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-visuel-2.jpg",
+          "resourceType": "image",
+          "transferredBytes": 94000,
+          "decodedBytes": 94000,
+          "unusedDecodedBytes": null,
+          "startMs": 474,
+          "durationMs": 593
+        },
+        {
+          "url": "https://stats.data.gouv.fr/matomo.js",
+          "resourceType": "script",
+          "transferredBytes": 72000,
+          "decodedBytes": 331200,
+          "unusedDecodedBytes": null,
+          "startMs": 1120,
+          "durationMs": 580
+        },
+        {
+          "url": "https://tarteaucitron.io/load.js",
+          "resourceType": "script",
+          "transferredBytes": 96000,
+          "decodedBytes": 441599.99999999994,
+          "unusedDecodedBytes": null,
+          "startMs": 1180,
+          "durationMs": 700
+        },
+        {
+          "url": "https://player.dailymotion.com/embed.js",
+          "resourceType": "script",
+          "transferredBytes": 176000,
+          "decodedBytes": 809599.9999999999,
+          "unusedDecodedBytes": null,
+          "startMs": 1240,
+          "durationMs": 1100
+        },
+        {
+          "url": "https://player.dailymotion.com/poster/x8k2p1.jpg",
+          "resourceType": "image",
+          "transferredBytes": 22000,
+          "decodedBytes": 22000,
+          "unusedDecodedBytes": null,
+          "startMs": 1300,
+          "durationMs": 330
+        },
+        {
+          "url": "https://static.dmcdn.net/thumbs/x8k2p1.jpg",
+          "resourceType": "image",
+          "transferredBytes": 26000,
+          "decodedBytes": 26000,
+          "unusedDecodedBytes": null,
+          "startMs": 1360,
+          "durationMs": 350
+        },
+        {
+          "url": "https://static.dmcdn.net/thumbs/x8k2p2.jpg",
+          "resourceType": "image",
+          "transferredBytes": 26000,
+          "decodedBytes": 26000,
+          "unusedDecodedBytes": null,
+          "startMs": 1420,
+          "durationMs": 350
+        },
+        {
+          "url": "https://static.dmcdn.net/thumbs/x8k2p3.jpg",
+          "resourceType": "image",
+          "transferredBytes": 26000,
+          "decodedBytes": 26000,
+          "unusedDecodedBytes": null,
+          "startMs": 1480,
+          "durationMs": 350
+        },
+        {
+          "url": "https://static.dmcdn.net/thumbs/x8k2p4.jpg",
+          "resourceType": "image",
+          "transferredBytes": 26000,
+          "decodedBytes": 26000,
+          "unusedDecodedBytes": null,
+          "startMs": 1540,
+          "durationMs": 350
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-01.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1263,
+          "decodedBytes": 1263,
+          "unusedDecodedBytes": null,
+          "startMs": 620,
+          "durationMs": 120
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-02.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1886,
+          "decodedBytes": 1886,
+          "unusedDecodedBytes": null,
+          "startMs": 642,
+          "durationMs": 173
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-03.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2509,
+          "decodedBytes": 2509,
+          "unusedDecodedBytes": null,
+          "startMs": 664,
+          "durationMs": 226
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-04.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1448,
+          "decodedBytes": 1448,
+          "unusedDecodedBytes": null,
+          "startMs": 686,
+          "durationMs": 139
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-05.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2072,
+          "decodedBytes": 2072,
+          "unusedDecodedBytes": null,
+          "startMs": 708,
+          "durationMs": 192
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-06.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2695,
+          "decodedBytes": 2695,
+          "unusedDecodedBytes": null,
+          "startMs": 730,
+          "durationMs": 245
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-07.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1634,
+          "decodedBytes": 1634,
+          "unusedDecodedBytes": null,
+          "startMs": 752,
+          "durationMs": 158
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-08.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2257,
+          "decodedBytes": 2257,
+          "unusedDecodedBytes": null,
+          "startMs": 774,
+          "durationMs": 211
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-09.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2880,
+          "decodedBytes": 2880,
+          "unusedDecodedBytes": null,
+          "startMs": 796,
+          "durationMs": 124
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-10.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1819,
+          "decodedBytes": 1819,
+          "unusedDecodedBytes": null,
+          "startMs": 818,
+          "durationMs": 177
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-11.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2442,
+          "decodedBytes": 2442,
+          "unusedDecodedBytes": null,
+          "startMs": 840,
+          "durationMs": 230
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-12.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1381,
+          "decodedBytes": 1381,
+          "unusedDecodedBytes": null,
+          "startMs": 862,
+          "durationMs": 143
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-13.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2004,
+          "decodedBytes": 2004,
+          "unusedDecodedBytes": null,
+          "startMs": 884,
+          "durationMs": 196
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-14.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2627,
+          "decodedBytes": 2627,
+          "unusedDecodedBytes": null,
+          "startMs": 906,
+          "durationMs": 249
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-15.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1566,
+          "decodedBytes": 1566,
+          "unusedDecodedBytes": null,
+          "startMs": 928,
+          "durationMs": 162
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-16.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2189,
+          "decodedBytes": 2189,
+          "unusedDecodedBytes": null,
+          "startMs": 950,
+          "durationMs": 215
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-17.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2813,
+          "decodedBytes": 2813,
+          "unusedDecodedBytes": null,
+          "startMs": 972,
+          "durationMs": 128
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-18.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1752,
+          "decodedBytes": 1752,
+          "unusedDecodedBytes": null,
+          "startMs": 994,
+          "durationMs": 181
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-19.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2375,
+          "decodedBytes": 2375,
+          "unusedDecodedBytes": null,
+          "startMs": 1016,
+          "durationMs": 234
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-20.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1314,
+          "decodedBytes": 1314,
+          "unusedDecodedBytes": null,
+          "startMs": 1038,
+          "durationMs": 147
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-21.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1937,
+          "decodedBytes": 1937,
+          "unusedDecodedBytes": null,
+          "startMs": 1060,
+          "durationMs": 200
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-22.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2560,
+          "decodedBytes": 2560,
+          "unusedDecodedBytes": null,
+          "startMs": 1082,
+          "durationMs": 253
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-23.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1499,
+          "decodedBytes": 1499,
+          "unusedDecodedBytes": null,
+          "startMs": 1104,
+          "durationMs": 166
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-24.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2122,
+          "decodedBytes": 2122,
+          "unusedDecodedBytes": null,
+          "startMs": 1126,
+          "durationMs": 219
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-25.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2745,
+          "decodedBytes": 2745,
+          "unusedDecodedBytes": null,
+          "startMs": 1148,
+          "durationMs": 132
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-26.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1684,
+          "decodedBytes": 1684,
+          "unusedDecodedBytes": null,
+          "startMs": 1170,
+          "durationMs": 185
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-27.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2307,
+          "decodedBytes": 2307,
+          "unusedDecodedBytes": null,
+          "startMs": 1192,
+          "durationMs": 238
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-28.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2931,
+          "decodedBytes": 2931,
+          "unusedDecodedBytes": null,
+          "startMs": 1214,
+          "durationMs": 151
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-29.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1869,
+          "decodedBytes": 1869,
+          "unusedDecodedBytes": null,
+          "startMs": 1236,
+          "durationMs": 204
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-30.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2493,
+          "decodedBytes": 2493,
+          "unusedDecodedBytes": null,
+          "startMs": 1258,
+          "durationMs": 257
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-31.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1432,
+          "decodedBytes": 1432,
+          "unusedDecodedBytes": null,
+          "startMs": 1280,
+          "durationMs": 170
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-32.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2055,
+          "decodedBytes": 2055,
+          "unusedDecodedBytes": null,
+          "startMs": 1302,
+          "durationMs": 223
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-33.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2678,
+          "decodedBytes": 2678,
+          "unusedDecodedBytes": null,
+          "startMs": 1324,
+          "durationMs": 136
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-34.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1617,
+          "decodedBytes": 1617,
+          "unusedDecodedBytes": null,
+          "startMs": 1346,
+          "durationMs": 189
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-35.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2240,
+          "decodedBytes": 2240,
+          "unusedDecodedBytes": null,
+          "startMs": 1368,
+          "durationMs": 242
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-36.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2863,
+          "decodedBytes": 2863,
+          "unusedDecodedBytes": null,
+          "startMs": 1390,
+          "durationMs": 155
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-37.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1802,
+          "decodedBytes": 1802,
+          "unusedDecodedBytes": null,
+          "startMs": 1412,
+          "durationMs": 208
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-38.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2425,
+          "decodedBytes": 2425,
+          "unusedDecodedBytes": null,
+          "startMs": 1434,
+          "durationMs": 121
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-39.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1364,
+          "decodedBytes": 1364,
+          "unusedDecodedBytes": null,
+          "startMs": 1456,
+          "durationMs": 174
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-40.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1987,
+          "decodedBytes": 1987,
+          "unusedDecodedBytes": null,
+          "startMs": 1478,
+          "durationMs": 227
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-41.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2611,
+          "decodedBytes": 2611,
+          "unusedDecodedBytes": null,
+          "startMs": 1500,
+          "durationMs": 140
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-42.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1549,
+          "decodedBytes": 1549,
+          "unusedDecodedBytes": null,
+          "startMs": 1522,
+          "durationMs": 193
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-43.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2173,
+          "decodedBytes": 2173,
+          "unusedDecodedBytes": null,
+          "startMs": 1544,
+          "durationMs": 246
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-44.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2796,
+          "decodedBytes": 2796,
+          "unusedDecodedBytes": null,
+          "startMs": 1566,
+          "durationMs": 159
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-45.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1735,
+          "decodedBytes": 1735,
+          "unusedDecodedBytes": null,
+          "startMs": 1588,
+          "durationMs": 212
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-46.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2358,
+          "decodedBytes": 2358,
+          "unusedDecodedBytes": null,
+          "startMs": 1610,
+          "durationMs": 125
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-47.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1297,
+          "decodedBytes": 1297,
+          "unusedDecodedBytes": null,
+          "startMs": 1632,
+          "durationMs": 178
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-48.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1920,
+          "decodedBytes": 1920,
+          "unusedDecodedBytes": null,
+          "startMs": 1654,
+          "durationMs": 231
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-49.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2543,
+          "decodedBytes": 2543,
+          "unusedDecodedBytes": null,
+          "startMs": 1676,
+          "durationMs": 144
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-50.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1482,
+          "decodedBytes": 1482,
+          "unusedDecodedBytes": null,
+          "startMs": 1698,
+          "durationMs": 197
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-51.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2105,
+          "decodedBytes": 2105,
+          "unusedDecodedBytes": null,
+          "startMs": 1720,
+          "durationMs": 250
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-52.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2728,
+          "decodedBytes": 2728,
+          "unusedDecodedBytes": null,
+          "startMs": 1742,
+          "durationMs": 163
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-53.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1667,
+          "decodedBytes": 1667,
+          "unusedDecodedBytes": null,
+          "startMs": 1764,
+          "durationMs": 216
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-54.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2291,
+          "decodedBytes": 2291,
+          "unusedDecodedBytes": null,
+          "startMs": 1786,
+          "durationMs": 129
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-55.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2914,
+          "decodedBytes": 2914,
+          "unusedDecodedBytes": null,
+          "startMs": 1808,
+          "durationMs": 182
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-56.jpg",
+          "resourceType": "image",
+          "transferredBytes": 1853,
+          "decodedBytes": 1853,
+          "unusedDecodedBytes": null,
+          "startMs": 1830,
+          "durationMs": 235
+        },
+        {
+          "url": "https://sevre-et-loire.fr/assets/media/actualites-vignette-57.jpg",
+          "resourceType": "image",
+          "transferredBytes": 2442,
+          "decodedBytes": 2442,
+          "unusedDecodedBytes": null,
+          "startMs": 1852,
+          "durationMs": 148
+        }
+      ],
+      "requestCount": 74,
+      "domNodeCountAtLoad": 1940,
+      "domNodeCountAtNetworkIdle": 1980,
+      "jsExecutionMs": 560
     }
   },
   {
@@ -4320,17 +6083,17 @@ export const measurementCanon = {
       {
         "metricId": "request_count",
         "unit": "count",
-        "median": 52,
+        "median": 61,
         "mad": 1,
-        "min": 51,
-        "max": 53,
+        "min": 60,
+        "max": 62,
         "sampleCount": 5,
         "runValues": [
-          52,
-          53,
-          52,
-          51,
-          53
+          61,
+          62,
+          61,
+          60,
+          62
         ],
         "floor": {
           "status": "established",
@@ -4370,23 +6133,23 @@ export const measurementCanon = {
       {
         "metricId": "third_party_bytes",
         "unit": "bytes",
-        "median": 74000,
-        "mad": 518,
-        "min": 72964,
-        "max": 75036,
+        "median": 168000,
+        "mad": 1176,
+        "min": 165648,
+        "max": 170352,
         "sampleCount": 5,
         "runValues": [
-          74518,
-          72964,
-          74000,
-          75036,
-          73533.8
+          169176,
+          165648,
+          168000,
+          170352,
+          166941.6
         ],
         "floor": {
           "status": "established",
           "metricId": "third_party_bytes",
           "unit": "bytes",
-          "value": 637.1399999999965,
+          "value": 1446.479999999993,
           "sampleCount": 24,
           "scalingFactor": 1.2
         },
@@ -4395,23 +6158,23 @@ export const measurementCanon = {
       {
         "metricId": "third_party_share_pct",
         "unit": "pct",
-        "median": 8,
-        "mad": 0.10707456978967578,
-        "min": 7.779092702169625,
-        "max": 8.227180527383366,
+        "median": 18.16216216216216,
+        "mad": 0.24308821249547918,
+        "min": 17.660642891412124,
+        "max": 18.67792335946494,
         "sampleCount": 5,
         "runValues": [
-          8.107074569789676,
-          7.779092702169625,
-          8,
-          8.227180527383366,
-          7.8943396226415095
+          18.40525037465764,
+          17.660642891412124,
+          18.16216216216216,
+          18.67792335946494,
+          17.922284548699643
         ],
         "floor": {
           "status": "established",
           "metricId": "third_party_share_pct",
           "unit": "pct",
-          "value": 0.1447076935165267,
+          "value": 0.3285255744699526,
           "sampleCount": 24,
           "scalingFactor": 1.2
         },
@@ -4456,17 +6219,17 @@ export const measurementCanon = {
       {
         "metricId": "request_count",
         "unit": "count",
-        "median": 52,
+        "median": 61,
         "mad": 1,
-        "min": 51,
-        "max": 53,
+        "min": 60,
+        "max": 62,
         "sampleCount": 5,
         "runValues": [
-          52,
-          53,
-          52,
-          51,
-          53
+          61,
+          62,
+          61,
+          60,
+          62
         ],
         "floor": {
           "status": "established",
@@ -4506,23 +6269,23 @@ export const measurementCanon = {
       {
         "metricId": "third_party_bytes",
         "unit": "bytes",
-        "median": 74000,
-        "mad": 518,
-        "min": 72964,
-        "max": 75036,
+        "median": 168000,
+        "mad": 1176,
+        "min": 165648,
+        "max": 170352,
         "sampleCount": 5,
         "runValues": [
-          74518,
-          72964,
-          74000,
-          75036,
-          73533.8
+          169176,
+          165648,
+          168000,
+          170352,
+          166941.6
         ],
         "floor": {
           "status": "established",
           "metricId": "third_party_bytes",
           "unit": "bytes",
-          "value": 637.1399999999965,
+          "value": 1446.479999999993,
           "sampleCount": 24,
           "scalingFactor": 1.2
         },
@@ -4531,23 +6294,23 @@ export const measurementCanon = {
       {
         "metricId": "third_party_share_pct",
         "unit": "pct",
-        "median": 8.788598574821853,
-        "mad": 0.11762942643164997,
-        "min": 8.545915379461881,
-        "max": 9.038173382220444,
+        "median": 19.95249406175772,
+        "mad": 0.26705058973671925,
+        "min": 19.401537618237782,
+        "max": 20.519096327203172,
         "sampleCount": 5,
         "runValues": [
-          8.906228001253503,
-          8.545915379461881,
-          8.788598574821853,
-          9.038173382220444,
-          8.672522744588356
+          20.219544651494438,
+          19.401537618237782,
+          19.95249406175772,
+          20.519096327203172,
+          19.688970555281678
         ],
         "floor": {
           "status": "established",
           "metricId": "third_party_share_pct",
           "unit": "pct",
-          "value": 0.1447076935165267,
+          "value": 0.3285255744699526,
           "sampleCount": 24,
           "scalingFactor": 1.2
         },

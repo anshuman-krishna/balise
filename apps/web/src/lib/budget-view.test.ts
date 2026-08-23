@@ -62,8 +62,11 @@ describe('the budgets table', () => {
     // medians: the share is extracted per run like any other metric. the two
     // agree here because the middle run sits on both centres, which is the
     // property that lets a capture be published beside an aggregate at all.
-    expect(share!.current).toBe('38.7 %');
-    expect(share!.headroom).toBe('-8.7 pt');
+    // 37.9 %, which is what the news page's capture divides out to. the 38.7
+    // this replaces came from three numbers typed into the budget fixture for
+    // a page nothing had measured.
+    expect(share!.current).toBe('37.9 %');
+    expect(share!.headroom).toBe('-7.9 pt');
   });
 
   it('marks the row an override is holding open', () => {
@@ -91,7 +94,10 @@ describe('the budgets table', () => {
 
   it('fills the bar from the measured value against its threshold', () => {
     const accueil = rows.find((row) => row.scope === '/accueil');
-    expect(accueil!.barPct).toBeCloseTo((840_000 / 900_000) * 100);
+    // 842 000, which is what the home page's capture weighs. the 840 000 this
+    // replaces was a second description of the same page, typed into the
+    // budget fixture beside the one the public index already held.
+    expect(accueil!.barPct).toBeCloseTo((842_000 / 900_000) * 100);
   });
 });
 
@@ -103,7 +109,10 @@ describe('the check rows', () => {
   });
 
   it('reports a delta under the floor as no significant change', () => {
-    expect(rows[0]).toMatchObject({ deltaKb: 2, floorKb: 7, classification: 'no-significant-change', verdict: 'noSig' });
+    // the floor is the home page's own, 4 KB, from its own history. it used to
+    // be the service median's 7 KB: every budget in the file was read against
+    // the widest floor the canon holds.
+    expect(rows[0]).toMatchObject({ deltaKb: 2, floorKb: 4, classification: 'no-significant-change', verdict: 'noSig' });
   });
 
   it('reports the route that grew as a warning, and the journey as a failure', () => {

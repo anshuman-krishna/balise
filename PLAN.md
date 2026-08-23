@@ -665,6 +665,26 @@ Later versions: see roadmap; detailed to-dos are appended when the version start
 
 ## Decisions log
 
+- **2026-08-23 · A scenario is a capture, including the two nobody had measured.** `/accueil`
+  and `/actualites` were three numbers each, typed into the generated budget canon. The home
+  page's were a second description of a page the corpus already held, and they disagreed with it
+  about the request count, the third-party weight and what the analytics script weighs. Both are
+  captures now. The rule that keeps them one page is in `service-pages.test.ts`: one url is
+  served at one weight across every capture of the service.
+- **2026-08-23 · A budget is read against the floor of the scenario it is about.** Every rule in
+  the file took `canonMetric('service')`, a median across fourteen pages and therefore the widest
+  dispersion the canon holds. METHODOLOGY.md section 8 computes a floor per metric per scenario
+  and the kernel does; the budget engine then asked for one and used it for four. Four scenarios,
+  four floors. The home page's fell from 7 380 to 3 690, which makes its budget stricter.
+- **2026-08-23 · Two pages of one origin may not claim the same file at two weights.** A built
+  spa content-hashes a chunk per route, so `site()` carries a page token through its code and its
+  media; a wordpress theme serves one stylesheet to every page, so those stay shared and any two
+  pages that declare them have to agree on what they weigh. That is the shape of the bug the
+  capture rule catches, not an artifact of the fixture.
+- **2026-08-23 · A share is divided out of each run, never adjusted.** The first attempt at
+  deriving a pull-request side shifted `third_party_share_pct` additively, which put a scenario
+  at 30.93 % against a 30 % rule and produced a blocking finding nothing had measured.
+
 - **2026-08-22 · An aggregation is a register entry, so it carries that entry's moment.** The
   dashboard's trend axis read `17 JUL` to `15 AUG` and the contract tracker's column header read
   `TENDANCE 90 J`, over aggregations that carried no date at all. `lib/run-series.ts` holds the

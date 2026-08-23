@@ -19,13 +19,22 @@ import {
   NOISE_FLOOR_MIN_HISTORY,
   PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR,
 } from '@balise/measure-core';
-import { BASELINE_CAPTURE, CANDIDATE_CAPTURE, SCAN_CAPTURE } from './capture-canon-source';
+import {
+  ACCUEIL,
+  ACCUEIL_CAPTURE,
+  ACTUALITES,
+  ACTUALITES_CAPTURE,
+  BASELINE_CAPTURE,
+  CANDIDATE_CAPTURE,
+  SCAN_CAPTURE,
+} from './capture-canon-source';
 import { CORPUS_SERVICES, corpusPriorId, corpusScenarioId, type CorpusService } from './corpus-services';
 import {
   RUN_SERIES,
   cadenceOf,
   cycleInterval,
   latestRunOf,
+  previousRunOf,
   runAt,
   scenarioOfRun,
   type RegisterScenario,
@@ -400,6 +409,19 @@ function buildScenario(spec: ScenarioSpec) {
 // ---------------------------------------------------------------------------
 
 const ROUTE: RegisterScenario = '/demarches/acte-naissance';
+
+const LATEST_ACCUEIL_RUN = latestRunOf(ACCUEIL);
+
+const ACCUEIL_METRICS = fromCapture(ACCUEIL_CAPTURE, {
+  transferred_bytes: 6_000,
+  request_count: 2,
+  dom_node_count: 200,
+  js_execution_ms: 20,
+  third_party_bytes: 2_000,
+});
+
+/** how far apart two measurements of the unchanged home page came out. */
+const ACCUEIL_DRIFT = 2_000;
 const JOURNEY: RegisterScenario = 'journey:demande-acte';
 
 /** the two runs the comparison holds. both are runs of the route, or this throws. */
@@ -515,6 +537,66 @@ const SCENARIOS: readonly ScenarioSpec[] = [
           third_party_bytes: 6_000,
         }),
       },
+    ],
+  },
+  {
+    // the service's index. one capture, shared with the public index's row for
+    // the same page: the canon used to hold two descriptions of it, at 52 and
+    // 61 requests and at 74 KB and 185 KB of third-party weight.
+    id: 'accueil',
+    label: ACCUEIL,
+    pass: 'cold',
+    throttleProfile: 'mobile-4g',
+    timing: {
+      at: [runAt(previousRunOf(ACCUEIL, LATEST_ACCUEIL_RUN)), runAt(LATEST_ACCUEIL_RUN)],
+      cadenceMs: cadenceOf(ACCUEIL),
+    },
+    historyCount: 24,
+    metrics: ACCUEIL_METRICS,
+    aggregations: [
+      { id: 'accueil', label: ACCUEIL, runCount: 5, fingerprintStable: true, capture: ACCUEIL_CAPTURE },
+      {
+        // the same page, measured again while the pull request was open. an
+        // unchanged page does not weigh the same twice, and the difference
+        // between two of its runs is what its floor is for. this is the row the
+        // check comment reports as no significant change, and it used to be
+        // read against the service median's floor, which is twice as wide.
+        id: 'accueil-pr',
+        label: `${ACCUEIL} · pr/412`,
+        runCount: 5,
+        fingerprintStable: true,
+        metrics: {
+          ...ACCUEIL_METRICS,
+          transferred_bytes: {
+            ...ACCUEIL_METRICS.transferred_bytes!,
+            centre: ACCUEIL_METRICS.transferred_bytes!.centre + ACCUEIL_DRIFT,
+          },
+        },
+      },
+    ],
+  },
+  {
+    // the page the register's budget override is about. the budget engine
+    // judged it from three numbers typed into a fixture, against the service
+    // median's floor rather than its own.
+    id: 'actualites',
+    label: ACTUALITES,
+    pass: 'cold',
+    throttleProfile: 'mobile-4g',
+    timing: {
+      at: [runAt(latestRunOf(ACTUALITES))],
+      cadenceMs: cadenceOf(ACTUALITES),
+    },
+    historyCount: 24,
+    metrics: fromCapture(ACTUALITES_CAPTURE, {
+      transferred_bytes: 22_000,
+      request_count: 2,
+      dom_node_count: 300,
+      js_execution_ms: 30,
+      third_party_bytes: 6_000,
+    }),
+    aggregations: [
+      { id: 'actualites', label: ACTUALITES, runCount: 5, fingerprintStable: true, capture: ACTUALITES_CAPTURE },
     ],
   },
   {

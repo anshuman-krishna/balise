@@ -219,14 +219,14 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "transferred_bytes",
             "unit": "bytes",
-            "value": 7380,
+            "value": 3690,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
         "override": null,
         "status": "conforme",
-        "observed": 840000,
-        "headroom": 60000,
+        "observed": 842000,
+        "headroom": 58000,
         "withinNoise": false,
         "delta": null
     },
@@ -338,7 +338,7 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "transferred_bytes",
             "unit": "bytes",
-            "value": 7380,
+            "value": 13530,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
@@ -387,7 +387,7 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "transferred_bytes",
             "unit": "bytes",
-            "value": 7380,
+            "value": 14760,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
@@ -423,14 +423,14 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "third_party_share_pct",
             "unit": "pct",
-            "value": 0.6434327575943157,
+            "value": 0.22551867960723226,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
         "override": null,
         "status": "conforme",
-        "observed": 22,
-        "headroom": 8,
+        "observed": 19.95249406175772,
+        "headroom": 10.047505938242281,
         "withinNoise": false,
         "delta": null
     },
@@ -459,7 +459,7 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "third_party_share_pct",
             "unit": "pct",
-            "value": 0.6434327575943157,
+            "value": 0.31874927871458564,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
@@ -495,14 +495,14 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "third_party_share_pct",
             "unit": "pct",
-            "value": 0.6434327575943157,
+            "value": 0.6754321885183217,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
         "override": null,
         "status": "breach",
-        "observed": 38.70967741935484,
-        "headroom": -8.70967741935484,
+        "observed": 37.903225806451616,
+        "headroom": -7.903225806451616,
         "withinNoise": false,
         "delta": null
     },
@@ -531,7 +531,7 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "third_party_share_pct",
             "unit": "pct",
-            "value": 0.6434327575943157,
+            "value": 0.4814881464749618,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
@@ -567,7 +567,7 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "transferred_bytes",
             "unit": "bytes",
-            "value": 7380,
+            "value": 3690,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
@@ -641,7 +641,7 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "transferred_bytes",
             "unit": "bytes",
-            "value": 7380,
+            "value": 13530,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
@@ -678,7 +678,7 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "transferred_bytes",
             "unit": "bytes",
-            "value": 7380,
+            "value": 14760,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
@@ -725,14 +725,14 @@ export const budgetCanon: BudgetCanon = {
                 "status": "established",
                 "metricId": "third_party_share_pct",
                 "unit": "pct",
-                "value": 0.6434327575943157,
+                "value": 0.6754321885183217,
                 "sampleCount": 24,
                 "scalingFactor": 1.2
             },
             "override": null,
             "status": "breach",
-            "observed": 38.70967741935484,
-            "headroom": -8.70967741935484,
+            "observed": 37.903225806451616,
+            "headroom": -7.903225806451616,
             "withinNoise": false,
             "delta": null
         }
@@ -768,7 +768,7 @@ export const budgetCanon: BudgetCanon = {
                 "status": "established",
                 "metricId": "transferred_bytes",
                 "unit": "bytes",
-                "value": 7380,
+                "value": 13530,
                 "sampleCount": 24,
                 "scalingFactor": 1.2
             },
@@ -826,14 +826,14 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "transferred_bytes",
             "unit": "bytes",
-            "value": 7380,
+            "value": 3690,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
         "override": null,
         "status": "conforme",
-        "observed": 842000,
-        "headroom": 58000,
+        "observed": 844000,
+        "headroom": 56000,
         "withinNoise": false,
         "delta": null
     },
@@ -941,7 +941,7 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "transferred_bytes",
             "unit": "bytes",
-            "value": 7380,
+            "value": 14760,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
@@ -977,14 +977,14 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "third_party_share_pct",
             "unit": "pct",
-            "value": 0.6434327575943157,
+            "value": 0.22551867960723226,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
         "override": null,
         "status": "conforme",
-        "observed": 22,
-        "headroom": 8,
+        "observed": 19.90521327014218,
+        "headroom": 10.09478672985782,
         "withinNoise": false,
         "delta": null
     },
@@ -1013,7 +1013,7 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "third_party_share_pct",
             "unit": "pct",
-            "value": 0.6434327575943157,
+            "value": 0.31874927871458564,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
@@ -1049,7 +1049,7 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "third_party_share_pct",
             "unit": "pct",
-            "value": 0.6434327575943157,
+            "value": 0.4814881464749618,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
@@ -1085,26 +1085,26 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "transferred_bytes",
             "unit": "bytes",
-            "value": 7380,
+            "value": 3690,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
         "override": null,
         "status": "conforme",
-        "observed": 0.2380952380952381,
-        "headroom": 2.761904761904762,
+        "observed": 0.23752969121140144,
+        "headroom": 2.7624703087885987,
         "withinNoise": false,
         "delta": {
             "metricId": "transferred_bytes",
             "unit": "bytes",
-            "before": 840000,
-            "after": 842000,
+            "before": 842000,
+            "after": 844000,
             "value": 2000,
             "floor": {
                 "status": "established",
                 "metricId": "transferred_bytes",
                 "unit": "bytes",
-                "value": 7380,
+                "value": 3690,
                 "sampleCount": 24,
                 "scalingFactor": 1.2
             },
@@ -1187,7 +1187,7 @@ export const budgetCanon: BudgetCanon = {
             "status": "established",
             "metricId": "transferred_bytes",
             "unit": "bytes",
-            "value": 7380,
+            "value": 14760,
             "sampleCount": 24,
             "scalingFactor": 1.2
         },
@@ -1206,7 +1206,7 @@ export const budgetCanon: BudgetCanon = {
                 "status": "established",
                 "metricId": "transferred_bytes",
                 "unit": "bytes",
-                "value": 7380,
+                "value": 14760,
                 "sampleCount": 24,
                 "scalingFactor": 1.2
             },
@@ -1249,7 +1249,7 @@ export const budgetCanon: BudgetCanon = {
                 "status": "established",
                 "metricId": "transferred_bytes",
                 "unit": "bytes",
-                "value": 7380,
+                "value": 14760,
                 "sampleCount": 24,
                 "scalingFactor": 1.2
             },
@@ -1276,6 +1276,66 @@ export const budgetCanon: BudgetCanon = {
         {
           "metricId": "transferred_bytes",
           "unit": "bytes",
+          "median": 844000,
+          "mad": 3000,
+          "min": 838000,
+          "max": 850000,
+          "sampleCount": 5
+        },
+        {
+          "metricId": "request_count",
+          "unit": "count",
+          "median": 61,
+          "mad": 1,
+          "min": 59,
+          "max": 63,
+          "sampleCount": 5
+        },
+        {
+          "metricId": "dom_node_count",
+          "unit": "count",
+          "median": 1620,
+          "mad": 100,
+          "min": 1420,
+          "max": 1820,
+          "sampleCount": 5
+        },
+        {
+          "metricId": "js_execution_ms",
+          "unit": "ms",
+          "median": 420,
+          "mad": 10,
+          "min": 400,
+          "max": 440,
+          "sampleCount": 5
+        },
+        {
+          "metricId": "third_party_bytes",
+          "unit": "bytes",
+          "median": 168000,
+          "mad": 1000,
+          "min": 166000,
+          "max": 170000,
+          "sampleCount": 5
+        },
+        {
+          "metricId": "third_party_share_pct",
+          "unit": "pct",
+          "median": 19.90521327014218,
+          "mad": 0.18274584075761524,
+          "min": 19.52941176470588,
+          "max": 20.286396181384248,
+          "sampleCount": 5
+        }
+      ]
+    },
+    "baseline": {
+      "pass": "cold",
+      "sampleCount": 5,
+      "metrics": [
+        {
+          "metricId": "transferred_bytes",
+          "unit": "bytes",
           "median": 842000,
           "mad": 3000,
           "min": 836000,
@@ -1292,63 +1352,39 @@ export const budgetCanon: BudgetCanon = {
           "sampleCount": 5
         },
         {
-          "metricId": "third_party_bytes",
-          "unit": "bytes",
-          "median": 185240,
-          "mad": 660,
-          "min": 183920,
-          "max": 186560,
-          "sampleCount": 5
-        },
-        {
-          "metricId": "third_party_share_pct",
-          "unit": "pct",
-          "median": 22,
-          "mad": 0.14941022280471827,
-          "min": 21.68867924528302,
-          "max": 22.315789473684212,
-          "sampleCount": 5
-        }
-      ]
-    },
-    "baseline": {
-      "pass": "cold",
-      "sampleCount": 5,
-      "metrics": [
-        {
-          "metricId": "transferred_bytes",
-          "unit": "bytes",
-          "median": 840000,
-          "mad": 3000,
-          "min": 834000,
-          "max": 846000,
-          "sampleCount": 5
-        },
-        {
-          "metricId": "request_count",
+          "metricId": "dom_node_count",
           "unit": "count",
-          "median": 61,
-          "mad": 1,
-          "min": 59,
-          "max": 63,
+          "median": 1620,
+          "mad": 100,
+          "min": 1420,
+          "max": 1820,
+          "sampleCount": 5
+        },
+        {
+          "metricId": "js_execution_ms",
+          "unit": "ms",
+          "median": 420,
+          "mad": 10,
+          "min": 400,
+          "max": 440,
           "sampleCount": 5
         },
         {
           "metricId": "third_party_bytes",
           "unit": "bytes",
-          "median": 184800,
-          "mad": 660,
-          "min": 183480,
-          "max": 186120,
+          "median": 168000,
+          "mad": 1000,
+          "min": 166000,
+          "max": 170000,
           "sampleCount": 5
         },
         {
           "metricId": "third_party_share_pct",
           "unit": "pct",
-          "median": 22,
-          "mad": 0.14976710856323905,
-          "min": 21.687943262411345,
-          "max": 22.31654676258993,
+          "median": 19.95249406175772,
+          "mad": 0.18333341351929633,
+          "min": 19.57547169811321,
+          "max": 20.334928229665074,
           "sampleCount": 5
         }
       ]
@@ -1358,7 +1394,7 @@ export const budgetCanon: BudgetCanon = {
         "status": "established",
         "metricId": "transferred_bytes",
         "unit": "bytes",
-        "value": 7380,
+        "value": 3690,
         "sampleCount": 24,
         "scalingFactor": 1.2
       },
@@ -1374,7 +1410,7 @@ export const budgetCanon: BudgetCanon = {
         "status": "established",
         "metricId": "third_party_share_pct",
         "unit": "pct",
-        "value": 0.6434327575943157,
+        "value": 0.22551867960723226,
         "sampleCount": 24,
         "scalingFactor": 1.2
       }
@@ -1525,7 +1561,7 @@ export const budgetCanon: BudgetCanon = {
         "status": "established",
         "metricId": "third_party_share_pct",
         "unit": "pct",
-        "value": 0.6434327575943157,
+        "value": 0.31874927871458564,
         "sampleCount": 24,
         "scalingFactor": 1.2
       }
@@ -1585,36 +1621,45 @@ export const budgetCanon: BudgetCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "median": 1258000,
-          "mad": 9000,
-          "min": 1240000,
-          "max": 1276000,
+          "mad": 12000,
+          "min": 1234000,
+          "max": 1282000,
           "sampleCount": 5
         },
         {
           "metricId": "request_count",
           "unit": "count",
           "median": 96,
-          "mad": 1,
-          "min": 94,
-          "max": 98,
+          "mad": 2,
+          "min": 93,
+          "max": 99,
+          "sampleCount": 5
+        },
+        {
+          "metricId": "dom_node_count",
+          "unit": "count",
+          "median": 4180,
+          "mad": 160,
+          "min": 3860,
+          "max": 4500,
           "sampleCount": 5
         },
         {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "median": 226000,
-          "mad": 1616.8521462639037,
-          "min": 222766.2957074722,
-          "max": 229233.7042925278,
+          "mad": 3000,
+          "min": 220000,
+          "max": 232000,
           "sampleCount": 5
         },
         {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "median": 17.965023847376788,
-          "mad": 0.24578118872721078,
-          "min": 17.45817364478622,
-          "max": 18.486589055849016,
+          "mad": 0.3961050814237268,
+          "min": 17.160686427457097,
+          "max": 18.80064829821718,
           "sampleCount": 5
         }
       ]
@@ -1624,7 +1669,7 @@ export const budgetCanon: BudgetCanon = {
         "status": "established",
         "metricId": "transferred_bytes",
         "unit": "bytes",
-        "value": 7380,
+        "value": 14760,
         "sampleCount": 24,
         "scalingFactor": 1.2
       },
@@ -1632,7 +1677,7 @@ export const budgetCanon: BudgetCanon = {
         "status": "established",
         "metricId": "request_count",
         "unit": "count",
-        "value": 1.2,
+        "value": 2.4,
         "sampleCount": 24,
         "scalingFactor": 1.2
       },
@@ -1640,7 +1685,7 @@ export const budgetCanon: BudgetCanon = {
         "status": "established",
         "metricId": "third_party_share_pct",
         "unit": "pct",
-        "value": 0.6434327575943157,
+        "value": 0.4814881464749618,
         "sampleCount": 24,
         "scalingFactor": 1.2
       }

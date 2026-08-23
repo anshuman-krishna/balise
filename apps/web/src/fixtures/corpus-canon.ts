@@ -360,9 +360,9 @@ export const corpusCanon = {
       "priorScenarioId": "corpus:sevre-et-loire.fr:prior",
       "measured": {
         "transferredBytes": 842000,
-        "requestCount": 52,
+        "requestCount": 61,
         "domNodeCount": 1620,
-        "thirdPartySharePct": 8.788598574821853
+        "thirdPartySharePct": 19.95249406175772
       },
       "confidence": "high",
       "sampleCount": 5,
@@ -375,8 +375,8 @@ export const corpusCanon = {
           "low": 0.050208565856240006,
           "high": 0.05108066614376
         },
-        "score": 40.29269385364012,
-        "grade": "D",
+        "score": 38.14983671078297,
+        "grade": "E",
         "gradeTone": "caution"
       },
       "weight": {
