@@ -1,5 +1,5 @@
 import type { AggregatedMetric, Confidence, MetricId, NoiseFloor } from '@balise/schemas';
-import { formatInt, formatNumber } from '@balise/ui';
+import { formatInt, formatMeasured, formatNumber } from '@balise/ui';
 import {
   asAggregate,
   floorValue,
@@ -34,6 +34,8 @@ import {
   shortDate,
   shortDateTime,
 } from '../lib/register-view';
+import { thirdPartyWeight, vendorWeight } from '../lib/third-party-view';
+import { overrideCard } from '../lib/budget-view';
 import { elidedHash, groupedHash, REF, verifyUrl } from './ledger-refs';
 import { ledgerCanon } from './ledger-canon';
 
@@ -55,6 +57,18 @@ const TREND_SPAN = (() => {
   if (span === null) throw new Error('the journey trend draws no points');
   return span;
 })();
+
+// the third party the annexe and the execution report both narrate, weighed on
+// the page it is on. both documents used to call it "15 des 38 points
+// mesurés": fifteen points of a median taken across the service's pages, which
+// is a decomposition a median does not have. the report then gave its weight as
+// the number of kilobytes the page ran past its budget, which is a different
+// quantity that happened to be nearby.
+const NEWS_VIDEO = vendorWeight('actualites', 'dailymotion');
+const NEWS_THIRD_PARTY = thirdPartyWeight('actualites');
+const NEWS_SHARE = metric('actualites', 'third_party_share_pct');
+// how far the page runs past its budget, from the engine that decided it.
+const NEWS_OVERAGE = overrideCard().past;
 
 // a floor is null until the history establishes one, and a tile with no floor
 // draws no noise region rather than a region of zero width.
@@ -461,7 +475,7 @@ export const documentsFixture = {
     // the figure in the prose is the one in the table above it. a document
     // that states a share in a sentence and a different one in a row beside it
     // is the first thing an auditor pulls on.
-    ecartsBody: `La part des tiers (${fr(formatNumber(SERVICE_SHARE.median, 1))}%) dépasse la cible de 30% que nous nous fixons. Le lecteur vidéo de la rubrique actualités en représente 15 points. Son remplacement par une intégration à la demande est planifié au 1er septembre 2026 et figure au chapitre 5 comme engagement daté.`,
+    ecartsBody: `La part des tiers (${fr(formatNumber(SERVICE_SHARE.median, 1))}%) dépasse la cible de 30% que nous nous fixons. Sur la rubrique actualités, où elle atteint ${fr(formatNumber(NEWS_SHARE.median, 1))}%, le lecteur ${NEWS_VIDEO.label} pèse ${formatMeasured(NEWS_VIDEO.transferredBytes, 'bytes')} en ${NEWS_VIDEO.requestCount} requêtes, soit ${fr(formatNumber(NEWS_VIDEO.pageShare * 100, 1))}% du poids transféré de cette page. Son remplacement par une intégration à la demande est planifié au 1er septembre 2026 et figure au chapitre 5 comme engagement daté.`,
     footerLine1: 'MÉTHODOLOGIE v1.2 · balise.fr/methodologie',
     footerLine2: `RELEVÉS ${slashDate(measurementSpan().since)} → ${slashDate(latestEntryAt())} · CHROMIUM 127.0.6533.88`,
     hash: elidedHash(REF.run, 12, 4),
@@ -500,7 +514,7 @@ export const documentsFixture = {
         parts: [
           { text: 'Dérogation enregistrée', strong: true },
           {
-            text: ' : vidéo de 340 KB en page actualités, demandée par la direction de la communication pour la campagne du 14 juillet. Retrait planifié au 01/09/2026. Autorisée par m. carbonne.',
+            text: ` : la page actualités dépasse son budget de ${NEWS_OVERAGE} et charge ${formatMeasured(NEWS_VIDEO.transferredBytes, 'bytes')} de lecteur ${NEWS_VIDEO.label}. Demandée par la direction de la communication pour la campagne du 14 juillet, retrait planifié au 01/09/2026. Autorisée par m. carbonne.`,
           },
         ],
       },
@@ -513,8 +527,7 @@ export const documentsFixture = {
         ],
       },
     ] as ReadonlyArray<{ ref: string; parts: readonly DocEventPart[] }>,
-    calloutBody:
-      'Le lecteur vidéo tiers représente 15 des 38 points mesurés. Son remplacement par une intégration à la demande est engagé, livraison au 01/09/2026. Aucune valeur après remplacement n\'est avancée ici : la mesure du trimestre suivant dira ce qu\'elle est.',
+    calloutBody: `Le lecteur ${NEWS_VIDEO.label} pèse ${formatMeasured(NEWS_VIDEO.transferredBytes, 'bytes')} sur la page actualités, soit ${fr(formatNumber(NEWS_VIDEO.pageShare * 100, 1))}% de son poids transféré et ${fr(formatNumber((NEWS_VIDEO.transferredBytes / NEWS_THIRD_PARTY.transferredBytes) * 100, 1))}% des ${formatMeasured(NEWS_THIRD_PARTY.transferredBytes, 'bytes')} qu'elle charge depuis des tiers. Son remplacement par une intégration à la demande est engagé, livraison au 01/09/2026. Aucune valeur après remplacement n'est avancée ici : la mesure du trimestre suivant dira ce qu'elle est.`,
     footerLine1: `MÉTHODOLOGIE v1.2 · ${formatInt(latestReport().runs)} RELEVÉS · CHROMIUM 127.0.6533.88`,
     footerLine2: `REGISTRE : ${formatInt(ledgerCanon.entryCount)} ENTRÉES · RACINE ANCRÉE ${slashDate(ledgerCanon.anchoredAt)} ${anchorTime()} UTC`,
     hash: groupedHash(REF.report),

@@ -665,6 +665,21 @@ Later versions: see roadmap; detailed to-dos are appended when the version start
 
 ## Decisions log
 
+- **2026-08-23 · A third party is an origin with a measured weight, and the vendor list is not a
+  measurement.** `summariseOrigins` and `combineOrigins` in `measure-core` weigh a capture by the
+  origin that served it and hold no list of company names; `@balise/attribution` maintains the
+  list that says two hostnames are one vendor, as it already does for the origin diff. The app
+  joins them. Splitting it the other way would have put a maintained judgement inside the package
+  an auditor reads.
+- **2026-08-23 · A share names what it is a share of, or it is not printed.** The execution
+  report's callout sets a vendor against the page's whole third-party weight, which is a share of
+  a share. Without the basis it reads as a share of the page, which is nearly three times the
+  figure. `ShareBasis` in `findings.ts` established the rule; this is the same rule in prose.
+- **2026-08-23 · An overage and a weight are two measurements and are printed as two.** The
+  report's period event gave the video's weight as the number of kilobytes the page ran past its
+  budget. They are different quantities that happened to be nearby, and a test asserts the two
+  strings differ.
+
 - **2026-08-23 · A scenario is a capture, including the two nobody had measured.** `/accueil`
   and `/actualites` were three numbers each, typed into the generated budget canon. The home
   page's were a second description of a page the corpus already held, and they disagreed with it

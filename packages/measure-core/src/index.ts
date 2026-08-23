@@ -2,6 +2,14 @@ export { median, medianAbsoluteDeviation } from './statistics.js';
 export { extractMetrics } from './extract.js';
 export { isThirdParty, originOf } from './origin.js';
 export {
+  summariseOrigins,
+  combineOrigins,
+  type OriginGroup,
+  type OriginSummary,
+  type OriginCombination,
+  type Party,
+} from './origins.js';
+export {
   summariseResources,
   coverageApplies,
   type ResourceGroup,
