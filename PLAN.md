@@ -665,6 +665,14 @@ Later versions: see roadmap; detailed to-dos are appended when the version start
 
 ## Decisions log
 
+- **2026-08-29 · The fleet counts its own contract column instead of retyping the count.**
+  `fleetFixture.activeContracts: 2` was typed beside a fleet table whose own contract column
+  (`row.contract ?? '–'`) already names the two services that carry one. `activeContractCount()`
+  in `lib/corpus-view.ts` counts the same rows. `deadlines30d` and `openTenders` stay authored,
+  on purpose: only one of the fleet's two contracts has a real calendar
+  (`lib/contract-terms.ts`), so deriving a deadline count from it would print a partial count as
+  the fleet's total, and the canon holds exactly one tender object to count.
+
 - **2026-08-29 · The annex carries the tender's reference and page count, not its own copies.**
   `documentsFixture.annexe.ref` retyped the exact string `tenderFixture.ref` already held
   (`'AO-2026-SL-0417'`), for the document that is attached to that tender. `tenderFixture.output.pages`

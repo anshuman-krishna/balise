@@ -29,6 +29,16 @@ export function fleetRows(): readonly CorpusRow[] {
 }
 
 /**
+ * how many fleet services carry a contract reference, read off the same rows
+ * the table renders. `activeContracts: 2` was typed beside a fleet whose own
+ * rows already state which two: `row.contract ?? '–'` names them in the
+ * contract column.
+ */
+export function activeContractCount(): number {
+  return fleetRows().filter((row) => row.contract !== null).length;
+}
+
+/**
  * when the index last measured the corpus. every service is swept together or
  * this throws: a rank drawn from twelve measurements taken on twelve different
  * days would be ranking the days.

@@ -16,7 +16,7 @@ import {
   scenarioPass,
 } from '../lib/fingerprint-view';
 import { contractCalendar, latestReport } from '../lib/contract-view';
-import { corpusSweepDays, corpusSweptAt } from '../lib/corpus-view';
+import { activeContractCount, corpusSweepDays, corpusSweptAt } from '../lib/corpus-view';
 import { CONTRACT } from '../lib/contract-terms';
 import {
   draftVersion,
@@ -403,8 +403,18 @@ export const tenderFixture = {
  * rather than what the runner found.
  */
 export const fleetFixture = {
-  activeContracts: 2,
+  // the fleet table already names which two services carry a contract in its
+  // own contract column (`row.contract ?? '–'`); this counts the same rows
+  // rather than repeating the count beside them.
+  activeContracts: activeContractCount(),
+  // the canon holds exactly one tender object. a second tender needs a
+  // second one to model, not a derivation of the first.
   openTenders: 1,
+  // deliberately not derived (left open at slice 40): the fleet holds two
+  // contracts (sevre-et-loire.fr, transports-selo.fr) but only
+  // sevre-et-loire.fr's has a real calendar (`lib/contract-terms.ts`).
+  // deriving this from the one contract the product can compute deadlines
+  // for would print a partial count as the fleet's total.
   deadlines30d: 1,
   clientAccess: {
     viewers: [

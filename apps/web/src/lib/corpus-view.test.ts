@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { PROVISIONAL_FINDING_THRESHOLDS } from '@balise/measure-core';
 import { catalogs } from '@balise/i18n';
 import { corpusCanon } from '../fixtures/corpus-canon';
+import { fleetFixture } from '../fixtures/canon';
 import { conformityPct } from './criteria-view';
 import {
+  activeContractCount,
   alertFor,
   AUDITED_DOMAIN,
   benchmark,
@@ -32,6 +34,15 @@ describe('the corpus, read for a screen', () => {
     }
     // another agency's service is in the public index and not in the fleet.
     expect(fleet.map((row) => row.domain)).not.toContain('musees-selo.fr');
+  });
+
+  it('counts an active contract off the same column the table renders', () => {
+    // fleetFixture.activeContracts said 2 beside a table that already names
+    // which two services carry a contract in their own row.
+    const withContract = fleetRows().filter((row) => row.contract !== null);
+    expect(withContract.map((row) => row.domain).sort()).toEqual(['sevre-et-loire.fr', 'transports-selo.fr']);
+    expect(activeContractCount()).toBe(2);
+    expect(fleetFixture.activeContracts).toBe(activeContractCount());
   });
 
   it('writes every weight through the one measured-value formatter', () => {
