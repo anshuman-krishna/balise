@@ -665,6 +665,15 @@ Later versions: see roadmap; detailed to-dos are appended when the version start
 
 ## Decisions log
 
+- **2026-08-29 · The annex carries the tender's reference and page count, not its own copies.**
+  `documentsFixture.annexe.ref` retyped the exact string `tenderFixture.ref` already held
+  (`'AO-2026-SL-0417'`), for the document that is attached to that tender. `tenderFixture.output.pages`
+  and the annex's own running-header page count both said 9, independently. The annex now reads
+  `tenderFixture.ref` directly, and both page counts read one `ANNEXE_PAGE_COUNT` constant.
+  `output.figureCount` stays authored: apps/docs-service does not exist, the screen renders one of
+  the annex's stated six figures, and counting rendered figures against a document nothing paginates
+  would be deriving a wrong number rather than a right one.
+
 - **2026-08-29 · A pull request check posts on the same clock the app bar reads.** The check's
   "commented 22 minutes ago" was typed beside a register that says the run it is about was
   recorded 77 minutes before the register's own latest entry, which is the same figure the app

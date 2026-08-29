@@ -158,6 +158,22 @@ describe('the methodology version', () => {
   });
 });
 
+describe('the tender and its annex', () => {
+  // the annex accompanies the tender it is attached to, and both files typed
+  // 'AO-2026-SL-0417' independently.
+  it('carries the same reference as the tender it is attached to', () => {
+    expect(documentsFixture.annexe.ref).toBe(tenderFixture.ref);
+  });
+
+  // the tender's output card states how many pages the annex will run to;
+  // the annex's own running header counts down to the same total. both said
+  // 9, typed twice, with nothing to keep them from disagreeing.
+  it('agrees on the annex\'s page count with the tender\'s output card', () => {
+    expect(documentsFixture.annexe.pages).toBe(tenderFixture.output.pages);
+    expect(documentsFixture.annexe.page).toBeLessThanOrEqual(documentsFixture.annexe.pages);
+  });
+});
+
 describe('the deadline the dashboard shows', () => {
   // the card said 45 days to 30 SEP 2026, and had no way of following the
   // tracker when the tracker's own count was fixed.

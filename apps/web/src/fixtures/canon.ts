@@ -361,6 +361,12 @@ export const declarationFixture = {
 
 // ---- tender workspace ----
 
+// the annex is a document apps/docs-service does not exist to paginate yet,
+// so its page count is authored rather than counted. it was typed twice,
+// once here and once on the annex's own running header, and nothing tied
+// the two together.
+const ANNEXE_PAGE_COUNT = 9;
+
 export const tenderFixture = {
   ref: 'AO-2026-SL-0417',
   title: 'Refonte du portail métropolitain',
@@ -379,7 +385,11 @@ export const tenderFixture = {
     branding: 'Atelier Sextant · sans marque Balise',
     // the white-label method sentence, printed on the annex cover
     methodLine: `Mesures produites selon la méthodologie Balise ${methodologyVersion()}, publiée et versionnée. Atelier Sextant est seul signataire du présent mémoire.`,
-    pages: 9,
+    pages: ANNEXE_PAGE_COUNT,
+    // the figures a rendered annex would carry across its full nine pages.
+    // this screen renders one of them (fig. 3); the other five belong to
+    // sections apps/docs-service does not exist to produce, so there is
+    // nothing on screen to count this against yet.
     figureCount: 6,
     verifyUrl: verifyUrl(REF.run),
   },
@@ -433,7 +443,10 @@ export const documentsFixture = {
     agencyName: 'ATELIER SEXTANT',
     agencyLine: '14 rue Kervégan · 44000 Nantes · SIRET 892 411 507 00018',
     date: longDateFr(latestEntryAt()),
-    ref: 'AO-2026-SL-0417',
+    // the annex accompanies this tender and carries its reference, rather
+    // than retyping it: the two disagreeing would mean the wrong annex is
+    // attached to the wrong offer.
+    ref: tenderFixture.ref,
     // '%' and '#' are placeholders: the conformity rate is read off the
     // assessments and the engagement count off the engagements the offer
     // carries, rather than either being repeated here.
@@ -484,7 +497,7 @@ export const documentsFixture = {
     hash: elidedHash(REF.run, 12, 4),
     verifyUrl: verifyUrl(REF.run),
     page: 3,
-    pages: 9,
+    pages: ANNEXE_PAGE_COUNT,
   },
   rapport: {
     // the reference, the article, the period and the count of relevés it was
