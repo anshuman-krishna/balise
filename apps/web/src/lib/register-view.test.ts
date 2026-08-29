@@ -6,6 +6,7 @@ import {
   declarationFixture,
   documentsFixture,
   observatoryFixture,
+  prCheckFixture,
   runDetailFixture,
   tenderFixture,
 } from '../fixtures/canon';
@@ -18,6 +19,7 @@ import {
   lastRun,
   methodologyVersion,
   rebaselines,
+  runCount,
   runMoment,
   shortDate,
 } from './register-view';
@@ -30,6 +32,7 @@ describe('a run is a moment in the register', () => {
   });
 
   it('gives the run detail its own entry, to the second', () => {
+    expect(runDetailFixture.id).toBe(runMoment(REF.run).id);
     expect(runDetailFixture.timestamp).toBe(fullTimestamp(runMoment(REF.run).at));
     expect(runDetailFixture.timestamp).toMatch(/UTC$/);
   });
@@ -61,6 +64,21 @@ describe('the last run', () => {
 
   it('is the newest run the register holds', () => {
     expect(lastRun().id).toBe('#4812');
+  });
+});
+
+describe('the pull request check', () => {
+  // the check comments as soon as the run it is about finishes, so "commented
+  // X minutes ago" is the same clock as the app bar's. this said 22 beside a
+  // register that says the run was 77 minutes before its own latest entry.
+  it('posts on the same clock the app bar reads, not a separately typed count', () => {
+    expect(prCheckFixture.commentedMinutesAgo).toBe(lastRun().minutesAgo);
+    expect(prCheckFixture.commentedMinutesAgo).toBe(canon.appBar.lastRunMinutesAgo);
+  });
+
+  it('states how many runs the retained entry aggregates, not a separate literal', () => {
+    expect(runCount(REF.run)).toBe(5);
+    expect(prCheckFixture.runsPerScenario).toBe(runCount(REF.run));
   });
 });
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BudgetAssessment, BudgetConfig, BudgetOverride, CheckSummary } from '@balise/schemas';
 import { readConfig } from '@balise/budgets';
 import { buildBudgetCanon } from '../../scripts/budget-canon-source';
+import { runMoment } from '../lib/register-view';
 import { attributionCanon } from './attribution-canon';
 import { budgetCanon } from './budget-canon';
 import { ledgerEntry, REF } from './ledger-refs';
@@ -108,6 +109,10 @@ describe('the pull request', () => {
 
   it('leaves nothing undecided, because every scenario has a floor and a baseline', () => {
     expect(summary.counts.nonEvalue).toBe(0);
+  });
+
+  it('names the run its provenance footer cites off the register, not a typed id', () => {
+    expect(budgetCanon.provenance.runId).toBe(runMoment(REF.run).id);
   });
 });
 

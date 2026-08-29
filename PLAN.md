@@ -665,6 +665,14 @@ Later versions: see roadmap; detailed to-dos are appended when the version start
 
 ## Decisions log
 
+- **2026-08-29 · A pull request check posts on the same clock the app bar reads.** The check's
+  "commented 22 minutes ago" was typed beside a register that says the run it is about was
+  recorded 77 minutes before the register's own latest entry, which is the same figure the app
+  bar already computes as `lastRun().minutesAgo`. The check comments as soon as its run finishes,
+  so it is the same clock, not a second one. `runsPerScenario` and the check's `runId` were also
+  typed separately from the run entry that already carries both; `runCount()` in
+  `lib/register-view.ts` reads the one the runId matches.
+
 - **2026-08-29 · A methodology version is one register entry, not eight typed strings.** `'v1.2'`
   was typed on the app bar, the declaration preview, both document footers, the observatory, the
   tender's method line, the ledger view's fallback for an entry naming none, and independently

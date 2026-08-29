@@ -10,7 +10,7 @@ import {
 import { ACCUEIL, ACTUALITES, ROUTE } from './capture-canon-source';
 import { aggregateFrom, canonAggregate, canonMetric } from './measurement-canon-source';
 import { ledgerEntry, REF, shortHash, verifyUrl } from '../src/fixtures/ledger-refs';
-import { methodologyVersion } from '../src/lib/register-view';
+import { methodologyVersion, runMoment } from '../src/lib/register-view';
 
 /**
  * the canon's budgets, as a real balise.yml evaluated by @balise/budgets against
@@ -211,7 +211,7 @@ const PROVENANCE: CheckProvenance = {
   methodologyVersion: methodologyVersion(),
   // read off the package, so the comment cannot name a model that did not run.
   models: carbonModels.map((model) => `${model.id}@${model.version}`),
-  runId: '#4812',
+  runId: runMoment(REF.run).id,
   ledgerRef: shortHash(REF.run),
   verificationUrl: verifyUrl(REF.run),
   fingerprintMatched: true,

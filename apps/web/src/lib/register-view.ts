@@ -53,6 +53,16 @@ export function runMoment(refId: string): RunMoment {
   return { id: payload.runId, at: new Date(entry.createdAt) };
 }
 
+/**
+ * how many runs a retained entry aggregates. the pull request check stated
+ * this as `runsPerScenario: 5`, typed beside a register that already records
+ * it on the very run the check is about.
+ */
+export function runCount(refId: string): number {
+  const payload = ledgerEntry(refId).payload as { runs: number };
+  return payload.runs;
+}
+
 export interface LastRun extends RunMoment {
   /** minutes from the run to the canon's today, which is the register's last entry. */
   minutesAgo: number;

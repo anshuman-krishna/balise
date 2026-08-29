@@ -31,6 +31,7 @@ import {
   lastRun,
   methodologyVersion,
   rebaselines,
+  runCount,
   runMoment,
   shortDate,
   shortDateTime,
@@ -220,7 +221,7 @@ const RUN_ENVIRONMENT = aggregationFingerprint('candidate');
 // ---- run detail ----
 
 export const runDetailFixture = {
-  id: '#4812',
+  id: runMoment(REF.run).id,
   timestamp: fullTimestamp(runMoment(REF.run).at),
   route: '/demarches/acte-naissance',
   // the profile and the cache pass are the scenario's, not this fixture's.
@@ -552,8 +553,13 @@ export const prCheckFixture = {
     { name: 'balise / criteria', state: 'pass', text: 'no RGESN criterion regressed' },
     { name: 'ci / test', state: 'pass', text: '248 passed' },
   ] as ReadonlyArray<{ name: string; state: 'fail' | 'pass'; text: string }>,
-  commentedMinutesAgo: 22,
-  runsPerScenario: 5,
+  // the check comments as soon as the run it is about finishes, so it is the
+  // same clock the app bar reads: how long before the register's own latest
+  // entry the run was recorded. this said 22 beside a register that says 77.
+  commentedMinutesAgo: lastRun().minutesAgo,
+  // the register's own retained entry for this run already carries how many
+  // passes it aggregates.
+  runsPerScenario: runCount(REF.run),
   // the measurement rows come from @balise/budgets and the attribution
   // sentence from @balise/attribution: see budget-canon.ts and
   // attribution-canon.ts, both generated. the provenance line comes from the
