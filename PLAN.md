@@ -665,6 +665,14 @@ Later versions: see roadmap; detailed to-dos are appended when the version start
 
 ## Decisions log
 
+- **2026-08-29 · ADR 0009: the OSS packages ship source alongside their build, and release
+  is manual.** Slice 30's five publishing decisions (why `@balise/schemas` publishes too,
+  why the tarball carries `src` as well as `dist`, why a clock or a random number anywhere
+  in these packages is a build failure, why releasing is a manual dry-run-by-default
+  workflow, why the dependency audit blocks only on the production tree) were recorded in
+  `PLAN.md` and nowhere else, despite being exactly the kind of architectural choice with a
+  reasonable rejected alternative that `docs/DECISIONS/README.md` says needs a record.
+
 - **2026-08-29 · The fleet counts its own contract column instead of retyping the count.**
   `fleetFixture.activeContracts: 2` was typed beside a fleet table whose own contract column
   (`row.contract ?? '–'`) already names the two services that carry one. `activeContractCount()`

@@ -46,3 +46,4 @@ would otherwise have to reconstruct the reasoning from a diff.
 | [0006](0006-palette-carries-its-own-contrast.md) | The palette carries its own contrast, and a test holds it there | Accepted |
 | [0007](0007-one-environment-per-scenario.md) | The environment is one object, expanded from a named profile | Accepted |
 | [0008](0008-task-cache-includes-dependencies.md) | The task cache includes what a package depends on | Accepted |
+| [0009](0009-oss-packages-ship-source-and-publish-manually.md) | The OSS packages ship source alongside their build, and release is manual | Accepted |
