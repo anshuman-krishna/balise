@@ -665,6 +665,19 @@ Later versions: see roadmap; detailed to-dos are appended when the version start
 
 ## Decisions log
 
+- **2026-08-29 · A methodology version is one register entry, not eight typed strings.** `'v1.2'`
+  was typed on the app bar, the declaration preview, both document footers, the observatory, the
+  tender's method line, the ledger view's fallback for an entry naming none, and independently
+  four more times inside the generator that writes the register's own `methodology_version`
+  entry. `methodologyVersion()` in `lib/register-view.ts` reads that entry; every site above calls
+  it instead of retyping the string. Nothing observable changed, because all eight copies already
+  agreed; what changed is that they cannot silently stop agreeing.
+- **2026-08-29 · An entry that names no methodology still happened under one, and the register
+  says which.** A budget override and a rebaseline carry neither `methodologyVersion` nor
+  `version` in their payload. `toRecordView`'s fallback used to be a ninth typed `'v1.2'`, which
+  contradicted its own doc comment ("a field with no value in the record is absent from the view,
+  not filled in from somewhere else"). It now falls back to the register's own entry.
+
 - **2026-08-23 · A third party is an origin with a measured weight, and the vendor list is not a
   measurement.** `summariseOrigins` and `combineOrigins` in `measure-core` weigh a capture by the
   origin that served it and hold no list of company names; `@balise/attribution` maintains the

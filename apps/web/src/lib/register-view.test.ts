@@ -5,7 +5,9 @@ import {
   comparisonFixture,
   declarationFixture,
   documentsFixture,
+  observatoryFixture,
   runDetailFixture,
+  tenderFixture,
 } from '../fixtures/canon';
 import { ledgerCanon } from '../fixtures/ledger-canon';
 import { REF } from '../fixtures/ledger-refs';
@@ -14,6 +16,7 @@ import {
   clockTime,
   fullTimestamp,
   lastRun,
+  methodologyVersion,
   rebaselines,
   runMoment,
   shortDate,
@@ -103,6 +106,37 @@ describe('the dates the documents print', () => {
     }
     expect(documentsFixture.declaration.since).toBe(longDateFr(first));
     expect(documentsFixture.annexe.date).toBe(longDateFr(last));
+  });
+});
+
+describe('the methodology version', () => {
+  // it was typed independently at eight sites: the app bar, the declaration
+  // preview, both document footers, the observatory, the tender's method
+  // line, the ledger view's fallback, and the register's own run and report
+  // entries. one entry names the version in force; this reads it there.
+  it('is the register\'s own methodology_version entry, not a typed string', () => {
+    const entry = ledgerCanon.entries.find((candidate) => candidate.kind === 'methodology_version');
+    expect(entry).toBeDefined();
+    expect(methodologyVersion()).toBe((entry!.payload as { version: string }).version);
+  });
+
+  it('is what every surface that names a version prints', () => {
+    const version = methodologyVersion();
+    expect(canon.appBar.methodologyVersion).toBe(version);
+    expect(declarationFixture.preview.methodologyVersion).toBe(version);
+    expect(documentsFixture.declaration.methodology).toBe(version);
+    expect(documentsFixture.annexe.footerLine1).toContain(version);
+    expect(documentsFixture.rapport.footerLine1).toContain(version);
+    expect(observatoryFixture.methodology).toBe(version);
+    expect(tenderFixture.output.methodLine).toContain(version);
+  });
+
+  it('is what a run and a report entry record, not a second literal', () => {
+    const version = methodologyVersion();
+    const run = ledgerCanon.entries.find((candidate) => candidate.refId === REF.run)!;
+    const report = ledgerCanon.entries.find((candidate) => candidate.refId === REF.report)!;
+    expect((run.payload as { methodologyVersion: string }).methodologyVersion).toBe(version);
+    expect((report.payload as { methodologyVersion: string }).methodologyVersion).toBe(version);
   });
 });
 

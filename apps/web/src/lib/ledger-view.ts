@@ -1,5 +1,6 @@
 import type { LedgerEntry } from '@balise/schemas';
 import { formatInt, formatNumber } from '@balise/ui';
+import { methodologyVersion } from './register-view';
 
 /**
  * turns an entry into what the public verification page shows. it reads the
@@ -154,7 +155,12 @@ export function toRecordView(entry: LedgerEntry): LedgerRecordView {
     shortHash: entry.entryHash.slice(0, 8),
     type: describeKind(entry),
     recordedAt: formatRecordedAt(entry.createdAt),
-    methodology: text(entry.payload, 'methodologyVersion') ?? text(entry.payload, 'version') ?? 'v1.2',
+    // an entry that names its own version states that; one that does not (a
+    // rebaseline, an override) still happened under the version in force,
+    // which is the register's own methodology_version entry and not a second
+    // typed literal beside this one.
+    methodology:
+      text(entry.payload, 'methodologyVersion') ?? text(entry.payload, 'version') ?? methodologyVersion(),
     ...(models === undefined ? {} : { models }),
     ...(fingerprint === undefined ? {} : { fingerprint }),
     position: `${formatInt(entry.sequence + 1)} · précédente ${entry.prevHash.slice(0, 8)}…`,

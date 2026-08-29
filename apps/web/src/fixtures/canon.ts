@@ -29,6 +29,7 @@ import {
   clockTime,
   fullTimestamp,
   lastRun,
+  methodologyVersion,
   rebaselines,
   runMoment,
   shortDate,
@@ -134,7 +135,9 @@ export const canon = {
     // the environment the bar states is derived from the scenarios' own
     // fingerprints, in lib/fingerprint-view. the string that used to sit here
     // named two throttle profiles at once, which no single fingerprint can be.
-    methodologyVersion: 'v1.2',
+    // the version below it was typed too, independently of the register's
+    // own entry naming it: lib/register-view.ts, methodologyVersion().
+    methodologyVersion: methodologyVersion(),
   },
   transferred: {
     medianKb: kb(SERVICE_BYTES.median),
@@ -350,7 +353,7 @@ export const declarationFixture = {
     // the green hosting check has its own date, which is not the declaration's:
     // a hosting claim is worth what its check date says it is.
     verifiedDate: longDateFr(draftVersion().establishedAt),
-    methodologyVersion: 'v1.2',
+    methodologyVersion: methodologyVersion(),
     verifyUrl: verifyUrl(REF.declarationV3),
   },
 } as const;
@@ -374,8 +377,7 @@ export const tenderFixture = {
   output: {
     branding: 'Atelier Sextant · sans marque Balise',
     // the white-label method sentence, printed on the annex cover
-    methodLine:
-      'Mesures produites selon la méthodologie Balise v1.2, publiée et versionnée. Atelier Sextant est seul signataire du présent mémoire.',
+    methodLine: `Mesures produites selon la méthodologie Balise ${methodologyVersion()}, publiée et versionnée. Atelier Sextant est seul signataire du présent mémoire.`,
     pages: 9,
     figureCount: 6,
     verifyUrl: verifyUrl(REF.run),
@@ -421,7 +423,7 @@ export const documentsFixture = {
   declaration: {
     url: 'sevre-et-loire.fr/ecoconception',
     since: longDateFr(measurementSpan().since),
-    methodology: 'v1.2',
+    methodology: methodologyVersion(),
     hash: elidedHash(REF.declarationV3, 16, 4),
     verifyUrl: verifyUrl(REF.declarationV3),
     contact: 'ecoconception@sevre-et-loire.fr',
@@ -476,7 +478,7 @@ export const documentsFixture = {
     // that states a share in a sentence and a different one in a row beside it
     // is the first thing an auditor pulls on.
     ecartsBody: `La part des tiers (${fr(formatNumber(SERVICE_SHARE.median, 1))}%) dépasse la cible de 30% que nous nous fixons. Sur la rubrique actualités, où elle atteint ${fr(formatNumber(NEWS_SHARE.median, 1))}%, le lecteur ${NEWS_VIDEO.label} pèse ${formatMeasured(NEWS_VIDEO.transferredBytes, 'bytes')} en ${NEWS_VIDEO.requestCount} requêtes, soit ${fr(formatNumber(NEWS_VIDEO.pageShare * 100, 1))}% du poids transféré de cette page. Son remplacement par une intégration à la demande est planifié au 1er septembre 2026 et figure au chapitre 5 comme engagement daté.`,
-    footerLine1: 'MÉTHODOLOGIE v1.2 · balise.fr/methodologie',
+    footerLine1: `MÉTHODOLOGIE ${methodologyVersion()} · balise.fr/methodologie`,
     footerLine2: `RELEVÉS ${slashDate(measurementSpan().since)} → ${slashDate(latestEntryAt())} · CHROMIUM 127.0.6533.88`,
     hash: elidedHash(REF.run, 12, 4),
     verifyUrl: verifyUrl(REF.run),
@@ -528,7 +530,7 @@ export const documentsFixture = {
       },
     ] as ReadonlyArray<{ ref: string; parts: readonly DocEventPart[] }>,
     calloutBody: `Le lecteur ${NEWS_VIDEO.label} pèse ${formatMeasured(NEWS_VIDEO.transferredBytes, 'bytes')} sur la page actualités, soit ${fr(formatNumber(NEWS_VIDEO.pageShare * 100, 1))}% de son poids transféré et ${fr(formatNumber((NEWS_VIDEO.transferredBytes / NEWS_THIRD_PARTY.transferredBytes) * 100, 1))}% des ${formatMeasured(NEWS_THIRD_PARTY.transferredBytes, 'bytes')} qu'elle charge depuis des tiers. Son remplacement par une intégration à la demande est engagé, livraison au 01/09/2026. Aucune valeur après remplacement n'est avancée ici : la mesure du trimestre suivant dira ce qu'elle est.`,
-    footerLine1: `MÉTHODOLOGIE v1.2 · ${formatInt(latestReport().runs)} RELEVÉS · CHROMIUM 127.0.6533.88`,
+    footerLine1: `MÉTHODOLOGIE ${methodologyVersion()} · ${formatInt(latestReport().runs)} RELEVÉS · CHROMIUM 127.0.6533.88`,
     footerLine2: `REGISTRE : ${formatInt(ledgerCanon.entryCount)} ENTRÉES · RACINE ANCRÉE ${slashDate(ledgerCanon.anchoredAt)} ${anchorTime()} UTC`,
     hash: groupedHash(REF.report),
     verifyUrl: verifyUrl(REF.report),
@@ -601,5 +603,5 @@ export const observatoryFixture = {
   // one profile across the whole corpus, or corpusProfile throws: a rank
   // across two profiles would be ranking the profiles.
   profile: corpusProfile(),
-  methodology: 'v1.2',
+  methodology: methodologyVersion(),
 } as const;

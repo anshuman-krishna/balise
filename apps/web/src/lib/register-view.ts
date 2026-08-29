@@ -75,6 +75,23 @@ export function lastRun(): LastRun {
   };
 }
 
+/**
+ * the methodology version the register's own narrative entry names.
+ *
+ * it was typed independently at seven other sites: the app bar, the
+ * declaration preview, both document footers, the observatory, the pull
+ * request check's provenance and the ledger view's fallback for an entry
+ * that does not carry its own. one entry states the version in force; this
+ * reads that entry rather than repeating it.
+ */
+export function methodologyVersion(): string {
+  const entry = ledgerCanon.entries.find((candidate) => candidate.kind === 'methodology_version');
+  if (entry === undefined) {
+    throw new Error('the register holds no methodology_version entry');
+  }
+  return (entry.payload as { version: string }).version;
+}
+
 export interface Rebaseline {
   at: Date;
   branch: string;

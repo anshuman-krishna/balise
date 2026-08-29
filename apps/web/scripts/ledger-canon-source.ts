@@ -19,6 +19,15 @@ import { RUN_SERIES, runAt, scenarioOfRun } from '../src/lib/run-series';
 
 export const ORGANIZATION = OrganizationId.parse('org_atelier_sextant');
 
+/**
+ * the methodology version every run, every report and the register's own
+ * narrative entry are measured under. it was typed independently at each of
+ * those sites, four times in this file alone, and three more times in the
+ * screens that read the register: nothing tied them to the one entry whose
+ * whole purpose is to name the version in force.
+ */
+const METHODOLOGY_VERSION = 'v1.2';
+
 // a declaration version is recorded on the day it is established, carrying the
 // conformity the engine reads for that day's evidence. one source for the date,
 // one for the count, and the editor's history reads them back from here.
@@ -106,7 +115,7 @@ function runEntry(number: number): Planned {
         profile: RUN_SERIES.profile,
         pass: 'cold',
         runs: 5,
-        methodologyVersion: 'v1.2',
+        methodologyVersion: METHODOLOGY_VERSION,
       },
     },
   };
@@ -127,7 +136,7 @@ function finalRunEntry(): Planned {
         profile: RUN_SERIES.profile,
         pass: 'cold',
         runs: 5,
-        methodologyVersion: 'v1.2',
+        methodologyVersion: METHODOLOGY_VERSION,
         fingerprint: {
           browserBuild: '127.0.6533.88',
           imageDigest: 'sha256:4e91c2a7',
@@ -188,7 +197,7 @@ const REPORT_ENTRIES: readonly Planned[] = REPORTS.map((report) => {
         period: `${isoDay(covered.from)}/${isoDay(covered.to)}`,
         article: CONTRACT.article,
         runsInPeriod: runsBetween(covered.from, covered.to),
-        methodologyVersion: 'v1.2',
+        methodologyVersion: METHODOLOGY_VERSION,
       },
     },
   };
@@ -201,7 +210,7 @@ const NARRATIVE: readonly Planned[] = [
       organizationId: ORGANIZATION,
       kind: 'methodology_version',
       refId: 'methodology_v1.2',
-      payload: { version: 'v1.2', url: 'balise.fr/methodologie' },
+      payload: { version: METHODOLOGY_VERSION, url: 'balise.fr/methodologie' },
     },
   },
   // the three declaration versions, from the same place the editor's history
