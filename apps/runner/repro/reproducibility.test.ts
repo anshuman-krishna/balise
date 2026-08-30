@@ -117,9 +117,10 @@ describe.skipIf(!installed)('reproducibility', () => {
 
   it('grades confidence the same way in every session', () => {
     for (const metricId of MetricIdSchema.options) {
+      const floor = computeNoiseFloor(sessions, metricId);
       const grades = new Set<Confidence>(
         sessions.map((session) =>
-          gradeConfidence(getAggregatedMetric(session, metricId)!, { fingerprintStable }),
+          gradeConfidence(getAggregatedMetric(session, metricId)!, { fingerprintStable, noiseFloor: floor }),
         ),
       );
       expect([...grades], `${metricId} graded inconsistently`).toHaveLength(1);
