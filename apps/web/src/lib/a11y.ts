@@ -31,7 +31,9 @@ export type A11yRule =
   | 'title-not-reachable'
   | 'table-unnamed'
   | 'table-structure'
-  | 'row-cell-count';
+  | 'row-cell-count'
+  | 'aria-hidden-figure'
+  | 'landmark-not-unique';
 
 export interface A11yFinding {
   rule: A11yRule;
@@ -174,6 +176,15 @@ export function auditMarkup(html: string): A11yFinding[] {
   };
   roots.forEach((root) => markInteractive(root, undefined));
 
+  const parentOf = new Map<MarkupNode, MarkupNode>();
+  const markParent = (node: MarkupNode) => {
+    for (const child of node.children) {
+      parentOf.set(child, node);
+      markParent(child);
+    }
+  };
+  roots.forEach(markParent);
+
   for (const node of nodes) {
     const tabindex = attr(node, 'tabindex');
     if (tabindex !== undefined && Number(tabindex) > 0) {
@@ -222,6 +233,128 @@ export function auditMarkup(html: string): A11yFinding[] {
   findings.push(...auditHeadings(nodes));
   findings.push(...auditTables(nodes));
   findings.push(...auditNames(nodes));
+  findings.push(...auditFigures(nodes, parentOf));
+  findings.push(...auditLandmarks(nodes, byId));
+  return findings;
+}
+
+/**
+ * a value hidden with nothing standing in for it. `aria-hidden="true"` removes
+ * a subtree from the accessibility tree regardless of what it says, so a chart
+ * label naming a measurement is only accessible if an ancestor names the same
+ * thing, the way `DocRapport`'s gauge cell does. the fleet's benchmark
+ * histogram and the tender's conformity sparkline both drew their figures only
+ * as hidden svg text and captioned the graphic with something else entirely:
+ * a rank and a version count, never the weight or the conformity figures the
+ * marks themselves carried.
+ *
+ * only the outermost hidden node of a subtree is reported, since everything
+ * under it is hidden for the same reason.
+ */
+function auditFigures(nodes: readonly MarkupNode[], parentOf: ReadonlyMap<MarkupNode, MarkupNode>): A11yFinding[] {
+  const findings: A11yFinding[] = [];
+
+  const hasDigitText = (node: MarkupNode): boolean =>
+    (node.tag === TEXT && /\d/.test(node.text)) || node.children.some(hasDigitText);
+
+  const namedAbove = (node: MarkupNode | undefined): boolean => {
+    for (let current = node; current !== undefined; current = parentOf.get(current)) {
+      if (collapse(attr(current, 'aria-label') ?? '') !== '') return true;
+      if (attr(current, 'aria-labelledby') !== undefined) return true;
+    }
+    return false;
+  };
+
+  for (const node of nodes) {
+    if (attr(node, 'aria-hidden') !== 'true') continue;
+    const parent = parentOf.get(node);
+    if (parent !== undefined && attr(parent, 'aria-hidden') === 'true') continue;
+    if (!hasDigitText(node)) continue;
+    if (namedAbove(parent)) continue;
+    findings.push({
+      rule: 'aria-hidden-figure',
+      element: describe(node),
+      detail: 'draws a measured value in text hidden from assistive technology, with no aria-label above it to say it instead',
+    });
+  }
+
+  return findings;
+}
+
+const LANDMARK_TAGS: Readonly<Record<string, string>> = {
+  main: 'main',
+  nav: 'navigation',
+  header: 'banner',
+  footer: 'contentinfo',
+  aside: 'complementary',
+};
+
+const LANDMARK_ROLES = new Set([
+  'main',
+  'navigation',
+  'banner',
+  'contentinfo',
+  'search',
+  'complementary',
+  'region',
+  'form',
+]);
+
+function landmarkRole(node: MarkupNode): string | undefined {
+  const role = attr(node, 'role');
+  if (role !== undefined) return LANDMARK_ROLES.has(role) ? role : undefined;
+  return LANDMARK_TAGS[node.tag];
+}
+
+/** a landmark's accessible name comes only from an author, never from its content. */
+function landmarkName(node: MarkupNode, byId: ReadonlyMap<string, MarkupNode>): string {
+  const label = attr(node, 'aria-label');
+  if (label !== undefined && collapse(label) !== '') return collapse(label);
+  const labelledBy = attr(node, 'aria-labelledby');
+  if (labelledBy === undefined) return '';
+  return collapse(
+    labelledBy
+      .split(/\s+/)
+      .map((id) => byId.get(id))
+      .filter((target): target is MarkupNode => target !== undefined)
+      .map((target) => visibleText(target))
+      .join(' '),
+  );
+}
+
+/**
+ * two landmarks of the same role are indistinguishable in a screen reader's
+ * landmark list unless each carries its own name. the app renders exactly one
+ * `main`, one `nav` and one `header` per route today, so this finds nothing
+ * yet; it exists so a second one does not arrive silently.
+ */
+function auditLandmarks(nodes: readonly MarkupNode[], byId: ReadonlyMap<string, MarkupNode>): A11yFinding[] {
+  const findings: A11yFinding[] = [];
+  const byRole = new Map<string, MarkupNode[]>();
+  for (const node of nodes) {
+    const role = landmarkRole(node);
+    if (role === undefined) continue;
+    const group = byRole.get(role) ?? [];
+    group.push(node);
+    byRole.set(role, group);
+  }
+
+  for (const [role, group] of byRole) {
+    if (group.length < 2) continue;
+    const seen = new Set<string>();
+    for (const node of group) {
+      const name = landmarkName(node, byId);
+      if (name === '' || seen.has(name)) {
+        findings.push({
+          rule: 'landmark-not-unique',
+          element: describe(node),
+          detail: `${group.length} "${role}" landmarks on the page; each needs its own name or a screen reader's landmark list cannot tell them apart`,
+        });
+      }
+      seen.add(name);
+    }
+  }
+
   return findings;
 }
 

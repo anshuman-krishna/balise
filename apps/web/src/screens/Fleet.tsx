@@ -206,6 +206,10 @@ export function Fleet() {
       <div className="dashboard-cols" style={{ gridTemplateColumns: '1fr 1fr' }}>
         <div className="card">
           <span className="eyebrow">{t.fleet.benchmarkTitle}</span>
+          {/* the histogram is drawn and hidden; this label carries the two
+              figures it marks, since aria-hidden removes its own svg text no
+              matter what it says. */}
+          <span aria-label={chart.figureLabel}>
           <svg
             viewBox={`0 0 ${CHART.width} ${CHART.height}`}
             style={{ display: 'block', marginTop: 14, width: '100%', height: 'auto' }}
@@ -259,6 +263,7 @@ export function Fleet() {
               <text x={CHART.right} y="92" textAnchor="end">{chart.axis[2]}</text>
             </g>
           </svg>
+          </span>
           <div style={{ marginTop: 6, fontSize: 10.5, lineHeight: 1.5, color: 'var(--text-secondary)' }}>
             {chart.caption}
           </div>

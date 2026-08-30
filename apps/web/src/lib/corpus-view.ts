@@ -257,6 +257,13 @@ export interface BenchmarkView {
   medianLabel: string;
   axis: readonly string[];
   caption: string;
+  /**
+   * the chart is drawn and hidden: it is svg text, and `aria-hidden` removes it
+   * from the accessibility tree whatever it says. this is what stands in for
+   * it, on the element that wraps the drawing, the way `DocRapport`'s gauge
+   * cell already does.
+   */
+  figureLabel: string;
 }
 
 /**
@@ -288,6 +295,11 @@ export function benchmark(catalog: Catalog): BenchmarkView {
       n: corpusCanon.size,
       domain: audited.domain,
       rank: audited.rank,
+    }),
+    figureLabel: fill(catalog.fleet.benchmarkFigureLabel, {
+      domain: audited.domain,
+      weight: weightText(audited),
+      median: formatMeasured(median, 'bytes'),
     }),
   };
 }

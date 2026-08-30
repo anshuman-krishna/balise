@@ -2,7 +2,7 @@ import { fill, t } from '../i18n';
 import { formatInt, ToleranceBand } from '@balise/ui';
 import { canon, tenderFixture as tender } from '../fixtures/canon';
 import { carbonPage, carbonScale, referenceModelRef } from '../lib/carbon-view';
-import { conformityHistory, criteriaCount } from '../lib/criteria-view';
+import { conformityHistory, conformityHistoryLabel, criteriaCount } from '../lib/criteria-view';
 import {
   dateWithYear,
   daysBetween,
@@ -282,6 +282,10 @@ export function Tender() {
                 replaces drew fourteen coordinates typed into a fixture and
                 captioned them as a rate, reading version 1's count of
                 conforming criteria as a percentage. */}
+            {/* the sparkline is drawn and hidden; this label carries the
+                per-version figures it marks, since aria-hidden removes its
+                own svg text no matter what it says. */}
+            <span aria-label={conformityHistoryLabel()}>
             <svg viewBox="0 0 250 46" width="100%" height="46" style={{ display: 'block', marginTop: 12 }} aria-hidden="true">
               <polyline
                 fill="none"
@@ -309,6 +313,7 @@ export function Tender() {
                 ))}
               </g>
             </svg>
+            </span>
             <div style={{ marginTop: 5, fontSize: 10.5, lineHeight: 1.5, color: 'var(--text-secondary)' }}>
               {fill(t.tender.conformityCounts, {
                 versions: history.length,

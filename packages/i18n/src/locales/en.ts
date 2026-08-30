@@ -601,6 +601,8 @@ export const en = {
     historySince: 'Continuous measurement since',
     historyCounts: '{days} days, {runs} runs, {versions} published declaration versions.',
     conformityCounts: 'Conforming criteria per published version, out of {total} in the referential. {versions} versions, the latest still a draft.',
+    draftMark: 'draft',
+    historyFigureLabel: 'Conformity by version: {points}.',
     historyCaption: 'A competitor bidding this contract can promise the same numbers. They cannot produce this line.',
     outputTitle: 'OUTPUT',
     outputKeys: {
@@ -694,6 +696,7 @@ export const en = {
     benchmarkCaption:
       '{n} measured services. {domain} is {rank} of {n}. A position in this corpus, not a percentile: {n} services are not a national distribution.',
     medianLabel: 'median {value}',
+    benchmarkFigureLabel: '{domain}, {weight}. Corpus median, {median}.',
     clientAccessTitle: 'CLIENT ACCESS',
     clientAccessBody:
       'Each client sees only their own service, in your branding, with your commentary. No cross-client data, no Balise chrome.',

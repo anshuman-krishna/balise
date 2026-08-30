@@ -233,6 +233,65 @@ describe('the name audit', () => {
   });
 });
 
+// aria-hidden removes a subtree from the tree no matter what it says, so a
+// chart's own figures need an ancestor to name them instead. the fleet's
+// benchmark histogram and the tender's conformity sparkline both drew their
+// numbers only inside a hidden svg.
+describe('the figure audit', () => {
+  it('catches a measured value drawn only inside a hidden svg', () => {
+    expect(
+      rules('<div><svg aria-hidden="true"><text>842 KB</text></svg></div>'),
+    ).toContain('aria-hidden-figure');
+  });
+
+  it('accepts an aria-label on the wrapper that says what the hidden svg draws', () => {
+    expect(
+      rules('<span aria-label="Poids audité, 842 Ko"><svg aria-hidden="true"><text>842 KB</text></svg></span>'),
+    ).toEqual([]);
+  });
+
+  it('accepts an aria-labelledby above the hidden svg', () => {
+    expect(
+      rules(
+        '<span id="l">842 KB</span><span aria-labelledby="l"><svg aria-hidden="true"><text>842 KB</text></svg></span>',
+      ),
+    ).toEqual([]);
+  });
+
+  it('leaves a hidden decoration with no digits alone', () => {
+    expect(rules('<span aria-hidden="true">▾</span>')).toEqual([]);
+  });
+
+  it('reports only the outermost hidden node of a subtree', () => {
+    const findings = rules(
+      '<svg aria-hidden="true"><g aria-hidden="true"><text>7</text></g></svg>',
+    ).filter((rule) => rule === 'aria-hidden-figure');
+    expect(findings).toHaveLength(1);
+  });
+});
+
+describe('landmark uniqueness', () => {
+  it('passes one landmark of each kind', () => {
+    expect(rules('<nav aria-label="Balise">liens</nav><main>contenu</main>')).toEqual([]);
+  });
+
+  it('catches two landmarks of the same role with no name to tell them apart', () => {
+    expect(rules('<nav>a</nav><nav>b</nav>')).toContain('landmark-not-unique');
+  });
+
+  it('catches two landmarks of the same role sharing one name', () => {
+    expect(
+      rules('<nav aria-label="Liens">a</nav><nav aria-label="Liens">b</nav>'),
+    ).toContain('landmark-not-unique');
+  });
+
+  it('accepts two landmarks of the same role with distinct names', () => {
+    expect(
+      rules('<nav aria-label="Principale">a</nav><nav aria-label="Pied de page">b</nav>'),
+    ).toEqual([]);
+  });
+});
+
 // `title` is not reachable by keyboard, not shown on touch, and not
 // dismissible. three of the five it carried in this app disclosed a limit on
 // comparability, which is the last thing to put behind a hover.

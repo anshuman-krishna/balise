@@ -595,6 +595,8 @@ export const fr: Catalog = {
     historySince: 'Mesure continue depuis le',
     historyCounts: '{days} jours, {runs} relevés, {versions} versions de déclaration publiées.',
     conformityCounts: 'Critères conformes par version publiée, sur {total} critères du référentiel. {versions} versions, la dernière encore en brouillon.',
+    draftMark: 'brouillon',
+    historyFigureLabel: 'Conformité par version : {points}.',
     historyCaption:
       'Un concurrent qui soumissionne peut promettre les mêmes chiffres. Il ne peut pas produire cette courbe.',
     outputTitle: 'SORTIE',
@@ -690,6 +692,7 @@ export const fr: Catalog = {
     benchmarkCaption:
       '{n} services mesurés. {domain} est {rank}e sur {n}. Une position dans ce corpus, pas un centile : {n} services ne font pas une distribution nationale.',
     medianLabel: 'médiane {value}',
+    benchmarkFigureLabel: '{domain}, {weight}. Médiane du corpus, {median}.',
     clientAccessTitle: 'ACCÈS CLIENT',
     clientAccessBody:
       'Chaque client ne voit que son propre service, sous votre habillage, avec votre commentaire. Aucune donnée inter-clients, aucun chrome Balise.',

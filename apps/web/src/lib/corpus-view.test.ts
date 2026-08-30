@@ -135,6 +135,16 @@ describe('the corpus, read for a screen', () => {
     expect(chart.caption).toContain(String(corpusCanon.size));
     expect(chart.caption).toContain(String(corpusRow(AUDITED_DOMAIN).rank));
   });
+
+  // the histogram itself is aria-hidden svg text; the figure label is what a
+  // screen reader gets instead, and it has to carry what the caption does not:
+  // the audited weight and the corpus median the marks themselves draw.
+  it('carries the marker and median the hidden chart draws, not just the rank the caption states', () => {
+    const chart = benchmark(fr);
+    expect(chart.figureLabel).toContain(AUDITED_DOMAIN);
+    expect(chart.figureLabel).toContain(chart.markerLabel.split(' · ')[1]);
+    expect(chart.figureLabel).not.toBe(chart.caption);
+  });
 });
 
 // two different claims used to wear one number in one style: the audited

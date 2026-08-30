@@ -90,6 +90,22 @@ export function criteriaCount(): number {
   return criteriaCanon.pack.criteriaCount;
 }
 
+/**
+ * the sparkline that plots `conformityHistory` is drawn and hidden: its own
+ * svg text names each version and its count, and `aria-hidden` removes both no
+ * matter what they say. this is what stands in for it, on the element that
+ * wraps the drawing, since the caption beside it states the version count and
+ * the pack size but never the per-version figures the marks themselves carry.
+ */
+export function conformityHistoryLabel(): string {
+  const points = conformityHistory().map((point) =>
+    point.draft
+      ? `${point.tag} (${t.tender.draftMark}) : ${point.conforme}`
+      : `${point.tag} : ${point.conforme}`,
+  );
+  return fill(t.tender.historyFigureLabel, { points: points.join(', ') });
+}
+
 export interface TierCard {
   tier: CriterionTier;
   label: string;

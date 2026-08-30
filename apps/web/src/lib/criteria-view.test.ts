@@ -4,6 +4,7 @@ import {
   attestedText,
   blockingRows,
   conformityHistory,
+  conformityHistoryLabel,
   conformityOutlook,
   conformityPct,
   evidenceText,
@@ -180,5 +181,18 @@ describe('the conformity history', () => {
   it('dates each point on the day its version was established', () => {
     expect(history[0]!.date).toBe('4 Mar');
     expect(history.at(-1)!.date).toBe('15 Aug');
+  });
+
+  // the sparkline that plots this history is aria-hidden svg text. the label
+  // is what stands in for it, and it has to carry every point's own count,
+  // since the caption beside it states the version count and the pack size
+  // and never the figures the marks themselves draw.
+  it('names every point and its count for the sparkline that draws them hidden', () => {
+    const label = conformityHistoryLabel();
+    for (const point of history) {
+      expect(label).toContain(`${point.tag}`);
+      expect(label).toContain(String(point.conforme));
+    }
+    expect(label).toContain('(draft)');
   });
 });
