@@ -665,6 +665,18 @@ Later versions: see roadmap; detailed to-dos are appended when the version start
 
 ## Decisions log
 
+- **2026-08-30 · A hidden chart names its own figures.** The fleet's corpus histogram and
+  the tender's conformity sparkline both drew their real figures only as `<text>` inside an
+  `<svg aria-hidden="true">`, captioned with a rank or a version count that was never the
+  weight, median or per-version conformity the marks themselves carried, so a screen reader
+  lost the numbers entirely. `DocRapport`'s gauge already had the right idiom — an
+  `aria-label` on the wrapper around the hidden drawing — and the fleet and tender charts
+  now use it too. Two new rules in `lib/a11y.ts`: `aria-hidden-figure` (an outermost
+  aria-hidden node with digit-bearing svg text and no labelled ancestor) and
+  `landmark-not-unique` (guards `main`/`nav`/`header`/`footer`/`aside` against ever
+  duplicating without distinct names; finds nothing today, on purpose, the way slice 34's
+  tab-pattern rules did).
+
 - **2026-08-29 · ADR 0009: the OSS packages ship source alongside their build, and release
   is manual.** Slice 30's five publishing decisions (why `@balise/schemas` publishes too,
   why the tarball carries `src` as well as `dist`, why a clock or a random number anywhere
