@@ -30,6 +30,9 @@ export class RegisterDamaged extends Error {
 export function openFileRegister(folder: string): FileRegister {
   const path = join(folder, 'register.ndjson');
   const captures = join(folder, 'captures');
+  // one append at a time from here, so that the lock file is only ever fought
+  // over by other processes.
+  let turn: Promise<unknown> = Promise.resolve();
 
   const belongsTo = (organizationId: OrganizationId, entry: LedgerEntry | undefined) => {
     if (entry !== undefined && entry.organizationId !== organizationId) {
@@ -59,19 +62,23 @@ export function openFileRegister(folder: string): FileRegister {
       belongsTo(organizationId, entries[0]);
       return entries.filter((entry) => entry.sequence >= fromSequence);
     },
-    extend: async (organizationId, next) => {
-      await mkdir(folder, { recursive: true });
-      return withLock(`${path}.lock`, async () => {
-        const entry = next(belongsTo(organizationId, await last()));
-        const file = await open(path, 'a');
-        try {
-          await file.appendFile(`${JSON.stringify(entry)}\n`);
-          await file.sync();
-        } finally {
-          await file.close();
-        }
-        return entry;
+    extend: (organizationId, next) => {
+      const appended = turn.then(async () => {
+        await mkdir(folder, { recursive: true });
+        return withLock(`${path}.lock`, async () => {
+          const entry = next(belongsTo(organizationId, await last()));
+          const file = await open(path, 'a');
+          try {
+            await file.appendFile(`${JSON.stringify(entry)}\n`);
+            await file.sync();
+          } finally {
+            await file.close();
+          }
+          return entry;
+        });
       });
+      turn = appended.catch(() => undefined);
+      return appended;
     },
     putCapture: async (capture) => {
       const text = canonicalise(capture);
