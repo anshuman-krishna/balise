@@ -54,6 +54,46 @@ importers:
         specifier: ^8.77.0
         version: 8.77.0(eslint@9.39.5(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
 
+  apps/cli:
+    dependencies:
+      '@balise/budgets':
+        specifier: workspace:*
+        version: link:../../packages/budgets
+      '@balise/evidence':
+        specifier: workspace:*
+        version: link:../../packages/evidence
+      '@balise/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
+      '@balise/ledger':
+        specifier: workspace:*
+        version: link:../../packages/ledger
+      '@balise/measure-core':
+        specifier: workspace:*
+        version: link:../../packages/measure-core
+      '@balise/runner':
+        specifier: workspace:*
+        version: link:../runner
+      '@balise/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+      playwright-core:
+        specifier: 1.56.1
+        version: 1.56.1
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+
   apps/runner:
     dependencies:
       '@balise/measure-core':

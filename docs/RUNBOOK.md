@@ -34,7 +34,7 @@ The measurement suites need a pinned Chromium:
 ```bash
 pnpm --filter @balise/runner exec playwright-core install --with-deps chromium
 pnpm test:repro           # the reproducibility suite. slow. do not skip it
-pnpm runner:local <url>   # measure a url with the pinned profile
+pnpm balise measure <url> # measure a url and record it (after pnpm build)
 ```
 
 **Known environment problem.** On some machines Playwright's Chromium extracts

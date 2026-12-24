@@ -57,12 +57,15 @@ export const around = (bytes: number, spread = 1_000): RunNumbers[] =>
   [0, 1, -1, 2, 5].map((step) => ({ bytes: bytes + step * spread }));
 
 export class TestRegister {
-  readonly store: LedgerStore = createMemoryStore();
+  readonly store: LedgerStore;
   readonly captures = new Map<string, RawCapture>();
-  #clock: number;
+  readonly #keep: ((capture: RawCapture) => Promise<Sha256>) | undefined;
+  #clock = Date.parse('2026-08-01T06:00:00.000Z');
 
-  constructor(start = '2026-08-01T06:00:00.000Z') {
-    this.#clock = Date.parse(start);
+  /** in memory, or in the register it is given. */
+  constructor(into?: LedgerStore & { putCapture: (capture: unknown) => Promise<Sha256> }) {
+    this.store = into ?? createMemoryStore();
+    this.#keep = into?.putCapture;
   }
 
   now = () => new Date((this.#clock += 60_000));
@@ -70,6 +73,7 @@ export class TestRegister {
   putCapture = async (capture: RawCapture): Promise<Sha256> => {
     const digest = sha256(canonicalise(capture));
     this.captures.set(digest, capture);
+    await this.#keep?.(capture);
     return digest;
   };
 
@@ -83,7 +87,7 @@ export class TestRegister {
       imageDigest?: string;
       region?: string;
       failures?: MeasuredRuns['failures'];
-      commit?: string;
+      branch?: string;
       supersedes?: LedgerEntry['supersedes'];
     } = {},
   ): Promise<LedgerEntry> {
@@ -108,7 +112,7 @@ export class TestRegister {
         })),
         failures: options.failures ?? [],
       },
-      source: { tool: 'test', commit: options.commit ?? null, branch: null },
+      source: { tool: 'test', commit: null, branch: options.branch ?? null },
       putCapture: this.putCapture,
     });
     return this.record('run', scenario.id, session, options.supersedes);

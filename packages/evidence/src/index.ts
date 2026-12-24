@@ -1,4 +1,4 @@
-export { METHODOLOGY_IN_FORCE, METHODOLOGY_VERSION } from './methodology.js';
+export { DEFAULT_GRID, METHODOLOGY_IN_FORCE, METHODOLOGY_VERSION } from './methodology.js';
 export { buildSession, Scenario, Session, SessionSource, type MeasuredRuns } from './session.js';
 export {
   Attestation,
@@ -31,3 +31,4 @@ export {
   type ModelEstimate,
 } from './carbon.js';
 export { assessBudgets, type BudgetReading } from './budgets.js';
+export { verifyRegister, type RegisterCheck, type RegisterFinding } from './verify.js';

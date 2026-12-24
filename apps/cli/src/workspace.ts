@@ -1,0 +1,74 @@
+import { readFile } from 'node:fs/promises';
+import { isAbsolute, join, resolve } from 'node:path';
+import type { BudgetConfig, OrganizationId } from '@balise/schemas';
+import { fill } from '@balise/i18n';
+import { readConfig } from '@balise/budgets';
+import { openFileRegister, type FileRegister } from '@balise/ledger/file';
+import { readRegister, readSeries, type Register, type Series } from '@balise/evidence';
+import { UsageError, type Session } from './io.js';
+
+export const CONFIG_FILE = 'balise.yml';
+export const REGISTER_FOLDER = '.balise';
+
+export interface Workspace {
+  folder: string;
+  register: FileRegister;
+  /** null when there is no balise.yml, which measuring one address does not need. */
+  config: BudgetConfig | null;
+}
+
+export async function openWorkspace(session: Session, dir: string | undefined): Promise<Workspace> {
+  const { io, t } = session;
+  const folder = dir === undefined ? io.cwd : isAbsolute(dir) ? dir : resolve(io.cwd, dir);
+  const text = await readFile(join(folder, CONFIG_FILE), 'utf8').catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  const register = openFileRegister(join(folder, REGISTER_FOLDER));
+  if (text === null) return { folder, register, config: null };
+
+  const result = readConfig(text);
+  if (result.status === 'invalid') {
+    throw new UsageError(
+      [
+        fill(t.cli.errors.badConfig, { file: CONFIG_FILE }),
+        ...result.issues.map(({ line, message }) => fill(t.cli.errors.badConfigLine, { line, message })),
+      ].join('\n'),
+    );
+  }
+  return { folder, register, config: result.config };
+}
+
+export function requireConfig(session: Session, workspace: Workspace): BudgetConfig {
+  if (workspace.config !== null) return workspace.config;
+  throw new UsageError(fill(session.t.cli.errors.noConfig, { dir: workspace.folder }));
+}
+
+/** whose register this is: the owner of its first entry, and before there is one, the service. */
+export async function organizationOf(workspace: Workspace): Promise<OrganizationId> {
+  const owner = await workspace.register.owner();
+  return owner ?? (slug(workspace.config?.service ?? 'local') as OrganizationId);
+}
+
+export interface Recorded {
+  owner: OrganizationId;
+  register: Register;
+  series: Series[];
+}
+
+export async function readRecorded(session: Session, workspace: Workspace): Promise<Recorded> {
+  const owner = await workspace.register.owner();
+  if (owner === undefined) throw new UsageError(fill(session.t.cli.errors.emptyRegister, { dir: workspace.folder }));
+  const register = readRegister(await workspace.register.read(owner));
+  return { owner, register, series: readSeries(register) };
+}
+
+export function slug(text: string): string {
+  const plain = text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return plain === '' ? 'page' : plain;
+}

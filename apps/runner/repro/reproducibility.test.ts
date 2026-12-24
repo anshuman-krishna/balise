@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MetricId, type AggregatedMetrics, type DeltaClassification, type EnvironmentFingerprint } from '@balise/schemas';
 import {
+  aggregateRuns,
   classifyDelta,
   computeNoiseFloor,
+  extractMetrics,
   fingerprintsMatch,
   getAggregatedMetric,
   gradeConfidence,
@@ -44,11 +46,9 @@ describe.skipIf(!installed)('reproducibility', () => {
     site = await startFixtureSite();
     for (let session = 0; session < SESSIONS; session += 1) {
       const result = await measure({ url: `${site.origin}/work`, profile: 'desktop-fibre', pass: 'cold' });
-      if (result.status !== 'measured' || !result.fingerprintStable) {
-        throw new Error(`session ${session} gave no aggregate: ${JSON.stringify(result.failures)}`);
-      }
-      sessions.push(result.aggregate);
-      fingerprints.push(result.fingerprint);
+      if (result.failures.length > 0) throw new Error(`session ${session}: ${JSON.stringify(result.failures)}`);
+      sessions.push(aggregateRuns(result.runs.map((run) => extractMetrics(run.capture))));
+      fingerprints.push(...result.runs.map((run) => run.fingerprint));
     }
   });
 
@@ -85,7 +85,7 @@ describe.skipIf(!installed)('reproducibility', () => {
     ].join(' | ');
   }
 
-  it('holds one fingerprint across every session', () => {
+  it('holds one fingerprint across every run', () => {
     expect(fingerprints.every((fingerprint) => fingerprintsMatch(fingerprints[0]!, fingerprint))).toBe(true);
   });
 

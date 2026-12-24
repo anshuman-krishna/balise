@@ -1,0 +1,31 @@
+{
+  "name": "balise-cli",
+  "version": "0.1.0",
+  "description": "Measure a page, keep the evidence, check it against balise.yml, produce the documents, verify them.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "balise": "./dist/balise.mjs"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@balise/budgets": "workspace:*",
+    "@balise/evidence": "workspace:*",
+    "@balise/i18n": "workspace:*",
+    "@balise/ledger": "workspace:*",
+    "@balise/measure-core": "workspace:*",
+    "@balise/runner": "workspace:*",
+    "@balise/schemas": "workspace:*",
+    "playwright-core": "1.56.1"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "esbuild": "^0.28.2",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

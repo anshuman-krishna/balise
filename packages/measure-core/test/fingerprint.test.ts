@@ -144,3 +144,14 @@ describe('summariseFingerprints', () => {
     expect(sharedValue(summary, 'viewportWidth')).toBe(390);
   });
 });
+
+describe('isAuditable', () => {
+  it('needs both the pinned image and a known region', () => {
+    const input = { browserBuild: '141.0.7390.37', throttleProfile: 'mobile-4g' as const };
+    const imageDigest = `sha256:${'a'.repeat(64)}`;
+    expect(isAuditable(buildFingerprint(input))).toBe(false);
+    expect(isAuditable(buildFingerprint({ ...input, imageDigest }))).toBe(false);
+    expect(isAuditable(buildFingerprint({ ...input, region: 'fr-par' }))).toBe(false);
+    expect(isAuditable(buildFingerprint({ ...input, imageDigest, region: 'fr-par' }))).toBe(true);
+  });
+});

@@ -239,7 +239,7 @@ Measurement and evidence:
 
 ```bash
 pnpm test:repro       # the reproducibility suite, slow, needs the pinned browser
-pnpm runner:local     # measure a url locally with the pinned profile
+pnpm balise measure <url>   # measure a url and record it (after pnpm build)
 ```
 
 The generated fixtures the application screens read are rebuilt from their engines, never

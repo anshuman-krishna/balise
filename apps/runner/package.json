@@ -4,13 +4,9 @@
   "description": "Playwright measurement worker. Produces RawCapture and EnvironmentFingerprint.",
   "private": true,
   "type": "module",
-  "bin": {
-    "balise-runner": "./src/cli.ts"
-  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "measure": "node --experimental-strip-types --import ../../scripts/ts-loader.mjs src/cli.ts",
     "test:repro": "vitest run --config vitest.repro.config.ts"
   },
   "dependencies": {
@@ -22,5 +18,9 @@
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./test/fixture-site.ts"
   }
 }

@@ -1,8 +1,11 @@
+import { cli } from './cli.en.js';
+
 // english catalog: the app chrome language in the current design canon.
 // french domain terms stay french, verbatim; they are legal vocabulary,
 // not translatable copy. house rule: no em dashes in any string.
 
 export const en = {
+  cli,
   a11y: {
     skipToContent: 'Skip to content',
     evidence: 'Cited responses',

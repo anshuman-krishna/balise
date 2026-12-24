@@ -1,3 +1,7 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { chromium, type Browser } from 'playwright-core';
 
 // chrome's prediction, background sync and extensions change what a page does
@@ -33,11 +37,31 @@ export interface BrowserOptions {
   sandbox?: boolean;
 }
 
+export class BrowserMissing extends Error {
+  override name = 'BrowserMissing';
+}
+
 /** the full chromium build: playwright's headless shell omits parts of the network and rendering stack. */
-export function launchBrowser(options: BrowserOptions = {}): Promise<Browser> {
-  return chromium.launch({
-    channel: 'chromium',
-    args: [...LAUNCH_ARGS, ...(options.args ?? [])],
-    chromiumSandbox: options.sandbox ?? sandboxed(),
-  });
+export async function launchBrowser(options: BrowserOptions = {}): Promise<Browser> {
+  try {
+    return await chromium.launch({
+      channel: 'chromium',
+      args: [...LAUNCH_ARGS, ...(options.args ?? [])],
+      chromiumSandbox: options.sandbox ?? sandboxed(),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("Executable doesn't exist")) {
+      throw new BrowserMissing('the pinned chromium is not installed');
+    }
+    throw error;
+  }
+}
+
+/** downloads the one browser build the installed playwright drives. */
+export async function installBrowser(): Promise<void> {
+  const packageFile = createRequire(import.meta.url).resolve('playwright-core/package.json');
+  const cli = join(dirname(packageFile), 'cli.js');
+  const child = spawn(process.execPath, [cli, 'install', 'chromium'], { stdio: 'inherit' });
+  const [code] = (await once(child, 'exit')) as [number | null];
+  if (code !== 0) throw new Error(`the browser download ended with code ${code}`);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MINIMUM_RUNS } from '@balise/measure-core';
-import { DEFAULT_RUNS, resolveRunCount, sufficientForAggregate } from '../src/policy.js';
+import { DEFAULT_RUNS, resolveRunCount } from '../src/policy.js';
 
 describe('resolveRunCount', () => {
   it('defaults to five runs per scenario', () => {
@@ -23,10 +23,3 @@ describe('resolveRunCount', () => {
   });
 });
 
-describe('sufficientForAggregate', () => {
-  it('needs the minimum number of runs to have succeeded', () => {
-    expect(sufficientForAggregate(MINIMUM_RUNS)).toBe(true);
-    expect(sufficientForAggregate(MINIMUM_RUNS - 1)).toBe(false);
-    expect(sufficientForAggregate(0)).toBe(false);
-  });
-});

@@ -19,12 +19,3 @@ export function resolveRunCount(requested?: number): number {
   }
   return requested;
 }
-
-/**
- * a failed run is a failed run: it stays visible and is never imputed. below
- * the minimum of successful runs there is no aggregate to report, and saying
- * so is the correct output.
- */
-export function sufficientForAggregate(successfulRuns: number): boolean {
-  return successfulRuns >= MINIMUM_RUNS;
-}
