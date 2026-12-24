@@ -4,6 +4,9 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BrowserMissing, launchBrowser } from '@balise/runner';
 import { startFixtureSite, type FixtureSite } from '@balise/runner/testing';
+import { readConfig } from '@balise/budgets';
+import { targetsOf } from '../src/commands/measure.js';
+import { openSession, type Io } from '../src/io.js';
 import { run } from '../src/run.js';
 
 const installed = await launchBrowser().then(
@@ -13,6 +16,42 @@ const installed = await launchBrowser().then(
     return false;
   },
 );
+
+const configOf = (baseUrl: string, passes: string, profiles: string) => `version: 1
+service: fixture
+base_url: ${baseUrl}
+scenarios:
+  - id: accueil
+    path: /
+  - id: cache
+    path: /cached
+runs: 3
+profiles: ${profiles}
+passes: ${passes}
+reference_model: swd@4.0
+budgets:
+  - scope: service
+    requests: 10
+`;
+
+describe('what balise measure goes through', () => {
+  it('is every page of balise.yml, once per profile and pass', () => {
+    const read = readConfig(configOf('https://sevre-et-loire.example', '[cold, warm]', '[desktop-fibre, mobile-4g]'));
+    if (read.status !== 'ok') throw new Error(read.issues[0]!.message);
+    const io: Io = { cwd: '.', env: {}, out: () => {}, err: () => {}, progress: () => {}, now: () => new Date(), systemLocale: 'fr' };
+    const targets = targetsOf(openSession(io, 'fr'), read.config, { targets: [], sessions: 1, coverage: false });
+    expect(targets.map(({ url, scenario }) => `${url} ${scenario.profile} ${scenario.pass}`)).toEqual([
+      'https://sevre-et-loire.example/ desktop-fibre cold',
+      'https://sevre-et-loire.example/ desktop-fibre warm',
+      'https://sevre-et-loire.example/ mobile-4g cold',
+      'https://sevre-et-loire.example/ mobile-4g warm',
+      'https://sevre-et-loire.example/cached desktop-fibre cold',
+      'https://sevre-et-loire.example/cached desktop-fibre warm',
+      'https://sevre-et-loire.example/cached mobile-4g cold',
+      'https://sevre-et-loire.example/cached mobile-4g warm',
+    ]);
+  });
+});
 
 describe.skipIf(!installed)('balise measure, on a real page', () => {
   let folder: string;
@@ -58,29 +97,12 @@ describe.skipIf(!installed)('balise measure, on a real page', () => {
     expect((await balise('verify')).code).toBe(0);
   });
 
-  it('measures every page of balise.yml, once per profile and pass', async () => {
-    await writeFile(
-      join(folder, 'balise.yml'),
-      `version: 1
-service: fixture
-base_url: ${site.origin}
-scenarios:
-  - id: accueil
-    path: /
-  - id: cache
-    path: /cached
-runs: 3
-profiles: [desktop-fibre]
-passes: [cold, warm]
-reference_model: swd@4.0
-budgets:
-  - scope: service
-    requests: 10
-`,
-    );
-    const { code, out } = await balise('measure');
+  it('measures a page of balise.yml by its id, from an empty cache and from a full one', async () => {
+    await writeFile(join(folder, 'balise.yml'), configOf(site.origin, '[cold, warm]', '[desktop-fibre]'));
+    const { code, out } = await balise('measure', 'cache');
     expect(code).toBe(0);
-    expect(out.match(/enregistré sous/g)).toHaveLength(4);
+    expect(out.match(/enregistré sous/g)).toHaveLength(2);
+    expect(out).toContain('/cached · desktop-fibre · cache vide');
     expect(out).toContain('/cached · desktop-fibre · cache plein');
   });
 
