@@ -155,21 +155,22 @@ async function lastLine(path: string): Promise<string | undefined> {
 }
 
 async function withLock<T>(path: string, work: () => Promise<T>): Promise<T> {
-  const until = Date.now() + LOCK_WAIT_MS;
+  let holder: string | null = null;
+  let since = Date.now();
   for (;;) {
     try {
       const lock = await open(path, 'wx');
-      await lock.writeFile(String(process.pid));
+      await lock.writeFile(`${process.pid} ${randomUUID()}`);
       await lock.close();
       break;
     } catch (error) {
-      // windows answers EPERM for a file that is on its way out.
-      const held = isCode(error, 'EEXIST') || isCode(error, 'EPERM');
-      if (!held) throw error;
-      if (Date.now() > until) {
-        const holder = (await textOf(path)) ?? 'unknown';
+      if (!isCode(error, 'EEXIST') && !isLeaving(error)) throw error;
+      // a lock that changed hands belongs to a busy register, not to a process that died.
+      const now = await holderOf(path);
+      if (now !== holder) [holder, since] = [now, Date.now()];
+      if (holder !== null && Date.now() - since > LOCK_WAIT_MS) {
         throw new Error(
-          `process ${holder} has held ${path} for ${LOCK_WAIT_MS / 1000} seconds. if it is no longer running, delete that file`,
+          `process ${holder.split(' ')[0]} has held ${path} for ${LOCK_WAIT_MS / 1000} seconds. if it is no longer running, delete that file`,
         );
       }
       await new Promise((resolve) => setTimeout(resolve, 5 + Math.random() * 20));
@@ -182,6 +183,17 @@ async function withLock<T>(path: string, work: () => Promise<T>): Promise<T> {
   }
 }
 
+async function holderOf(lock: string): Promise<string | null> {
+  try {
+    return (await textOf(lock)) ?? null;
+  } catch (error) {
+    if (isLeaving(error)) return null;
+    throw error;
+  }
+}
+
+/** what windows answers for a file that is being deleted. */
+const isLeaving = (error: unknown) => isCode(error, 'EPERM') || isCode(error, 'EBUSY');
 const isCode = (error: unknown, code: string) => (error as NodeJS.ErrnoException).code === code;
 const isMissing = (error: unknown) => isCode(error, 'ENOENT');
 

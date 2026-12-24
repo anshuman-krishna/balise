@@ -2,7 +2,7 @@ import { appendFile, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/p
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OrganizationId } from '@balise/schemas';
 import { append, verify } from '../src/chain.js';
 import { openFileRegister, RegisterDamaged } from '../src/file-store.js';
@@ -50,6 +50,36 @@ describe('openFileRegister', () => {
     );
     expect(await verify(one, ORG)).toMatchObject({ status: 'intact', checkedCount: 40 });
     expect(await readdir(folder)).toEqual(['register.ndjson']);
+  });
+
+  it('waits while the register is busy, and gives up on a lock nobody lets go of', async () => {
+    // only the clock is false: the files, and the pauses between two tries, are real.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const lock = join(folder, 'register.ndjson.lock');
+      const tried = () => new Promise((resolve) => setTimeout(resolve, 150));
+      const heldFor = async (holder: string, seconds: number) => {
+        await writeFile(lock, holder);
+        await tried();
+        vi.setSystemTime(Date.now() + seconds * 1000);
+        await tried();
+      };
+      const register = openFileRegister(folder);
+
+      await writeFile(lock, '1001 a');
+      const behindOthers = append(register, run('run_0'));
+      await heldFor('1001 a', 9);
+      await heldFor('1002 b', 9);
+      await rm(lock);
+      expect(await behindOthers).toMatchObject({ sequence: 0 });
+
+      await writeFile(lock, '1003 c');
+      const behindOne = expect(append(register, run('run_1'))).rejects.toThrow(/process 1003 has held .* for 10 seconds/);
+      await heldFor('1003 c', 11);
+      await behindOne;
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('refuses another organisation', async () => {
