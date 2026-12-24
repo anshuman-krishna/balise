@@ -16,7 +16,7 @@
     "@balise/schemas": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^24.5.0",
+    "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

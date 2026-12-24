@@ -19,7 +19,7 @@
     "playwright-core": "1.56.1"
   },
   "devDependencies": {
-    "@types/node": "^24.5.0",
+    "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

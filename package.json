@@ -26,10 +26,10 @@
     "gen:engagement-canon": "node --experimental-strip-types --import ./scripts/ts-loader.mjs apps/web/scripts/generate-engagement-canon.ts"
   },
   "devDependencies": {
-    "@eslint/js": "^9.36.0",
-    "eslint": "^9.36.0",
-    "turbo": "^2.5.0",
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "turbo": "^2.11.17",
     "typescript": "catalog:",
-    "typescript-eslint": "^8.44.0"
+    "typescript-eslint": "^8.77.0"
   }
 }

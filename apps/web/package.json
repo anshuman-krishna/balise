@@ -21,19 +21,20 @@
     "@balise/rule-packs": "workspace:*",
     "@balise/schemas": "workspace:*",
     "@balise/ui": "workspace:*",
-    "@fontsource-variable/archivo": "^5.2.0",
-    "@fontsource-variable/martian-mono": "^5.2.0",
-    "@fontsource-variable/public-sans": "^5.2.0",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/martian-mono": "^5.3.1",
+    "@fontsource-variable/public-sans": "^5.3.1",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-router": "^7.6.0"
+    "react-router": "^7.18.8"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "^4.7.0",
     "typescript": "catalog:",
-    "vite": "^7.0.0",
+    "vite": "^7.3.8",
     "vitest": "catalog:"
   }
 }

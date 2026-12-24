@@ -55,6 +55,7 @@
   },
   "devDependencies": {
     "@balise/criteria-engine": "workspace:*",
+    "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
