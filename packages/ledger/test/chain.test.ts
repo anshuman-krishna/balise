@@ -39,6 +39,12 @@ describe('append', () => {
     }
   });
 
+  it('does not fork when appends overlap', async () => {
+    const store = createMemoryStore();
+    await Promise.all(Array.from({ length: 10 }, (_, index) => append(store, input(`run_${index}`), { now })));
+    expect(await verify(store, ORG)).toMatchObject({ status: 'intact', checkedCount: 10 });
+  });
+
   it('hashes the payload canonically, so key order does not change the digest', async () => {
     const store = createMemoryStore();
     const a = await append(store, { ...input('run_0'), payload: { a: 1, b: 2 } }, { now });
@@ -134,5 +140,20 @@ describe('verifyEntries on a range with no context', () => {
     const store = createMemoryStore();
     const entries = await chainOf(store, 4);
     expect(verifyEntries(entries.slice(2)).status).toBe('intact');
+  });
+});
+
+describe('a sealed entry', () => {
+  it('still verifies as a link, and only as that', async () => {
+    const store = createMemoryStore();
+    const entries = await chainOf(store, 3);
+    const { payload: _withheld, ...sealed } = entries[1]!;
+    expect(verifyEntries([entries[0]!, sealed, entries[2]!]).status).toBe('intact');
+
+    const altered = { ...sealed, payloadHash: 'f'.repeat(64) };
+    expect(verifyEntries([entries[0]!, altered, entries[2]!])).toMatchObject({
+      status: 'broken',
+      failures: [{ sequence: 1, reason: 'entry-hash-mismatch' }],
+    });
   });
 });

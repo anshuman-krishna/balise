@@ -45,4 +45,10 @@ describe('canonicalise', () => {
     const value = { z: [1, { b: 'x', a: null }], a: true };
     expect(JSON.parse(canonicalise(value))).toEqual(value);
   });
+
+  it('refuses an object it would have written as {}', () => {
+    expect(() => canonicalise({ at: new Date(0) })).toThrow(/Date at at/);
+    expect(() => canonicalise(new Map([['a', 1]]))).toThrow(/Map at \(root\)/);
+    expect(canonicalise(Object.assign(Object.create(null), { a: 1 }))).toBe('{"a":1}');
+  });
 });

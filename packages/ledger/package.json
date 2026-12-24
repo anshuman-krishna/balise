@@ -1,18 +1,20 @@
 {
   "name": "@balise/ledger",
   "version": "0.1.0",
-  "description": "Append-only hash chain, Merkle anchoring and verification.",
+  "description": "Append-only hash chain, the file it is kept in, and its verification.",
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./file": "./src/file-store.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
-    "@balise/schemas": "workspace:*"
+    "@balise/schemas": "workspace:*",
+    "@noble/hashes": "^2.5.1"
   },
   "devDependencies": {
     "@types/node": "catalog:",

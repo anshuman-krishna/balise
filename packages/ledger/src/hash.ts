@@ -1,9 +1,11 @@
-import { createHash } from 'node:crypto';
-import type { LedgerEntry, LedgerEntryInput } from '@balise/schemas';
+import { sha256 as digest } from '@noble/hashes/sha2.js';
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
+import type { LedgerEntry } from '@balise/schemas';
 import { canonicalise } from './canonical.js';
 
-export function sha256(input: string): string {
-  return createHash('sha256').update(input, 'utf8').digest('hex');
+// not node:crypto, so that the same code verifies a register in a browser.
+export function sha256(input: string | Uint8Array): string {
+  return bytesToHex(digest(typeof input === 'string' ? utf8ToBytes(input) : input));
 }
 
 /** the hash of the recorded facts alone. */
@@ -12,11 +14,10 @@ export function payloadHashOf(payload: Record<string, unknown>): string {
 }
 
 /**
- * the hash of the entry as a link in the chain. everything that identifies
- * the entry and its position goes in, so no field can be altered after the
- * fact without the hash moving.
+ * the hash of the entry as a link in the chain. it covers the payload through
+ * its own hash, so an entry whose payload is withheld still verifies as a link.
  */
-export function entryHashOf(entry: Omit<LedgerEntry, 'entryHash'>): string {
+export function entryHashOf(entry: Omit<LedgerEntry, 'entryHash' | 'payload'>): string {
   return sha256(
     canonicalise({
       organizationId: entry.organizationId,
@@ -30,5 +31,3 @@ export function entryHashOf(entry: Omit<LedgerEntry, 'entryHash'>): string {
     }),
   );
 }
-
-export type { LedgerEntryInput };

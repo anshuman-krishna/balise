@@ -52,6 +52,13 @@ export const LedgerEntry = LedgerEntryInput.extend({
 });
 export type LedgerEntry = z.infer<typeof LedgerEntry>;
 
+/**
+ * an entry shown to someone who may check the chain and not read this part of
+ * it. the payload is withheld and its hash stays, so the link still verifies.
+ */
+export const SealedEntry = LedgerEntry.partial({ payload: true });
+export type SealedEntry = z.infer<typeof SealedEntry>;
+
 export const GENESIS_PREV_HASH = '0'.repeat(64);
 
 export const VerificationFailure = z.object({

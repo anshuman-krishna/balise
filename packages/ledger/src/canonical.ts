@@ -10,6 +10,7 @@
  *   array it would shift every later element, so it is refused there
  * - numbers must be finite: NaN and Infinity have no json form
  * - -0 serialises as 0, so it cannot hash differently from 0
+ * - only plain objects: a Date or a Map would otherwise come out as {}
  */
 export function canonicalise(value: unknown): string {
   return write(value, []);
@@ -41,6 +42,10 @@ function write(value: unknown, path: readonly string[]): string {
     return `[${items.join(',')}]`;
   }
   if (typeof value === 'object') {
+    const prototype: unknown = Object.getPrototypeOf(value);
+    if (prototype !== null && prototype !== Object.prototype) {
+      throw new Error(`cannot canonicalise a ${value.constructor.name} at ${describe(path)}`);
+    }
     const entries = Object.entries(value as Record<string, unknown>)
       .filter(([, item]) => item !== undefined)
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))

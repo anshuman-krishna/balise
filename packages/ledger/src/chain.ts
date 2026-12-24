@@ -3,6 +3,7 @@ import {
   type LedgerEntry,
   type LedgerEntryInput,
   type OrganizationId,
+  type SealedEntry,
   type VerificationFailure,
   type VerificationResult,
 } from '@balise/schemas';
@@ -25,29 +26,27 @@ export async function append(
   options: AppendOptions = {},
 ): Promise<LedgerEntry> {
   const now = options.now ?? (() => new Date());
-  const head = await store.head(input.organizationId);
-
   const payloadHash = payloadHashOf(input.payload);
-  const withoutHash = {
-    ...input,
-    sequence: head === undefined ? 0 : head.sequence + 1,
-    createdAt: now().toISOString(),
-    payloadHash,
-    prevHash: head?.entryHash ?? GENESIS_PREV_HASH,
-  };
 
-  const entry: LedgerEntry = { ...withoutHash, entryHash: entryHashOf(withoutHash) };
-  await store.insert(entry);
-  return entry;
+  return store.extend(input.organizationId, (head) => {
+    const withoutHash = {
+      ...input,
+      sequence: head === undefined ? 0 : head.sequence + 1,
+      createdAt: now().toISOString(),
+      payloadHash,
+      prevHash: head?.entryHash ?? GENESIS_PREV_HASH,
+    };
+    return { ...withoutHash, entryHash: entryHashOf(withoutHash) };
+  });
 }
 
 /**
  * recomputes every hash and every link. reports what it found rather than
  * throwing on the first problem, because which entries are affected is the
- * useful answer.
+ * useful answer. a sealed entry has no payload to hash, and is checked as a link.
  */
 export function verifyEntries(
-  entries: readonly LedgerEntry[],
+  entries: readonly SealedEntry[],
   organizationId?: OrganizationId,
 ): VerificationResult {
   const failures: VerificationFailure[] = [];
@@ -61,14 +60,15 @@ export function verifyEntries(
       fail('organization-mismatch', `entry belongs to ${entry.organizationId}`);
     }
 
-    const expectedPayloadHash = payloadHashOf(entry.payload);
-    if (expectedPayloadHash !== entry.payloadHash) {
-      fail('payload-hash-mismatch', `payload hashes to ${expectedPayloadHash}`);
+    if (entry.payload !== undefined) {
+      const expectedPayloadHash = payloadHashOf(entry.payload);
+      if (expectedPayloadHash !== entry.payloadHash) {
+        fail('payload-hash-mismatch', `payload hashes to ${expectedPayloadHash}`);
+      }
     }
 
-    const { entryHash, ...rest } = entry;
-    const expectedEntryHash = entryHashOf(rest);
-    if (expectedEntryHash !== entryHash) {
+    const expectedEntryHash = entryHashOf(entry);
+    if (expectedEntryHash !== entry.entryHash) {
       fail('entry-hash-mismatch', `entry hashes to ${expectedEntryHash}`);
     }
 
