@@ -502,27 +502,47 @@ container, with Chromium 141.0.7390.37: 21 sessions of 5 cold runs on
 said it had, with three different confidence grades. The five other metrics
 reproduce exactly, on a page that serves the same bytes every time.
 
-Two causes, and both sit in open decisions 1 and 12. The floor is built from the
-spread inside a session, and script time also drifts between sessions with
-whatever else the machine is doing. And the factor is small for any metric that
-varies at all: simulating the rule of section 7 on normally distributed noise,
-five runs and twenty sessions of history, an unchanged scenario is called changed
-in about 42% of comparisons at a factor of 1.2, 20% at 2, 6% at 3 and 1.6% at 4.
-Byte counts escape it only when a page is served identically each time.
+Until that is settled a verdict on `js_execution_ms` is not evidence. The command
+line tool and the pull request check say so wherever they give one.
 
-Until those decisions are taken, a verdict on `js_execution_ms` is not evidence
-of anything, and the surfaces that show one say so.
+### 11.2 What the factor costs
+
+`pnpm study:floor` runs the rule of section 7 on pages nobody changed, with
+invented noise. It assumes that runs are independent, that nothing moves between
+two sessions, and that a page has the least history that gives it a floor. The
+rates depend on the shape of the noise and not on its size. Each is over 10,000
+comparisons.
+
+| Factor | 1.2 | 1.5 | 2 | 2.5 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Called a change, 5 runs, normal noise | 42.3% | 32.0% | 18.9% | 10.9% | 5.9% | 1.5% | 0.4% |
+| Called a change, 9 runs, normal noise | 22.6% | 12.9% | 4.6% | 1.4% | 0.4% | 0.0% | 0.0% |
+| Called a change, 5 runs, one run in seven slowed | 41.5% | 31.2% | 19.0% | 11.3% | 6.8% | 2.8% | 1.2% |
+| Growth seen 8 times in 10, 5 runs straying by 3% | 3.8% | 4.2% | 5.0% | 5.8% | 6.6% | 8.2% | 9.8% |
+
+**At the factor in use, 1.2, the rule calls 42% of unchanged comparisons a
+change** for any metric that varies between runs. Byte counts escape it only when
+a page is served identically each time. A higher factor buys fewer false changes
+with real ones: the last row is the growth that starts to be seen.
+
+The factor alone does not rescue script time. The same command on a register of
+three unchanged pages, 22 sessions each, taken on the laptop of section 11.1
+while other work ran on it, gives between 67% and 73% at 1.2 and still 30% to 38%
+at 5. A floor taken from the spread between sessions instead of the spread inside
+them gives 62% to 67%, and 24% to 37%. The medians themselves strayed from 25 to
+57 ms on one page. What a machine that does nothing else would give has not been
+measured.
 
 ## 12. Open decisions
 
 Every item here is a decision rather than a consequence, and none of them are
-settled. This section must be empty before version 1.0 is in force. Seventeen
+settled. This section must be empty before version 1.0 is in force. Eighteen
 open.
 
 1. **Noise floor scaling factor**, currently 1.2. It sets how large a change has
    to be before the product will call it one. Too low produces false regressions
-   and destroys trust in the check; too high hides real ones. Section 11.1 has
-   measured and simulated figures for this decision.
+   and destroys trust in the check; too high hides real ones. Section 11.2 has
+   the figures for this decision, simulated and measured.
 2. **Minimum history for a floor**, currently 20 aggregations. This is how long
    a new customer waits before budgets can fail.
 3. **Throttle profile parameters**, the whole table in section 4. Only the
@@ -587,3 +607,8 @@ open.
     basis is fourteen. Changing the wording of a commitment a buyer reads is a
     decision for the maintainer, so the mismatch is carried and flagged rather
     than quietly corrected.
+18. **Whether the floor also has to cover the spread between sessions.** It is
+    built from the spread inside one session, so it does not see a machine that
+    is slower today than yesterday. Section 11.2 measures both. Neither passes on
+    a machine shared with other work, so the decision goes together with what the
+    pinned environment is allowed to share.

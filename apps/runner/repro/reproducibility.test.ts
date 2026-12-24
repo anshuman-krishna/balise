@@ -9,6 +9,7 @@ import {
   getAggregatedMetric,
   gradeConfidence,
   median,
+  NOT_REPRODUCIBLE,
 } from '@balise/measure-core';
 import { measure } from '../src/measure.js';
 import { DEFAULT_RUNS } from '../src/policy.js';
@@ -27,12 +28,8 @@ import { startFixtureSite, type FixtureSite } from '../test/fixture-site.js';
 // twenty aggregations establish the floor, and one more serves as the baseline.
 const SESSIONS = 21;
 
-/**
- * script time does not pass, and section 11 says by how much. its floor comes
- * from the provisional factor (open decisions 1 and 12), so the tests below
- * expect the failure: they turn red the day the floor holds.
- */
-const NOT_REPRODUCIBLE: readonly MetricId[] = ['js_execution_ms'];
+// what does not pass is expected to fail below, so the suite turns red the day
+// it does, and the list has to be corrected.
 const REPRODUCIBLE = MetricId.options.filter((metricId) => !NOT_REPRODUCIBLE.includes(metricId));
 
 const installed = await browserInstalled();

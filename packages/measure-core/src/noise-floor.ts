@@ -2,13 +2,15 @@ import type { AggregatedMetrics, MetricId, NoiseFloor } from '@balise/schemas';
 import { getAggregatedMetric } from './aggregate.js';
 import { median } from './statistics.js';
 
-/**
- * provisional. the scaling factor is a product decision (the operating manual section
- * 29) and must be signed off before v1 ships. see PLAN.md decisions log,
- * 2026-08-17. it is an explicit parameter everywhere so no caller can depend
- * on the default silently.
- */
+/** provisional: METHODOLOGY.md section 12, decision 1. `pnpm study:floor` shows what it costs. */
 export const PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR = 1.2;
+
+/**
+ * metrics that fail the reproducibility test of METHODOLOGY.md section 11: a
+ * page nobody changed gets different verdicts. whatever shows such a verdict
+ * says that it is not evidence.
+ */
+export const NOT_REPRODUCIBLE: readonly MetricId[] = ['js_execution_ms'];
 
 /** minimum historical aggregations before a floor exists (methodology rule 8). */
 export const NOISE_FLOOR_MIN_HISTORY = 20;

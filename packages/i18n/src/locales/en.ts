@@ -422,6 +422,7 @@ export const en = {
       'no-threshold': 'no limit written for this rule',
     },
     withinNoiseTag: 'on the line, inside the floor',
+    notReproducibleTag: 'does not reproduce yet, not evidence (methodology, 11.1)',
     overriddenTag: 'overridden',
 
     attributionHeading: 'Attribution',

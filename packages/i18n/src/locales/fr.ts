@@ -418,6 +418,7 @@ export const fr: Catalog = {
       'no-threshold': 'aucun seuil écrit pour cette règle',
     },
     withinNoiseTag: "sur la ligne, à l'intérieur du plancher",
+    notReproducibleTag: 'ne se reproduit pas encore, sans valeur de preuve (méthodologie, 11.1)',
     overriddenTag: 'dérogation',
 
     attributionHeading: 'Attribution',

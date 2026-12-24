@@ -12,7 +12,7 @@ import type {
   Unit,
 } from '@balise/schemas';
 import { formatMeasured, formatMeasuredSigned } from '@balise/schemas';
-import { classifyDelta, getAggregatedMetric } from '@balise/measure-core';
+import { classifyDelta, getAggregatedMetric, NOT_REPRODUCIBLE } from '@balise/measure-core';
 import type { Catalog } from '@balise/i18n';
 import { fill } from '@balise/i18n';
 import { decidingThreshold } from './evaluate.js';
@@ -431,6 +431,7 @@ function budgetsSection(input: CheckReportInput): string[] {
       decided.withinNoise ? strings.withinNoiseTag : null,
       decided.override !== null ? strings.overriddenTag : null,
       decided.reason === undefined ? null : strings.notEvaluated[decided.reason],
+      NOT_REPRODUCIBLE.includes(decided.metricId) ? strings.notReproducibleTag : null,
     ].filter((tag): tag is string => tag !== null);
 
     return [

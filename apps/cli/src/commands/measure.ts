@@ -1,7 +1,7 @@
 import { type BudgetConfig, type CachePass, type RawCapture, type ThrottleProfile } from '@balise/schemas';
 import { fill } from '@balise/i18n';
 import { append } from '@balise/ledger';
-import { medianRunIndex } from '@balise/measure-core';
+import { medianRunIndex, NOT_REPRODUCIBLE } from '@balise/measure-core';
 import {
   buildSession,
   DEFAULT_GRID,
@@ -136,7 +136,9 @@ export async function measure(session: Session, workspace: Workspace, command: M
   }
   for (const one of sessions) io.out(`\n${sessionReport(session, one, captures, config?.referenceModel ?? 'swd@4.0')}`);
 
-  if (sessions.some((one) => !one.auditable)) io.out(`\n${t.cli.measure.notAuditable}`);
+  io.out('');
+  if (sessions.some((one) => !one.auditable)) io.out(t.cli.measure.notAuditable);
+  for (const metricId of NOT_REPRODUCIBLE) io.out(fill(t.cli.measure.notReproducible, { metric: t.metrics[metricId] }));
   const missing = Math.max(0, ...sessions.filter(isMeasured).map(missingHistory));
   if (missing > 0) io.out(fill(t.cli.measure.needsHistory, { missing }));
   return sessions.every(isMeasured) ? 0 : 1;

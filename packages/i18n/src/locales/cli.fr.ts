@@ -54,6 +54,7 @@ export const cli: typeof en = {
     coverage: "couverture instrumentée : ce temps JS n'est pas comparé à une séance faite sans elle.",
     notAuditable:
       "fait hors du conteneur épinglé : utile pour travailler, sans valeur de preuve d'audit (méthodologie, section 3).",
+    notReproducible: "{metric} : ne se reproduit pas encore d'une séance à l'autre, sans valeur de preuve (méthodologie, 11.1).",
     needsHistory: 'encore {missing} séances avant de distinguer un changement du bruit : balise measure --sessions {missing}',
     heaviest: 'ce qui pèse le plus, dans le relevé médian',
   },

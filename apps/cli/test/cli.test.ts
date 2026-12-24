@@ -137,6 +137,12 @@ describe('check', () => {
     expect(out).toContain('`/acte-naisance` (line 11) matches no measured page');
   });
 
+  it('says that a verdict on script time is not evidence yet', async () => {
+    await (await history()).measured(ACTE, around(842_000));
+    await writeFile(join(folder, 'balise.yml'), CONFIG.replace('bytes: { warn: 880KB, fail: 900KB }', 'js_time_ms: { fail: 90 }'));
+    expect((await balise('check')).out).toMatch(/breach +JS time .*does not reproduce yet, not evidence/);
+  });
+
   it('stops blocking once an override is recorded, and keeps counting the breach', async () => {
     const register = await history();
     await register.measured(ACTE, around(930_000));

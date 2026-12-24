@@ -51,6 +51,7 @@ export const cli = {
     unsized: '{count} answers cut short with no known size: the byte figures are a minimum.',
     coverage: 'coverage was on: its script time is not compared with a session made without it.',
     notAuditable: 'made outside the pinned container: good to work with, not audit evidence (methodology, section 3).',
+    notReproducible: '{metric} does not reproduce from one session to the next yet: not evidence (methodology, 11.1).',
     needsHistory: '{missing} more sessions before a change can be told from noise: balise measure --sessions {missing}',
     heaviest: 'what weighs most, in the median run',
   },

@@ -16,6 +16,18 @@ Everything else in this repository exists to make those three documents credible
 pull request check, the dashboard, the attribution engine, the ledger: all of it is
 machinery underneath the documents.
 
+## What does not hold yet
+
+**Script time does not reproduce.** Measure a page nobody changed twice and the verdict on
+its script time can differ. In the reproducibility suite 7 comparisons of 20 were called
+changes, where bytes, requests, DOM nodes and third parties gave the same answer every time.
+The command line tool and the pull request check say so wherever they judge it.
+
+**The noise floor factor is not settled.** At the provisional 1.2, the rule calls 42% of
+unchanged comparisons a change, for any metric that varies between runs. `pnpm study:floor`
+prints what each factor costs, and the choice is open: decisions 1, 12 and 18 of
+[docs/METHODOLOGY.md](docs/METHODOLOGY.md), with the figures in its section 11.2.
+
 ## Why now
 
 From 21 August 2026, article 35 of the loi Climat et Résilience requires every French

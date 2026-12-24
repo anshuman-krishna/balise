@@ -30,3 +30,5 @@ in `docs/DECISIONS/` as well as an entry here.
   elsewhere and handed in. This package holds no corpus of its own.
 - `MINIMUM_RUNS`, the three runs below which there is no aggregate. The runner and
   the budget file each had their own copy.
+- `NOT_REPRODUCIBLE`, the metrics whose verdicts are not evidence yet. Script time
+  is on it.

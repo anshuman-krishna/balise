@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { AggregatedMetrics } from '@balise/schemas';
-import { aggregateRuns } from '../src/aggregate.js';
 import { classifyDelta } from '../src/classify-delta.js';
 import {
   computeNoiseFloor,
@@ -102,44 +101,4 @@ describe('computeNoiseFloor', () => {
     if (floor.status !== 'established') throw new Error('expected established floor');
     expect(floor.value).toBe(0);
   });
-
-  // characterisation, not endorsement: how often the rule calls an unchanged
-  // scenario changed, on noise shaped like a bell. METHODOLOGY.md 11.1 quotes
-  // these for whoever signs the factor.
-  it.each([
-    [PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR, 0.38, 0.47],
-    [2, 0.16, 0.24],
-    [3, 0.04, 0.08],
-    [4, 0.005, 0.03],
-  ])('at a factor of %s, calls between %s and %s of unchanged comparisons a change', (scalingFactor, low, high) => {
-    const noise = gaussian(20_261_224);
-    const session = () =>
-      aggregateRuns(
-        Array.from({ length: 5 }, () => ({
-          pass: 'cold' as const,
-          values: [{ metricId: 'js_execution_ms' as const, unit: 'ms' as const, value: 100 + 3 * noise() }],
-        })),
-      );
-
-    const comparisons = 1_500;
-    let changed = 0;
-    for (let index = 0; index < comparisons; index += 1) {
-      const history = Array.from({ length: NOISE_FLOOR_MIN_HISTORY }, session);
-      const floor = computeNoiseFloor(history, 'js_execution_ms', { scalingFactor });
-      const verdict = classifyDelta(session().metrics[0]!, session().metrics[0]!, floor);
-      if (verdict.classification !== 'no-significant-change') changed += 1;
-    }
-    expect(changed / comparisons).toBeGreaterThan(low);
-    expect(changed / comparisons).toBeLessThan(high);
-  });
 });
-
-/** a seeded source of normal deviates, so the simulation gives one answer. */
-function gaussian(seed: number): () => number {
-  let state = seed;
-  const uniform = () => {
-    state = (Math.imul(state, 1_664_525) + 1_013_904_223) >>> 0;
-    return (state + 0.5) / 4_294_967_296;
-  };
-  return () => Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform());
-}
