@@ -1,39 +1,31 @@
 /**
- * holds the published packages to the promises their licence implies.
- *
- * the argument for open sourcing the measurement kernel is that an auditor can
- * read every line that produced a number. that argument dies quietly the day
- * one of these packages grows a dependency nobody looked at, reaches the
- * network, or reads an environment variable. this script is the mechanical
- * version of the promise, and it runs in ci.
+ * holds the published packages to what their licence promises: an auditor can
+ * read every line that produced a number. no dependency nobody looked at, no
+ * network, no environment, no clock.
  */
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-/**
- * the packages that go to npm. `schemas` is here because the other four depend
- * on it, and a dependency an auditor cannot read defeats the purpose of the
- * four.
- */
+/** `schemas` is here because the other four depend on it. */
 const PUBLISHED = ['schemas', 'measure-core', 'carbon-models', 'criteria-engine', 'rule-packs'];
 
-/** every runtime dependency any published package may carry, and why. */
+/** every runtime dependency a published package may carry, and why. */
 const ALLOWED_RUNTIME_DEPENDENCIES = {
   '@balise/schemas': 'published alongside, same licence',
   zod: 'the validation library the contracts are written in',
 };
 
-/**
- * apis that would make a package reach outside its inputs. a model that can
- * fetch is a model whose output is not reproducible, and a package that can
- * read process.env is a package whose behaviour depends on where it ran.
- */
+const REQUIRED_FILES = ['LICENSE', 'README.md', 'CHANGELOG.md'];
+const REQUIRED_FIELDS = ['repository', 'homepage', 'bugs', 'files', 'publishConfig', 'description'];
+
 const FORBIDDEN_IN_SOURCE = [
   { pattern: /\bfetch\s*\(/, reason: 'network access' },
   { pattern: /\bXMLHttpRequest\b/, reason: 'network access' },
+  { pattern: /\bWebSocket\b/, reason: 'network access' },
   { pattern: /\bnavigator\.sendBeacon\b/, reason: 'telemetry' },
   { pattern: /\bprocess\.env\b/, reason: 'environment-dependent behaviour' },
   { pattern: /\bDate\.now\s*\(/, reason: 'a clock makes output irreproducible' },
@@ -41,117 +33,90 @@ const FORBIDDEN_IN_SOURCE = [
   { pattern: /\bMath\.random\s*\(/, reason: 'randomness makes output irreproducible' },
 ];
 
-const failures = [];
+/** static imports, re-exports, side-effect imports, dynamic imports and require. */
+const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(['"])([^'"\n]+)\1/g;
 
-function fail(pkg, message) {
-  failures.push(`${pkg}: ${message}`);
-}
+const failures = [];
+const fail = (pkg, message) => failures.push(`${pkg}: ${message}`);
 
 function sourceFiles(dir) {
-  const out = [];
-  for (const entry of readdirSync(dir)) {
-    const path = join(dir, entry);
-    if (statSync(path).isDirectory()) {
-      out.push(...sourceFiles(path));
-    } else if (entry.endsWith('.ts')) {
-      out.push(path);
-    }
-  }
-  return out;
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.[cm]?tsx?$/.test(entry.name))
+    .map((entry) => join(entry.parentPath, entry.name));
 }
 
-for (const dir of PUBLISHED) {
-  const base = join(ROOT, 'packages', dir);
-  const pkg = JSON.parse(readFileSync(join(base, 'package.json'), 'utf8'));
-  const name = pkg.name;
+/** `@scope/name/sub` and `name/sub` both belong to the package before the subpath. */
+function packageOf(specifier) {
+  return specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1).join('/');
+}
 
-  if (pkg.private === true) {
-    fail(name, 'marked private but listed as published');
+function checkManifest(base, pkg) {
+  if (pkg.private === true) fail(pkg.name, 'marked private but listed as published');
+  if (pkg.license !== 'Apache-2.0') fail(pkg.name, `license is "${pkg.license}", expected Apache-2.0`);
+
+  const present = readdirSync(base);
+  for (const file of REQUIRED_FILES) {
+    if (!present.includes(file)) fail(pkg.name, `${file} is missing`);
+    else if (readFileSync(join(base, file), 'utf8').trim().length === 0) fail(pkg.name, `${file} is empty`);
+    if (!(pkg.files ?? []).includes(file)) fail(pkg.name, `${file} is not in "files", so it would not be published`);
   }
-  if (pkg.license !== 'Apache-2.0') {
-    fail(name, `license is "${pkg.license}", expected Apache-2.0`);
-  }
-  for (const file of ['LICENSE', 'README.md', 'CHANGELOG.md']) {
-    try {
-      if (readFileSync(join(base, file), 'utf8').trim().length === 0) {
-        fail(name, `${file} is empty`);
-      }
-    } catch {
-      fail(name, `${file} is missing`);
-    }
-  }
-  for (const field of ['repository', 'homepage', 'bugs', 'files', 'publishConfig', 'description']) {
-    if (pkg[field] === undefined) {
-      fail(name, `package.json has no ${field}`);
-    }
+  for (const field of REQUIRED_FIELDS) {
+    if (pkg[field] === undefined) fail(pkg.name, `package.json has no ${field}`);
   }
   if (pkg.publishConfig?.exports?.['.']?.types === undefined) {
-    fail(name, 'publishConfig does not point the published exports at built types');
+    fail(pkg.name, 'publishConfig does not point the published exports at built types');
   }
   if (pkg.scripts?.build === undefined) {
-    fail(name, 'no build script, so nothing produces the files it promises to publish');
+    fail(pkg.name, 'no build script, so nothing produces the files it promises to publish');
   }
-
-  for (const file of ['README.md', 'LICENSE', 'CHANGELOG.md']) {
-    if (!(pkg.files ?? []).includes(file)) {
-      fail(name, `${file} exists but is not in "files", so it would not be published`);
-    }
-  }
-
-  for (const dep of Object.keys(pkg.dependencies ?? {})) {
-    if (!(dep in ALLOWED_RUNTIME_DEPENDENCIES)) {
-      fail(name, `runtime dependency "${dep}" is not on the allowlist in this script`);
-    }
-  }
-
-  const files = sourceFiles(join(base, 'src'));
-  for (const file of files) {
-    const text = readFileSync(file, 'utf8');
-    const relative = file.slice(ROOT.length);
-
-    for (const specifier of text.matchAll(/from\s+'([^']+)'/g)) {
-      const target = specifier[1];
-      if (target.startsWith('.') || target.startsWith('node:')) {
-        continue;
-      }
-      const root = target.startsWith('@') ? target.split('/').slice(0, 2).join('/') : target.split('/')[0];
-      if (!(root in (pkg.dependencies ?? {}))) {
-        fail(name, `${relative} imports "${target}", which is not a declared dependency`);
-      }
-    }
-
-    // these four run in a browser as well as in node, so a builtin is a bug
-    // rather than a preference.
-    for (const builtin of text.matchAll(/from\s+'(node:[^']+)'/g)) {
-      fail(name, `${relative} imports ${builtin[1]}; published packages stay runtime-agnostic`);
-    }
-
-    for (const { pattern, reason } of FORBIDDEN_IN_SOURCE) {
-      if (pattern.test(text)) {
-        fail(name, `${relative} uses ${pattern.source} (${reason})`);
-      }
+  for (const dependency of Object.keys(pkg.dependencies ?? {})) {
+    if (!(dependency in ALLOWED_RUNTIME_DEPENDENCIES)) {
+      fail(pkg.name, `runtime dependency "${dependency}" is not on the allowlist in this script`);
     }
   }
 }
 
-// everything else in packages/ must say so, so that adding a package does not
-// silently add it to npm.
+function checkSource(file, pkg) {
+  const text = readFileSync(file, 'utf8');
+  const name = relative(ROOT, file).split(sep).join('/');
+
+  for (const [, , specifier] of text.matchAll(IMPORT)) {
+    if (specifier.startsWith('.')) continue;
+    if (specifier.startsWith('node:')) {
+      fail(pkg.name, `${name} imports ${specifier}; published packages run in a browser too`);
+    } else if (!(packageOf(specifier) in (pkg.dependencies ?? {}))) {
+      fail(pkg.name, `${name} imports "${specifier}", which is not a declared dependency`);
+    }
+  }
+  for (const { pattern, reason } of FORBIDDEN_IN_SOURCE) {
+    if (pattern.test(text)) fail(pkg.name, `${name} uses ${pattern.source} (${reason})`);
+  }
+}
+
+const readManifest = (dir) => JSON.parse(readFileSync(join(ROOT, 'packages', dir, 'package.json'), 'utf8'));
+
+let checked = 0;
+for (const dir of PUBLISHED) {
+  const base = join(ROOT, 'packages', dir);
+  const pkg = readManifest(dir);
+  checkManifest(base, pkg);
+  for (const file of sourceFiles(join(base, 'src'))) {
+    checkSource(file, pkg);
+    checked += 1;
+  }
+}
+
+// a new package must say it is private, or adding it here would put it on npm.
 for (const dir of readdirSync(join(ROOT, 'packages'))) {
-  if (PUBLISHED.includes(dir)) {
-    continue;
-  }
-  const pkg = JSON.parse(readFileSync(join(ROOT, 'packages', dir, 'package.json'), 'utf8'));
-  if (pkg.private !== true) {
-    fail(pkg.name, 'is not private and is not on the published list; one of the two is wrong');
-  }
+  if (PUBLISHED.includes(dir)) continue;
+  const pkg = readManifest(dir);
+  if (pkg.private !== true) fail(pkg.name, 'is not private and is not on the published list');
 }
 
 if (failures.length > 0) {
   console.error(`package surface check failed, ${failures.length} problem(s):\n`);
-  for (const failure of failures) {
-    console.error(`  ${failure}`);
-  }
+  for (const failure of failures) console.error(`  ${failure}`);
   process.exit(1);
 }
 
-console.log(`package surface check passed: ${PUBLISHED.length} published packages, ${Object.keys(ALLOWED_RUNTIME_DEPENDENCIES).length} allowed runtime dependencies.`);
+console.log(`package surface check passed: ${PUBLISHED.length} published packages, ${checked} source files.`);

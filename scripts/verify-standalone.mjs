@@ -74,8 +74,11 @@ console.log('standalone check passed');
 );
 
 console.log(`installing ${tarballs.length} tarballs into ${dir}`);
-execFileSync('npm', ['install', '--no-audit', '--no-fund', '--silent', ...tarballs], {
-  cwd: dir,
-  stdio: 'inherit',
-});
-execFileSync('node', ['check.mjs'], { cwd: dir, stdio: 'inherit' });
+// npm is a .cmd file on windows, which node only starts through a shell.
+const windows = process.platform === 'win32';
+execFileSync(
+  'npm',
+  ['install', '--no-audit', '--no-fund', '--silent', ...tarballs.map((file) => (windows ? `"${file}"` : file))],
+  { cwd: dir, stdio: 'inherit', shell: windows },
+);
+execFileSync(process.execPath, ['check.mjs'], { cwd: dir, stdio: 'inherit' });
