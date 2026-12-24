@@ -151,6 +151,19 @@ describe('check', () => {
     expect(out).toContain('`/acte-naisance` (line 11) matches no measured page');
   });
 
+  it('holds each profile of a page to its own figures', async () => {
+    const register = await history();
+    await register.measured(ACTE, around(842_000));
+    await register.measured(scenarioOf('acte-naissance', { profile: 'desktop-fibre' }), around(1_200_000));
+    await writeFile(join(folder, 'balise.yml'), CONFIG.replace('profiles: [mobile-4g]', 'profiles: [mobile-4g, desktop-fibre]'));
+    const { out } = await balise('check');
+    const [mobile, desktop] = out.split('desktop-fibre');
+    expect(mobile).toContain('843 KB');
+    expect(mobile).not.toContain('noise floor not established');
+    expect(desktop).toContain('noise floor not established');
+    expect(desktop).not.toContain('843 KB');
+  });
+
   it('says that a verdict on script time is not evidence yet', async () => {
     await (await history()).measured(ACTE, around(842_000));
     await writeFile(join(folder, 'balise.yml'), CONFIG.replace('bytes: { warn: 880KB, fail: 900KB }', 'js_time_ms: { fail: 90 }'));

@@ -4,13 +4,14 @@ import { compareSessions, type MeasuredSession } from './figures.js';
 import type { Register } from './register.js';
 
 export interface BudgetReading {
-  assessments: BudgetAssessment[];
+  /** what each session is held to, in the order the sessions were given. */
+  sessions: { session: MeasuredSession; assessments: BudgetAssessment[] }[];
   /** rules that named nothing that was measured. a typo in a scope must not read as a pass. */
   unmatched: BudgetRule[];
 }
 
 /**
- * the limits of balise.yml against measured sessions, one per scenario. a
+ * the limits of balise.yml against measured sessions, one per series. a
  * baseline made in another environment is left out, so a growth limit on it is
  * not evaluated rather than evaluated wrongly.
  */
@@ -20,7 +21,10 @@ export function assessBudgets(input: {
   overrides: Register['overrides'];
   at: string;
 }): BudgetReading {
-  const scenarios = input.sessions.map(({ candidate, baseline }): ScenarioMeasurement => {
+  const overrides = input.overrides.map(
+    ({ value, at, hash }): BudgetOverride => ({ ...value, recordedAt: at, ledgerRef: hash }),
+  );
+  const measuredAs = ({ candidate, baseline }: (typeof input.sessions)[number]): ScenarioMeasurement => {
     const { scenario } = candidate.value;
     const comparable = baseline !== undefined && compareSessions(baseline, candidate).status === 'compared';
     return {
@@ -32,12 +36,17 @@ export function assessBudgets(input: {
       ...(comparable ? { baseline: baseline.reading.aggregate } : {}),
       floors: Object.values(candidate.reading.figures).map((figure) => figure.floor),
     };
-  });
-  const overrides = input.overrides.map(
-    ({ value, at, hash }): BudgetOverride => ({ ...value, recordedAt: at, ledgerRef: hash }),
-  );
+  };
+  const scenarios = input.sessions.map(measuredAs);
   return {
-    assessments: evaluateBudgets({ config: input.config, scenarios, overrides, evaluatedAt: input.at }),
+    // one at a time: an assessment names its page, and a page may be measured under several profiles.
+    sessions: input.sessions.map(({ candidate }, index) => ({
+      session: candidate,
+      assessments: evaluateBudgets({
+        ...{ config: input.config, overrides, evaluatedAt: input.at },
+        scenarios: [scenarios[index]!],
+      }),
+    })),
     unmatched: input.config.rules.filter((rule) => !scenarios.some((scenario) => scopeMatches(rule.scope, scenario))),
   };
 }

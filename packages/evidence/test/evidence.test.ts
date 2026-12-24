@@ -189,7 +189,7 @@ describe('assessBudgets', () => {
         sessions: (await seriesOf(register)).map((series) => ({ candidate: latestMeasured(series)! })),
         overrides: [],
         at,
-      }).assessments[0]!.status;
+      }).sessions[0]!.assessments[0]!.status;
     expect(await status()).toBe('non_evalue');
     for (let index = 0; index < 20; index += 1) await register.measured(ACTE, around(930_000));
     expect(await status()).toBe('breach');
@@ -204,7 +204,7 @@ describe('assessBudgets', () => {
       overrides: [],
       at,
     });
-    expect(reading.assessments).toEqual([]);
+    expect(reading.sessions).toMatchObject([{ assessments: [] }]);
     expect(reading.unmatched).toMatchObject([{ scope: { pattern: '/acte-naisance' } }]);
   });
 
@@ -220,7 +220,7 @@ describe('assessBudgets', () => {
         sessions: [{ candidate: sessions.at(-1)!, baseline: sessions[baseline]! }],
         overrides: [],
         at,
-      }).assessments[0]!;
+      }).sessions[0]!.assessments[0]!;
     expect(assess(0)).toMatchObject({ status: 'non_evalue', reason: 'no-baseline' });
     expect(assess(1)).toMatchObject({ status: 'conforme' });
   });
@@ -242,7 +242,7 @@ describe('assessBudgets', () => {
         sessions: [{ candidate: latestMeasured(readSeries(read)[0]!)! }],
         overrides: read.overrides,
         at: now,
-      }).assessments[0]!;
+      }).sessions[0]!.assessments[0]!;
     expect(assess(at)).toMatchObject({ status: 'breach', override: { by: 'c.morel', ledgerRef: entry.entryHash } });
     expect(assess('2026-10-01T00:00:00.000Z').override).toBeNull();
   });

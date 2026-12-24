@@ -31,17 +31,18 @@ export async function check(session: Session, workspace: Workspace, options: { a
     if (candidate === undefined) return [];
     return [{ candidate, baseline: against === undefined ? undefined : baselineOf(one, candidate, against) }];
   });
-  const { assessments, unmatched } = assessBudgets({
+  const { sessions: held, unmatched } = assessBudgets({
     config,
     sessions,
     overrides: register.overrides,
     at: io.now().toISOString(),
   });
+  const assessments = held.flatMap((one) => one.assessments);
   const summary = summariseCheck(assessments, config.check);
 
-  for (const { candidate, baseline } of sessions) {
+  for (const [index, { candidate, baseline }] of sessions.entries()) {
     const { scenario } = candidate.value;
-    const own = assessments.filter((one) => one.scenarioId === scenario.id && one.pass === scenario.pass);
+    const own = held[index]!.assessments;
     if (own.length === 0) continue;
     io.out(`${scenario.label} · ${scenario.profile} · ${shortHash(candidate.hash)}`);
     if (baseline !== undefined) {
