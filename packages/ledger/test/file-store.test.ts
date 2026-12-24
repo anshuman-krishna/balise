@@ -42,7 +42,7 @@ describe('openFileRegister', () => {
     expect(await register.head(ORG)).toEqual(long);
   });
 
-  it('does not fork when two processes append at once', { timeout: 30_000 }, async () => {
+  it('does not fork when two processes append at once', async () => {
     // two handles share nothing but the folder, as two processes would.
     const [one, two] = [openFileRegister(folder), openFileRegister(folder)];
     await Promise.all(

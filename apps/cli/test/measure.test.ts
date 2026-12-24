@@ -14,7 +14,7 @@ const installed = await launchBrowser().then(
   },
 );
 
-describe.skipIf(!installed)('balise measure, on a real page', { timeout: 120_000 }, () => {
+describe.skipIf(!installed)('balise measure, on a real page', () => {
   let folder: string;
   let site: FixtureSite;
   beforeAll(async () => {

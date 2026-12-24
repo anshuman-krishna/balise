@@ -5,5 +5,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['test/**/*.test.ts'],
+    // a real browser starts, loads and closes: a busy machine takes its time
+    // over that, and it is not a failure.
+    testTimeout: 120_000,
+    hookTimeout: 120_000,
   },
 });

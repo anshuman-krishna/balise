@@ -11,7 +11,7 @@ describe('failureMessage', () => {
   });
 });
 
-describe.skipIf(!(await browserInstalled()))('measure', { timeout: 60_000 }, () => {
+describe.skipIf(!(await browserInstalled()))('measure', () => {
   it('reports every failed run and makes nothing up when nothing answers', async () => {
     const measurement = await measure({
       // the discard port. nothing listens there.

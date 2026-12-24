@@ -24,14 +24,14 @@ function resource(capture: RawCapture, path: string) {
   return found;
 }
 
-describe.skipIf(!installed)('captureRun', { timeout: 120_000 }, () => {
+describe.skipIf(!installed)('captureRun', () => {
   let browser: Browser;
   let site: FixtureSite;
 
   beforeAll(async () => {
     browser = await launchBrowser();
     site = await startFixtureSite();
-  }, 120_000);
+  });
 
   afterAll(async () => {
     await browser?.close();
