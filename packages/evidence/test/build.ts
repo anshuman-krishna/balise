@@ -60,12 +60,16 @@ export class TestRegister {
   readonly store: LedgerStore;
   readonly captures = new Map<string, RawCapture>();
   readonly #keep: ((capture: RawCapture) => Promise<Sha256>) | undefined;
-  #clock = Date.parse('2026-08-01T06:00:00.000Z');
+  #clock: number;
 
   /** in memory, or in the register it is given. */
-  constructor(into?: LedgerStore & { putCapture: (capture: unknown) => Promise<Sha256> }) {
+  constructor(
+    into?: LedgerStore & { putCapture: (capture: unknown) => Promise<Sha256> },
+    startsAt = '2026-08-01T06:00:00.000Z',
+  ) {
     this.store = into ?? createMemoryStore();
     this.#keep = into?.putCapture;
+    this.#clock = Date.parse(startsAt);
   }
 
   now = () => new Date((this.#clock += 60_000));

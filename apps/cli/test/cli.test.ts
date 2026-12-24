@@ -1,7 +1,7 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { openFileRegister } from '@balise/ledger/file';
 import { around, scenarioOf, TestRegister } from '@balise/evidence/testing';
 import { run } from '../src/run.js';
@@ -43,12 +43,22 @@ budgets:
 
 const ACTE = scenarioOf('acte-naissance');
 
-/** twenty calm sessions, which is what a floor takes. */
-async function history(bytes = 842_000): Promise<TestRegister> {
-  await writeFile(join(folder, 'balise.yml'), CONFIG);
-  const register = new TestRegister(openFileRegister(join(folder, '.balise')));
-  for (let index = 0; index < 20; index += 1) await register.measured(ACTE, around(bytes));
-  return register;
+const registerIn = (place: string) => openFileRegister(join(place, '.balise'));
+
+/** twenty calm sessions, which is what a floor takes. written once, because every one of them is synced to the disk. */
+let calm: string;
+beforeAll(async () => {
+  calm = await mkdtemp(join(tmpdir(), 'balise-cli-calm-'));
+  await writeFile(join(calm, 'balise.yml'), CONFIG);
+  const register = new TestRegister(registerIn(calm));
+  for (let index = 0; index < 20; index += 1) await register.measured(ACTE, around(842_000));
+});
+afterAll(() => rm(calm, { recursive: true, force: true }));
+
+/** a copy of them, to go on from a day later. */
+async function history(): Promise<TestRegister> {
+  await cp(calm, folder, { recursive: true });
+  return new TestRegister(registerIn(folder), '2026-08-02T06:00:00.000Z');
 }
 
 describe('balise', () => {
@@ -111,10 +121,10 @@ describe('check', () => {
   });
 
   it('holds growth against the last session of the branch it is given', async () => {
-    const register = await history(800_000);
-    await register.measured(ACTE, around(800_000), { branch: 'main' });
+    const register = await history();
+    await register.measured(ACTE, around(842_000), { branch: 'main' });
     await register.measured(ACTE, around(500_000), { branch: 'essai' });
-    await register.measured(ACTE, around(850_000), { branch: 'video' });
+    await register.measured(ACTE, around(894_000), { branch: 'video' });
     const against = await balise('check', '--against', 'main');
     expect(against.out).toMatch(/breach +bytes, Δ vs baseline +6.2 % +limit \+5%/);
     expect(against.code).toBe(1);
@@ -123,7 +133,7 @@ describe('check', () => {
 
   it('cannot fail a page that has no floor yet', async () => {
     await writeFile(join(folder, 'balise.yml'), CONFIG);
-    await new TestRegister(openFileRegister(join(folder, '.balise'))).measured(ACTE, around(5_000_000));
+    await new TestRegister(registerIn(folder)).measured(ACTE, around(5_000_000));
     const { code, out } = await balise('check');
     expect(code).toBe(0);
     expect(out).toContain('noise floor not established');
@@ -193,7 +203,7 @@ describe('verify', () => {
 
   it('counts one entry as one, in both languages', async () => {
     await writeFile(join(folder, 'balise.yml'), CONFIG);
-    await new TestRegister(openFileRegister(join(folder, '.balise'))).measured(ACTE, around(842_000));
+    await new TestRegister(registerIn(folder)).measured(ACTE, around(842_000));
     expect((await balise('verify')).out).toContain('register of org_sextant, 1 entry\n');
     expect((await balise('verify', '--lang', 'fr')).out).toContain('registre de org_sextant, 1 entrée\n');
   });
