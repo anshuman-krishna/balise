@@ -184,6 +184,21 @@ describe('check', () => {
     expect(out).toContain('1 budget over its limit');
   });
 
+  it('refuses an override that no limit would hear', async () => {
+    const register = await history();
+    const attempt = (scope: string, metric: string) =>
+      balise('override', '--scope', scope, '--metric', metric, '--by', 'c.morel', '--reason', 'campaign video');
+    expect(await attempt('/acte-naisance', 'bytes')).toMatchObject({
+      code: 2,
+      err: expect.stringContaining('no limit on bytes for /acte-naisance. it has one for: /acte-naissance'),
+    });
+    expect(await attempt('/acte-naissance', 'dom_nodes')).toMatchObject({
+      code: 2,
+      err: expect.stringContaining('no limit on dom_nodes'),
+    });
+    expect(await register.entries()).toHaveLength(20);
+  });
+
   it('refuses an override with no reason', async () => {
     await history();
     expect(

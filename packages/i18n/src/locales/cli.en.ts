@@ -30,6 +30,8 @@ export const cli = {
     missingOption: 'missing option: --{option}',
     badDate: '{value} is not a date, write it as 2026-12-31.',
     badMetric: '{metric} cannot be limited. choose from: {known}',
+    noLimit: 'balise.yml sets no limit on {metric}, so there is nothing to let through.',
+    noLimitThere: 'balise.yml sets no limit on {metric} for {scope}. it has one for: {known}',
     badArgument: 'balise {command} does not understand {argument}.',
     notWhole: '--{option} takes a whole number from 1 up, not {value}.',
     fewRuns: '--runs {value}: a figure is a median, and takes at least {minimum} runs.',

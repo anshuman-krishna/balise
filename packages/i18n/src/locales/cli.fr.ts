@@ -32,6 +32,8 @@ export const cli: typeof en = {
     missingOption: 'option manquante : --{option}',
     badDate: "{value} n'est pas une date, écrivez-la 2026-12-31.",
     badMetric: '{metric} ne peut pas être limité. choix possibles : {known}',
+    noLimit: "balise.yml ne fixe aucune limite sur {metric} : il n'y a rien à tolérer.",
+    noLimitThere: 'balise.yml ne fixe pas de limite sur {metric} pour {scope}. il en a une pour : {known}',
     badArgument: 'balise {command} ne comprend pas {argument}.',
     notWhole: '--{option} attend un nombre entier à partir de 1, pas {value}.',
     fewRuns: "--runs {value} : un chiffre est une médiane, il lui faut au moins {minimum} relevés.",
