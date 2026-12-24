@@ -19,8 +19,9 @@ machinery underneath the documents.
 ## What does not hold yet
 
 **Script time does not reproduce.** Measure a page nobody changed twice and the verdict on
-its script time can differ. In the reproducibility suite 7 comparisons of 20 were called
-changes, where bytes, requests, DOM nodes and third parties gave the same answer every time.
+its script time can differ. The reproducibility suite called 7 comparisons of 20 a change on a
+quiet laptop and 17 of 20 on a busy one, where bytes, requests, DOM nodes and third parties
+gave the same answer every time.
 The command line tool and the pull request check say so wherever they judge it.
 
 **The noise floor factor is not settled.** At the provisional 1.2, the rule calls 42% of

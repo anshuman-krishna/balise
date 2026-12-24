@@ -498,9 +498,10 @@ It is never to loosen the assertion.
 
 ### 11.1 What the test says
 
-Run on 24 December 2026, on a shared Windows 11 laptop outside the pinned
+Run twice on 24 December 2026, on a shared Windows 11 laptop outside the pinned
 container, with Chromium 141.0.7390.37: 21 sessions of 5 cold runs on
 `desktop-fibre`, one unchanged page, each later session compared with the first.
+The laptop did little else the first time, and ran other test suites the second.
 
 | Metric | Session medians | Noise floor | Verdicts on 20 comparisons |
 | --- | --- | --- | --- |
@@ -509,11 +510,12 @@ container, with Chromium 141.0.7390.37: 21 sessions of 5 cold runs on
 | `dom_node_count` | 1,509 every time | 0 | no change, 20 |
 | `third_party_bytes` | 2,247 every time | 0 | no change, 20 |
 | `third_party_share_pct` | 71.27 every time | 0 | no change, 20 |
-| `js_execution_ms` | 17.75 to 38.92 | 1.09 | no change 13, regression 5, improvement 2 |
+| `js_execution_ms`, first time | 17.75 to 38.92 | 1.09 | no change 13, regression 5, improvement 2 |
+| `js_execution_ms`, second time | 19.16 to 36.85 | 2.96 | no change 3, regression 16, improvement 1 |
 
-**Script time does not pass.** Nothing changed and seven comparisons in twenty
-said it had, with three different confidence grades. The five other metrics
-reproduce exactly, on a page that serves the same bytes every time.
+**Script time does not pass.** Nothing changed, and seven comparisons in twenty
+said it had, then seventeen. The five other metrics gave the same figures both
+times, on a page that serves the same bytes to every request.
 
 Until that is settled a verdict on `js_execution_ms` is not evidence. The command
 line tool and the pull request check say so wherever they give one.
