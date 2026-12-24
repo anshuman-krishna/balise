@@ -68,7 +68,6 @@ export interface Register {
   withdrawn: Withdrawn[];
   /** entries this version cannot read. never skipped in silence. */
   unreadable: Unreadable[];
-  sealedCount: number;
 }
 
 export function readRegister(entries: readonly SealedEntry[]): Register {
@@ -79,7 +78,6 @@ export function readRegister(entries: readonly SealedEntry[]): Register {
     documents: [],
     withdrawn: [],
     unreadable: [],
-    sealedCount: 0,
   };
   const replaced = new Map(
     entries.flatMap((entry) => (entry.supersedes === undefined ? [] : [[entry.supersedes.entryHash, entry] as const])),
@@ -97,10 +95,7 @@ export function readRegister(entries: readonly SealedEntry[]): Register {
       });
       continue;
     }
-    if (entry.payload === undefined) {
-      register.sealedCount += 1;
-      continue;
-    }
+    if (entry.payload === undefined) continue;
     const keep = <T>(shape: z.ZodType<T>, into: Recorded<T>[]) => {
       const parsed = shape.safeParse(entry.payload);
       if (parsed.success) {

@@ -95,7 +95,7 @@ export async function verifyRegister(
   findings.sort((a, b) => a.sequence - b.sequence);
   return {
     entries: entries.length,
-    sealed: register.sealedCount,
+    sealed: entries.filter((entry) => entry.payload === undefined).length,
     captures,
     metrics,
     head: entries.at(-1)?.entryHash ?? null,

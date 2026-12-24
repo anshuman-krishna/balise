@@ -79,6 +79,15 @@ describe('verifyRegister', () => {
     expect(first.map((finding) => finding.check)).toEqual(['capture-altered', 'capture-missing', 'capture-altered']);
   });
 
+  it('counts every entry that came without its content, the withdrawn ones too', async () => {
+    const { register, entries } = await two();
+    await register.measured(ACTE, around(842_000), {
+      supersedes: { entryHash: entries[0]!.entryHash, reason: 'the page was being repaired' },
+    });
+    const sealed = (await register.entries()).map(({ payload: _withheld, ...entry }) => entry);
+    expect(await verifyRegister(sealed, from(register))).toMatchObject({ entries: 3, sealed: 3, findings: [] });
+  });
+
   it('does not report captures the reader said are not there, and still checks the links', async () => {
     const { entries } = await two();
     const nothing = () => undefined;
