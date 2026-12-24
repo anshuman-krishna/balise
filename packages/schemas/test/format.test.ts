@@ -8,8 +8,21 @@ import {
   NARROW_NBSP,
 } from '../src/format.js';
 
+describe('the french notation', () => {
+  it('writes a decimal comma, ko and o', () => {
+    expect(formatMeasured(842_000, 'bytes', 'fr')).toBe('842 ko');
+    expect(formatMeasured(7_380, 'bytes', 'fr')).toBe('7,4 ko');
+    expect(formatMeasured(612, 'bytes', 'fr')).toBe('612 o');
+    expect(formatMeasured(30.24, 'pct', 'fr')).toBe('30,2 %');
+    expect(formatMeasuredSigned(-7_380, 'bytes', 'fr')).toBe('-7,4 ko');
+    expect(formatMeasuredSigned(1.25, 'pct', 'fr')).toBe('+1,3 pt');
+    expect(formatMeasured(1_258_000, 'bytes', 'fr')).toBe(`1${NARROW_NBSP}258 ko`);
+  });
+});
+
 describe('formatInt', () => {
   it('groups thousands with a narrow no-break space, never a comma', () => {
+    expect(NARROW_NBSP.codePointAt(0)).toBe(0x202f);
     expect(formatInt(1258)).toBe(`1${NARROW_NBSP}258`);
     expect(formatInt(4812)).toBe(`4${NARROW_NBSP}812`);
     expect(formatInt(1234567)).toBe(`1${NARROW_NBSP}234${NARROW_NBSP}567`);
@@ -80,7 +93,7 @@ describe('kilobytes under ten', () => {
   it('drops it above ten, where the decimal is noise on the reading', () => {
     expect(formatMeasured(10_000, 'bytes')).toBe('10 KB');
     expect(formatMeasured(842_000, 'bytes')).toBe('842 KB');
-    expect(formatMeasured(1_258_000, 'bytes')).toBe('1 258 KB');
+    expect(formatMeasured(1_258_000, 'bytes')).toBe(`1${NARROW_NBSP}258 KB`);
   });
 
   it('still writes bytes below a thousand rather than a rounded zero', () => {

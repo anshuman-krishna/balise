@@ -108,6 +108,48 @@ describe('reading balise.yml', () => {
   });
 });
 
+describe('the pages balise.yml names', () => {
+  const PAGES = `${MINIMAL}
+base_url: https://sevre-et-loire.example
+passes: [cold, warm]
+scenarios:
+  - id: accueil
+    path: /
+    label: Accueil
+  - id: acte-naissance
+    path: /demarches/acte-naissance
+budgets:
+  - scope: /
+    bytes: 900KB`;
+
+  it('reads them, and names a page by its path when nothing better is given', () => {
+    expect(ok(PAGES)).toMatchObject({
+      baseUrl: 'https://sevre-et-loire.example',
+      passes: ['cold', 'warm'],
+      scenarios: [
+        { id: 'accueil', path: '/', label: 'Accueil' },
+        { id: 'acte-naissance', path: '/demarches/acte-naissance', label: '/demarches/acte-naissance' },
+      ],
+    });
+  });
+
+  it('has none, and measures cold, when the file says nothing', () => {
+    expect(ok(withBudget('bytes: 900KB'))).toMatchObject({ baseUrl: null, scenarios: [], passes: ['cold'] });
+  });
+
+  it.each([
+    ['two scenarios under one id', PAGES.replace('id: acte-naissance', 'id: accueil'), /names two scenarios/],
+    ['an id with a space', PAGES.replace('id: accueil', 'id: Page 1'), /lowercase letters/],
+    ['a path with no slash', PAGES.replace('path: /demarches', 'path: demarches'), /begins with/],
+    ['a base_url with a path', PAGES.replace('.example', '.example/fr'), /origin of the service/],
+    ['a base_url that is not http', PAGES.replace('https:', 'file:'), /origin of the service/],
+    ['a base_url with credentials', PAGES.replace('https://', 'https://a:b@'), /origin of the service/],
+    ['an unknown pass', PAGES.replace('warm]', 'tiede]'), /cold/],
+  ])('refuses %s', (_, text, message) => {
+    expect(invalid(text)[0]!.message).toMatch(message);
+  });
+});
+
 describe('what the reader refuses', () => {
   it('refuses an unknown key rather than ignoring it', () => {
     // a typo in a budget key would otherwise switch a limit off in silence.

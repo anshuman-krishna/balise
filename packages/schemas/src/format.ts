@@ -5,12 +5,10 @@ import type { Unit } from './metrics.js';
  * (invariant 6). this lives beside `Unit` rather than in a surface, because a
  * measurement has to read the same on the screen, in the check comment and in
  * a document. two implementations of "842 KB" is how they start to disagree.
- *
- * screen register: period decimals, narrow no-break space thousands. the
- * document register (french comma decimals) arrives with the document pipeline.
  */
 
-export const NARROW_NBSP = ' ';
+/** written as an escape: it was once typed as an ordinary space, and figures broke across lines. */
+export const NARROW_NBSP = '\u202f';
 
 export function formatInt(value: number): string {
   const rounded = Math.round(value);
@@ -20,16 +18,25 @@ export function formatInt(value: number): string {
   return sign + grouped;
 }
 
-export function formatNumber(value: number, decimals: number): string {
+/** how numbers are written: a decimal point and KB, or a decimal comma and ko. */
+export type Notation = 'en' | 'fr';
+
+const BYTE_UNITS: Record<Notation, { bytes: string; kilobytes: string }> = {
+  en: { bytes: 'B', kilobytes: 'KB' },
+  fr: { bytes: 'o', kilobytes: 'ko' },
+};
+
+export function formatNumber(value: number, decimals: number, notation: Notation = 'en'): string {
   const fixed = Math.abs(value).toFixed(decimals);
   const [intPart = '0', fracPart] = fixed.split('.');
   const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, NARROW_NBSP);
   const sign = value < 0 ? '-' : '';
-  return fracPart !== undefined ? `${sign}${grouped}.${fracPart}` : `${sign}${grouped}`;
+  if (fracPart === undefined) return `${sign}${grouped}`;
+  return `${sign}${grouped}${notation === 'fr' ? ',' : '.'}${fracPart}`;
 }
 
-export function formatSigned(value: number, decimals = 0): string {
-  const body = formatNumber(Math.abs(value), decimals);
+export function formatSigned(value: number, decimals = 0, notation: Notation = 'en'): string {
+  const body = formatNumber(Math.abs(value), decimals, notation);
   return value >= 0 ? `+${body}` : `-${body}`;
 }
 
@@ -43,9 +50,9 @@ export function formatSigned(value: number, decimals = 0): string {
  */
 const KB_DECIMAL_BELOW = 10_000;
 
-function kilobytes(value: number): string {
+function kilobytes(value: number, notation: Notation): string {
   return Math.abs(value) < KB_DECIMAL_BELOW
-    ? formatNumber(value / 1_000, 1)
+    ? formatNumber(value / 1_000, 1, notation)
     : formatInt(value / 1_000);
 }
 
@@ -55,12 +62,15 @@ function kilobytes(value: number): string {
  * a delta of 840 bytes is not. the unit is always written out: a bare number
  * is not a measurement.
  */
-export function formatMeasured(value: number, unit: Unit): string {
+export function formatMeasured(value: number, unit: Unit, notation: Notation = 'en'): string {
+  const names = BYTE_UNITS[notation];
   switch (unit) {
     case 'bytes':
-      return Math.abs(value) < 1_000 ? `${formatInt(value)} B` : `${kilobytes(value)} KB`;
+      return Math.abs(value) < 1_000
+        ? `${formatInt(value)} ${names.bytes}`
+        : `${kilobytes(value, notation)} ${names.kilobytes}`;
     case 'pct':
-      return `${formatNumber(value, 1)} %`;
+      return `${formatNumber(value, 1, notation)} %`;
     case 'ms':
       return `${formatInt(value)} ms`;
     default:
@@ -69,14 +79,15 @@ export function formatMeasured(value: number, unit: Unit): string {
 }
 
 /** the same, signed, for a delta. a percentage delta is in points. */
-export function formatMeasuredSigned(value: number, unit: Unit): string {
+export function formatMeasuredSigned(value: number, unit: Unit, notation: Notation = 'en'): string {
+  const names = BYTE_UNITS[notation];
   switch (unit) {
     case 'bytes':
       return Math.abs(value) < 1_000
-        ? `${formatSigned(value)} B`
-        : `${formatSigned(value / 1_000, Math.abs(value) < KB_DECIMAL_BELOW ? 1 : 0)} KB`;
+        ? `${formatSigned(value)} ${names.bytes}`
+        : `${formatSigned(value / 1_000, Math.abs(value) < KB_DECIMAL_BELOW ? 1 : 0, notation)} ${names.kilobytes}`;
     case 'pct':
-      return `${formatSigned(value, 1)} pt`;
+      return `${formatSigned(value, 1, notation)} pt`;
     case 'ms':
       return `${formatSigned(value)} ms`;
     default:

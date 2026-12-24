@@ -154,7 +154,7 @@ describe('the markdown body', () => {
   });
 
   it('names what is holding the merge, with the figures', () => {
-    expect(output.summary).toContain('`/actualites` · bytes: 1 240 KB against a limit of 900 KB');
+    expect(output.summary).toContain('`/actualites` · bytes: 1\u202f240 KB against a limit of 900 KB');
   });
 
   it('writes the measured value beside its dispersion, never alone', () => {

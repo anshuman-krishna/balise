@@ -19,7 +19,7 @@ describe('the findings a screen renders', () => {
     const byId = new Map(view.rows.map((row) => [row.id, row]));
     expect(byId.get('image-weight')!.amount).toBe('650 KB');
     // a count is a count: no unit is invented for it.
-    expect(byId.get('reference-dom-node-count')!.amount).toBe('1 830');
+    expect(byId.get('reference-dom-node-count')!.amount).toBe('1\u202f830');
   });
 
   it('never writes a signed number, because a finding is not a delta', () => {

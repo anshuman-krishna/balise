@@ -26,3 +26,7 @@ First shape of the contracts every other package speaks.
   how much of them arrived. Absent when there are none.
 - `SealedEntry`, a register entry whose payload is withheld and whose link in the
   chain still verifies.
+- `BudgetConfig` carries the pages `balise.yml` names (`baseUrl`, `scenarios`,
+  `passes`).
+- The number formatters take a notation: `en`, or `fr` with a decimal comma and
+  `ko`.

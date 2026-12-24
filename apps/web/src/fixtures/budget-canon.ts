@@ -39,9 +39,14 @@ export const budgetCanon: BudgetCanon = {
   config: {
   "version": 1,
   "service": "portail-metropolitain",
+  "baseUrl": null,
+  "scenarios": [],
   "runs": 5,
   "profiles": [
     "mobile-4g"
+  ],
+  "passes": [
+    "cold"
   ],
   "referenceModel": "swd@4.0",
   "noiseFloor": "auto",

@@ -35,8 +35,8 @@ describe('the engagements, read for a screen', () => {
   });
 
   it('writes every measured value through the shared formatter', () => {
-    expect(measuredText(engagement('page-weight'))).toBe('1 258 KB');
-    expect(thresholdText(engagement('page-weight'), fr)).toBe('≤ 1 400 KB');
+    expect(measuredText(engagement('page-weight'))).toBe('1\u202f258 KB');
+    expect(thresholdText(engagement('page-weight'), fr)).toBe('≤ 1\u202f400 KB');
     expect(valueText(engagement('carbon-per-visit'), 0.076)).toBe('0.076');
     // a process engagement has no measured value, and says so rather than
     // printing a zero.

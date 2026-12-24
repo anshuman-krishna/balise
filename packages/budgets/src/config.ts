@@ -1,5 +1,6 @@
 import {
   BUDGET_METRIC_ID,
+  CachePass,
   BudgetMetricKey,
   METRIC_UNIT,
   RELATIVE_KEY,
@@ -10,6 +11,7 @@ import {
   type ConfigIssue,
   type ConfigResult,
   type MetricId,
+  type ScenarioConfig,
   type Threshold,
   type Unit,
 } from '@balise/schemas';
@@ -26,14 +28,18 @@ import { parseYaml, type YamlValue } from './yaml.js';
 const ROOT_KEYS = new Set([
   'version',
   'service',
+  'base_url',
+  'scenarios',
   'runs',
   'profiles',
+  'passes',
   'reference_model',
   'noise_floor',
   'budgets',
   'check',
 ]);
 
+const SCENARIO_KEYS = new Set(['id', 'path', 'label']);
 const CHECK_KEYS = new Set(['block_merge_on', 'annotate_files']);
 const THRESHOLD_KEYS = new Set(['warn', 'fail', 'metric']);
 const BLOCK_MERGE_ON = new Set(['fail', 'warn', 'never']);
@@ -242,6 +248,54 @@ function readRules(reader: Reader, raw: YamlValue, path: string): BudgetRule[] {
   return rules;
 }
 
+function readBaseUrl(reader: Reader, raw: YamlValue): string | null {
+  const url = typeof raw === 'string' && URL.canParse(raw) ? new URL(raw) : null;
+  if (url === null || !['http:', 'https:'].includes(url.protocol) || `${url.origin}/` !== url.href) {
+    refuse(reader, 'base_url', '`base_url` is the origin of the service, such as `https://exemple.fr`, with nothing after it');
+    return null;
+  }
+  return url.origin;
+}
+
+function readScenarios(reader: Reader, raw: YamlValue): ScenarioConfig[] {
+  if (!Array.isArray(raw)) {
+    refuse(reader, 'scenarios', '`scenarios` is a list of pages, each with an `id` and a `path`');
+    return [];
+  }
+  const scenarios: ScenarioConfig[] = [];
+  raw.forEach((entry, index) => {
+    const path = `scenarios.${index}`;
+    if (!isMapping(entry)) {
+      refuse(reader, path, 'a scenario is a mapping with an `id` and a `path`');
+      return;
+    }
+    unknownKeys(reader, entry, SCENARIO_KEYS, path);
+    const id = typeof entry.id === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(entry.id) ? entry.id : null;
+    if (id === null) refuse(reader, `${path}.id`, 'an `id` is lowercase letters, digits and hyphens. history hangs on it');
+    if (id !== null && scenarios.some((scenario) => scenario.id === id)) {
+      refuse(reader, `${path}.id`, `\`${id}\` names two scenarios`);
+    }
+    const route = typeof entry.path === 'string' && entry.path.startsWith('/') ? entry.path : null;
+    if (route === null) refuse(reader, `${path}.path`, 'a `path` begins with `/`');
+    if (entry.label !== undefined && typeof entry.label !== 'string') {
+      refuse(reader, `${path}.label`, 'a `label` is text');
+    }
+    if (id === null || route === null) return;
+    const label = typeof entry.label === 'string' && entry.label.trim() !== '' ? entry.label.trim() : route;
+    scenarios.push({ id, path: route, label, line: lineOf(reader, `${path}.id`) });
+  });
+  return scenarios;
+}
+
+function readPasses(reader: Reader, raw: YamlValue): CachePass[] {
+  const passes = Array.isArray(raw) ? raw.map((entry) => CachePass.safeParse(entry)) : [];
+  if (passes.length === 0 || passes.some((pass) => !pass.success)) {
+    refuse(reader, 'passes', '`passes` lists `cold`, `warm`, or both');
+    return [];
+  }
+  return [...new Set(passes.map((pass) => pass.data!))];
+}
+
 export function readConfig(source: string): ConfigResult {
   const parsed = parseYaml(source);
   if (parsed.status === 'invalid') return { status: 'invalid', issues: parsed.issues.map(toIssue) };
@@ -263,6 +317,10 @@ export function readConfig(source: string): ConfigResult {
 
   const service = typeof root.service === 'string' && root.service.trim().length > 0 ? root.service.trim() : null;
   if (service === null) refuse(reader, 'service', '`service` names the audited service');
+
+  const baseUrl = root.base_url === undefined ? null : readBaseUrl(reader, root.base_url);
+  const scenarios = root.scenarios === undefined ? [] : readScenarios(reader, root.scenarios);
+  const passes: CachePass[] = root.passes === undefined ? ['cold'] : readPasses(reader, root.passes);
 
   let runs = 5;
   if (root.runs !== undefined) {
@@ -347,8 +405,11 @@ export function readConfig(source: string): ConfigResult {
     config: {
       version: 1,
       service,
+      baseUrl,
+      scenarios,
       runs,
       profiles,
+      passes,
       referenceModel,
       noiseFloor: 'auto',
       rules,

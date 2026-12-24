@@ -90,9 +90,23 @@ export const CheckPolicy = z.object({
 });
 export type CheckPolicy = z.infer<typeof CheckPolicy>;
 
+/** a page the tool measures when it is given no address. */
+export const ScenarioConfig = z.object({
+  /** what history hangs on. a path may change, an id may not. */
+  id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
+  path: z.string().startsWith('/'),
+  label: z.string().min(1),
+  line: z.number().int().nonnegative(),
+});
+export type ScenarioConfig = z.infer<typeof ScenarioConfig>;
+
 export const BudgetConfig = z.object({
   version: z.literal(1),
   service: z.string().min(1),
+  /** the origin the paths below are read against. overridable where it is measured. */
+  baseUrl: z.string().nullable(),
+  scenarios: z.array(ScenarioConfig),
+  passes: z.array(CachePass).min(1),
   /** methodology rule: configurable up, never below three. */
   runs: z.number().int().min(3),
   profiles: z.array(ThrottleProfile).min(1),
