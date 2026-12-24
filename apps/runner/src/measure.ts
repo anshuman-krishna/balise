@@ -13,11 +13,12 @@ import {
   computeNoiseFloor,
   extractMetrics,
   gradeConfidence,
+  MINIMUM_RUNS,
 } from '@balise/measure-core';
 import { launchBrowser } from './browser.js';
 import { captureRun, type CaptureOptions } from './capture.js';
 import { fingerprintsMatch } from './fingerprint.js';
-import { resolveRunCount, sufficientForAggregate, MIN_RUNS } from './policy.js';
+import { resolveRunCount, sufficientForAggregate } from './policy.js';
 
 export interface RunFailure {
   index: number;
@@ -160,7 +161,7 @@ export async function measure(options: MeasureOptions): Promise<MeasureResult> {
   };
 
   if (!sufficientForAggregate(metricSets.length)) {
-    return { ...base, status: 'insufficient-runs', required: MIN_RUNS };
+    return { ...base, status: 'insufficient-runs', required: MINIMUM_RUNS };
   }
 
   const aggregate = aggregateRuns(metricSets);

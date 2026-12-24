@@ -38,7 +38,7 @@ export {
   type CoverageFunction,
   type SourceRange,
 } from './coverage.js';
-export { aggregateRuns, getAggregatedMetric, medianRunIndex } from './aggregate.js';
+export { aggregateRuns, getAggregatedMetric, medianRunIndex, MINIMUM_RUNS } from './aggregate.js';
 export {
   computeNoiseFloor,
   PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR,

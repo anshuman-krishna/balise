@@ -1,6 +1,9 @@
 import type { AggregatedMetric, AggregatedMetrics, MetricId, MetricSet } from '@balise/schemas';
 import { median, medianAbsoluteDeviation } from './statistics.js';
 
+/** a median needs runs to sit on. configurable upward, never below this. */
+export const MINIMUM_RUNS = 3;
+
 /**
  * median + mad across runs of one scenario, one pass.
  *

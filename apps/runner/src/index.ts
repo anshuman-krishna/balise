@@ -16,4 +16,4 @@ export {
   type ProfileDefinition,
   type NetworkConditions,
 } from './profiles.js';
-export { DEFAULT_RUNS, MIN_RUNS, resolveRunCount, sufficientForAggregate } from './policy.js';
+export { DEFAULT_RUNS, resolveRunCount, sufficientForAggregate } from './policy.js';

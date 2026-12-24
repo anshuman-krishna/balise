@@ -13,6 +13,7 @@ import {
   type Threshold,
   type Unit,
 } from '@balise/schemas';
+import { MINIMUM_RUNS } from '@balise/measure-core';
 import { parseYaml, type YamlValue } from './yaml.js';
 
 /**
@@ -36,9 +37,6 @@ const ROOT_KEYS = new Set([
 const CHECK_KEYS = new Set(['block_merge_on', 'annotate_files']);
 const THRESHOLD_KEYS = new Set(['warn', 'fail', 'metric']);
 const BLOCK_MERGE_ON = new Set(['fail', 'warn', 'never']);
-
-/** the smallest run count the methodology allows. configurable up, never down. */
-export const MINIMUM_RUNS = 3;
 
 const BYTE_UNITS: Record<string, number> = {
   b: 1,

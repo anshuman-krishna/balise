@@ -28,3 +28,5 @@ in `docs/DECISIONS/` as well as an entry here.
   rather than approximating when offsets fall outside the text.
 - A finding may carry a `ReferencePosition`, which is a percentile computed
   elsewhere and handed in. This package holds no corpus of its own.
+- `MINIMUM_RUNS`, the three runs below which there is no aggregate. The runner and
+  the budget file each had their own copy.

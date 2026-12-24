@@ -1,0 +1,28 @@
+{
+  "name": "@balise/evidence",
+  "version": "0.1.0",
+  "description": "What a register says: sessions, figures with their floors, comparisons, estimates and budget verdicts, recomputed from what was recorded.",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./test/build.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@balise/budgets": "workspace:*",
+    "@balise/carbon-models": "workspace:*",
+    "@balise/ledger": "workspace:*",
+    "@balise/measure-core": "workspace:*",
+    "@balise/schemas": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,10 +1,11 @@
+import { MINIMUM_RUNS } from '@balise/measure-core';
+
 /**
  * run-count policy from the measurement contract: five runs per scenario by
  * default, configurable up, never down below three. a single run is never a
  * measurement.
  */
 export const DEFAULT_RUNS = 5;
-export const MIN_RUNS = 3;
 
 export function resolveRunCount(requested?: number): number {
   if (requested === undefined) {
@@ -13,8 +14,8 @@ export function resolveRunCount(requested?: number): number {
   if (!Number.isInteger(requested)) {
     throw new Error(`run count must be a whole number, received ${requested}`);
   }
-  if (requested < MIN_RUNS) {
-    throw new Error(`run count must be at least ${MIN_RUNS}, received ${requested}`);
+  if (requested < MINIMUM_RUNS) {
+    throw new Error(`run count must be at least ${MINIMUM_RUNS}, received ${requested}`);
   }
   return requested;
 }
@@ -25,5 +26,5 @@ export function resolveRunCount(requested?: number): number {
  * so is the correct output.
  */
 export function sufficientForAggregate(successfulRuns: number): boolean {
-  return successfulRuns >= MIN_RUNS;
+  return successfulRuns >= MINIMUM_RUNS;
 }
