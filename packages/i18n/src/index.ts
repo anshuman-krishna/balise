@@ -20,6 +20,23 @@ export function fill(template: string, values: Record<string, string | number>):
   });
 }
 
+/** a sentence with a count in it, in its two forms. */
+export interface Counted {
+  one: string;
+  other: string;
+}
+
+/** fills the form the count takes: french writes "0 séance" where english writes "0 sessions". */
+export function fillCount(
+  locale: Locale,
+  forms: Counted,
+  count: number,
+  values: Record<string, string | number> = {},
+): string {
+  const form = new Intl.PluralRules(locale).select(count) === 'one' ? forms.one : forms.other;
+  return fill(form, { count, ...values });
+}
+
 /**
  * a fragment of a filled sentence, carrying how it should be set. a measured
  * quantity and an identifier are typeset differently from the prose around

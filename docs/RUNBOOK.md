@@ -16,7 +16,7 @@ Last revised: 2026-08-21.
 
 ## 1. Local setup
 
-Requirements: Node 22 or newer, pnpm, git.
+Requirements: Node 22.13 or newer, pnpm, git.
 
 ```bash
 pnpm install

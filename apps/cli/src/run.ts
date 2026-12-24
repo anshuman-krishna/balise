@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { parseArgs, type ParseArgsConfig } from 'node:util';
 import { CachePass, ThrottleProfile } from '@balise/schemas';
 import { fill, type Catalog } from '@balise/i18n';
+import { MINIMUM_RUNS } from '@balise/measure-core';
 import { BrowserMissing, installBrowser } from '@balise/runner';
 import { check } from './commands/check.js';
 import { init } from './commands/init.js';
@@ -31,9 +32,12 @@ const optional = <K extends string>(values: Values, ...keys: K[]): Partial<Recor
     Record<K, string>
   >;
 
-function whole(name: string, value: string | boolean | undefined): number | undefined {
+function whole({ t }: Session, values: Values, option: string): number | undefined {
+  const value = values[option];
   if (value === undefined) return undefined;
-  if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) throw new UsageError(`--${name} ${String(value)}`);
+  if (!/^[1-9]\d*$/.test(String(value))) {
+    throw new UsageError(fill(t.cli.errors.notWhole, { option, value: String(value) }));
+  }
   return Number(value);
 }
 
@@ -50,10 +54,13 @@ const COMMANDS: Record<keyof Catalog['cli']['commands'], Command> = {
     synopsis: '[page | https://...]... [--sessions 21] [--profile mobile-4g] [--pass cold] [--runs 5] [--base-url ...] [--coverage]',
     options: { sessions: text, profile: text, pass: text, runs: text, 'base-url': text, coverage: flag },
     run: async (session, values, targets) => {
-      const runsPerSession = whole('runs', values.runs);
+      const runsPerSession = whole(session, values, 'runs');
+      if (runsPerSession !== undefined && runsPerSession < MINIMUM_RUNS) {
+        throw new UsageError(fill(session.t.cli.errors.fewRuns, { value: runsPerSession, minimum: MINIMUM_RUNS }));
+      }
       return measure(session, await workspaceOf(session, values), {
         targets,
-        sessions: whole('sessions', values.sessions) ?? 1,
+        sessions: whole(session, values, 'sessions') ?? 1,
         coverage: values.coverage === true,
         ...(typeof values['base-url'] === 'string' ? { baseUrl: values['base-url'] } : {}),
         ...(values.profile === undefined ? {} : { profiles: list(ThrottleProfile.options, '--profile', values.profile) }),
@@ -170,9 +177,14 @@ export async function run(argv: readonly string[], io: Io): Promise<number> {
       io.err(session.t.cli.errors.browserMissing);
       return 2;
     }
-    const usage = error instanceof UsageError || (error as NodeJS.ErrnoException).code?.startsWith('ERR_PARSE_ARGS');
-    if (!usage) throw error;
-    io.err((error as Error).message);
+    if (error instanceof UsageError) {
+      io.err(error.message);
+      return 2;
+    }
+    if ((error as NodeJS.ErrnoException).code?.startsWith('ERR_PARSE_ARGS') !== true) throw error;
+    // node explains itself in english only, and quotes what it stumbled on.
+    const argument = /'([^']+)'/.exec((error as Error).message)?.[1] ?? '';
+    io.err(`${fill(session.t.cli.errors.badArgument, { command: name, argument })}\n\n${help(session, name)}`);
     return 2;
   }
 }

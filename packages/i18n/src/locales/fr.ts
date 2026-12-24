@@ -368,7 +368,8 @@ export const fr: Catalog = {
     statusRegressionOne: '1 régression significative',
     statusRegressionMany: '{count} régressions significatives',
     statusClean: 'tous les budgets tenus',
-    statusUndecided: '{count} non évalué',
+    statusUndecidedOne: '1 non évalué',
+    statusUndecidedMany: '{count} non évalués',
 
     summaryBlockedOne: 'La fusion est bloquée par 1 budget dépassé.',
     summaryBlockedMany: 'La fusion est bloquée par {count} budgets dépassés.',

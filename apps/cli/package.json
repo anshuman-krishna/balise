@@ -4,6 +4,9 @@
   "description": "Measure a page, keep the evidence, check it against balise.yml, produce the documents, verify them.",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
   "bin": {
     "balise": "./dist/balise.mjs"
   },

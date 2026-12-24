@@ -372,7 +372,8 @@ export const en = {
     statusRegressionOne: '1 significant regression',
     statusRegressionMany: '{count} significant regressions',
     statusClean: 'every budget held',
-    statusUndecided: '{count} not evaluated',
+    statusUndecidedOne: '1 not evaluated',
+    statusUndecidedMany: '{count} not evaluated',
 
     summaryBlockedOne: 'Merging is blocked by 1 budget over its limit.',
     summaryBlockedMany: 'Merging is blocked by {count} budgets over their limits.',

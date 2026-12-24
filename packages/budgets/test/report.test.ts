@@ -100,6 +100,9 @@ describe('the line beside the check name', () => {
     ];
     const input = report({ scenarios });
     expect(checkTitle(input.summary, input.assessments, strings)).toBe('1 not evaluated');
+    const twice = [...input.assessments, ...input.assessments];
+    const policy = { blockMergeOn: 'fail', annotateFiles: false } as const;
+    expect(checkTitle(summariseCheck(twice, policy), twice, catalogs.fr.checkRun)).toBe('2 non évalués');
     expect(input.summary.conclusion).toBe('neutral');
   });
 });

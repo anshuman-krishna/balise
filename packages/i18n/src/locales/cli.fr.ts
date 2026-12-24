@@ -32,6 +32,9 @@ export const cli: typeof en = {
     missingOption: 'option manquante : --{option}',
     badDate: "{value} n'est pas une date, écrivez-la 2026-12-31.",
     badMetric: '{metric} ne peut pas être limité. choix possibles : {known}',
+    badArgument: 'balise {command} ne comprend pas {argument}.',
+    notWhole: '--{option} attend un nombre entier à partir de 1, pas {value}.',
+    fewRuns: "--runs {value} : un chiffre est une médiane, il lui faut au moins {minimum} relevés.",
   },
   init: {
     exists: '{file} existe déjà, il est resté tel quel.',
@@ -48,19 +51,36 @@ export const cli: typeof en = {
     progressSessions: '{label}, {profile} : séance {session} sur {sessions}, relevé {run} sur {runs}',
     recorded: 'enregistré sous {hash}, entrée {sequence}',
     failedRun: 'relevé {run} échoué : {message}',
-    tooFewRuns: '{runs} relevés ont abouti et il en faut {required} : aucun chiffre.',
+    tooFewRuns: {
+      one: '{count} relevé a abouti et il en faut {required} : aucun chiffre.',
+      other: '{count} relevés ont abouti et il en faut {required} : aucun chiffre.',
+    },
     mixedEnvironments: "l'environnement a changé entre deux relevés : aucun chiffre.",
-    unsized: '{count} réponses interrompues, de taille inconnue : les octets sont un minimum.',
+    cutShort: {
+      one: "{count} réponse a été interrompue, par la page ou par le navigateur, et ne compte que pour ce qui en est arrivé : {names}",
+      other:
+        '{count} réponses ont été interrompues, par la page ou par le navigateur, et ne comptent que pour ce qui en est arrivé : {names}',
+    },
+    unsized: {
+      one: "{count} réponse a été interrompue sans que le navigateur dise où. les octets sont un minimum : {names}",
+      other: '{count} réponses ont été interrompues sans que le navigateur dise où. les octets sont un minimum : {names}',
+    },
     coverage: "couverture instrumentée : ce temps JS n'est pas comparé à une séance faite sans elle.",
     notAuditable:
       "fait hors du conteneur épinglé : utile pour travailler, sans valeur de preuve d'audit (méthodologie, section 3).",
     notReproducible: "{metric} : ne se reproduit pas encore d'une séance à l'autre, sans valeur de preuve (méthodologie, 11.1).",
-    needsHistory: 'encore {missing} séances avant de distinguer un changement du bruit : balise measure --sessions {missing}',
+    needsHistory: {
+      one: 'encore {count} séance avant de distinguer un changement du bruit : balise measure',
+      other: 'encore {count} séances avant de distinguer un changement du bruit : balise measure --sessions {count}',
+    },
     heaviest: 'ce qui pèse le plus, dans le relevé médian',
   },
   figures: {
     floor: 'plancher de bruit {value}',
-    noFloor: 'pas encore de plancher, {count} séances sur {required}',
+    noFloor: {
+      one: 'pas encore de plancher, {count} séance sur {required}',
+      other: 'pas encore de plancher, {count} séances sur {required}',
+    },
     confidence: { high: 'confiance élevée', medium: 'confiance moyenne', low: 'confiance faible' },
     estimate: 'estimation',
     estimateLine: '{low} à {high} gCO2e par vue, {model} donne {value}',
@@ -98,14 +118,17 @@ export const cli: typeof en = {
       'enregistré sous {hash}. le dépassement reste compté dans chaque rapport, le contrôle ne bloque plus dessus.',
   },
   verify: {
-    register: 'registre de {owner}, {entries} entrées',
+    register: { one: 'registre de {owner}, {count} entrée', other: 'registre de {owner}, {count} entrées' },
     chain: 'chaîne',
     chainIntact: 'chaque maillon tient, dernière empreinte {head}',
     captures: 'captures',
-    capturesOk: '{count} conformes à leur empreinte',
+    capturesOk: { one: '{count} conforme à son empreinte', other: '{count} conformes à leur empreinte' },
     metrics: 'valeurs',
-    metricsOk: '{count} recalculées depuis les captures, toutes égales',
-    problems: '{count} problèmes',
+    metricsOk: {
+      one: '{count} recalculée depuis les captures, et égale',
+      other: '{count} recalculées depuis les captures, toutes égales',
+    },
+    problems: { one: '{count} problème', other: '{count} problèmes' },
     entry: 'entrée {sequence}',
     limits:
       "qui détient tout le dossier peut le réécrire en entier et passer ce contrôle. comparez la dernière empreinte avec une empreinte notée plus tôt.",

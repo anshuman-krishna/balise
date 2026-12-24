@@ -84,12 +84,27 @@ budgets:
     expect(out).toContain('/cached · desktop-fibre · cache plein');
   });
 
+  it('names an answer that was cut short, once for all the runs it happened in', async () => {
+    const { code, out } = await balise('measure', `${site.origin}/broken-picture`, '--runs', '3', '--profile', 'desktop-fibre');
+    expect(code).toBe(0);
+    expect(out).toMatch(/1 réponse a été interrompue, .*ne compte que pour ce qui en est arrivé : \/broken\.png\n/);
+  });
+
   it('says plainly when nothing answered, records it, and gives no figure', async () => {
     const { code, out } = await balise('measure', 'http://127.0.0.1:9/', '--runs', '3');
     expect(code).toBe(1);
     expect(out).toContain('relevé 3 échoué');
+    expect(out).toContain('0 relevé a abouti et il en faut 3');
     expect(out).toContain('aucun chiffre');
     expect((await balise('runs')).out).toContain('aucun chiffre');
+  });
+
+  it('names the option when a session is asked for with too few runs', async () => {
+    expect(await balise('measure', site.origin, '--runs', '2')).toMatchObject({
+      code: 2,
+      err: '--runs 2 : un chiffre est une médiane, il lui faut au moins 3 relevés.',
+    });
+    expect((await balise('measure', site.origin, '--sessions', '0')).err).toContain('--sessions attend un nombre entier');
   });
 
   it('refuses a page balise.yml does not name', async () => {

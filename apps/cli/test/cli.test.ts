@@ -57,7 +57,11 @@ describe('balise', () => {
     expect((await balise('--help', '--lang', 'fr')).out).toContain('mesure les pages');
     expect(await balise()).toMatchObject({ code: 2 });
     expect(await balise('mesure')).toMatchObject({ code: 2, err: expect.stringContaining('mesure is not a command') });
-    expect(await balise('check', '--agianst', 'main')).toMatchObject({ code: 2, err: expect.stringContaining('agianst') });
+    expect(await balise('check', '--agianst', 'main')).toMatchObject({
+      code: 2,
+      err: expect.stringMatching(/^balise check does not understand --agianst\.\n\nbalise check \[--against main\]/),
+    });
+    expect((await balise('check', '--against', '--lang', 'fr')).err).toContain('ne comprend pas --against');
     expect(await balise('--lang', 'de')).toMatchObject({ code: 2 });
   });
 });
@@ -187,6 +191,13 @@ describe('verify', () => {
     expect(out).toContain('can rewrite all of it');
   });
 
+  it('counts one entry as one, in both languages', async () => {
+    await writeFile(join(folder, 'balise.yml'), CONFIG);
+    await new TestRegister(openFileRegister(join(folder, '.balise'))).measured(ACTE, around(842_000));
+    expect((await balise('verify')).out).toContain('register of org_sextant, 1 entry\n');
+    expect((await balise('verify', '--lang', 'fr')).out).toContain('registre de org_sextant, 1 entrée\n');
+  });
+
   it('names the entry, the run and the figure someone changed', async () => {
     await history();
     const file = join(folder, '.balise', 'register.ndjson');
@@ -195,6 +206,7 @@ describe('verify', () => {
     await writeFile(file, lines.join('\n'));
     const { code, out } = await balise('verify');
     expect(code).toBe(1);
+    expect(out).toMatch(/chain +1 problem\n/);
     expect(out).toContain('entry 4  its content was changed after it was recorded');
     expect(out).toContain('run 3, bytes: 612 KB recorded, the capture gives 841 KB');
   });

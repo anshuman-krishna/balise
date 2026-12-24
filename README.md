@@ -236,7 +236,7 @@ actually takes.
 
 ## Getting started
 
-Requirements: Node 22 or newer, and pnpm.
+Requirements: Node 22.13 or newer, and pnpm.
 
 ```bash
 pnpm install

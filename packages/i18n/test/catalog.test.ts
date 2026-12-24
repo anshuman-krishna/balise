@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogs, fill, fillParts } from '../src/index.js';
+import { catalogs, fill, fillCount, fillParts } from '../src/index.js';
 
 function flatten(value: unknown, path: string[] = []): Array<[string, string]> {
   if (typeof value === 'string') {
@@ -47,6 +47,20 @@ describe('catalogs', () => {
       'Continuous since 03 Mar · 4 812 runs retained',
     );
     expect(fill('{missing} stays', {})).toBe('{missing} stays');
+  });
+});
+
+describe('fillCount', () => {
+  const sessions = { one: '{count} séance sur {all}', other: '{count} séances sur {all}' };
+
+  it.each([
+    ['fr', 0, '0 séance sur 20'],
+    ['fr', 1, '1 séance sur 20'],
+    ['fr', 2, '2 séances sur 20'],
+    ['en', 0, '0 séances sur 20'],
+    ['en', 1, '1 séance sur 20'],
+  ] as const)('takes the form %s uses for %s', (locale, count, expected) => {
+    expect(fillCount(locale, sessions, count, { all: 20 })).toBe(expected);
   });
 });
 

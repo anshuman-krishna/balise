@@ -199,7 +199,11 @@ export function checkTitle(
     );
   }
   if (summary.counts.nonEvalue > 0) {
-    parts.push(fill(strings.statusUndecided, { count: summary.counts.nonEvalue }));
+    parts.push(
+      summary.counts.nonEvalue === 1
+        ? strings.statusUndecidedOne
+        : fill(strings.statusUndecidedMany, { count: summary.counts.nonEvalue }),
+    );
   }
   return parts.length === 0 ? strings.statusClean : parts.join(', ');
 }

@@ -1,5 +1,5 @@
 import { type BudgetConfig, type CachePass, type RawCapture, type ThrottleProfile } from '@balise/schemas';
-import { fill } from '@balise/i18n';
+import { fill, fillCount, type Counted } from '@balise/i18n';
 import { append } from '@balise/ledger';
 import { medianRunIndex, NOT_REPRODUCIBLE } from '@balise/measure-core';
 import {
@@ -92,7 +92,7 @@ export function targetsOf(session: Session, config: BudgetConfig | null, command
 }
 
 export async function measure(session: Session, workspace: Workspace, command: MeasureCommand): Promise<number> {
-  const { io, t } = session;
+  const { io, t, locale } = session;
   const { config, register } = workspace;
   const targets = targetsOf(session, config, command);
   const organizationId = await organizationOf(workspace);
@@ -140,7 +140,7 @@ export async function measure(session: Session, workspace: Workspace, command: M
   if (sessions.some((one) => !one.auditable)) io.out(t.cli.measure.notAuditable);
   for (const metricId of NOT_REPRODUCIBLE) io.out(fill(t.cli.measure.notReproducible, { metric: t.metrics[metricId] }));
   const missing = Math.max(0, ...sessions.filter(isMeasured).map(missingHistory));
-  if (missing > 0) io.out(fill(t.cli.measure.needsHistory, { missing }));
+  if (missing > 0) io.out(fillCount(locale, t.cli.measure.needsHistory, missing));
   return sessions.every(isMeasured) ? 0 : 1;
 }
 
@@ -156,22 +156,53 @@ function sessionReport(
   captures: ReadonlyMap<string, RawCapture>,
   referenceModel: string,
 ): string {
+  const { locale } = session;
   const strings = session.t.cli.measure;
   const lines = [scenarioTitle(session, one.value.scenario)];
   for (const failure of one.value.failures) lines.push(`  ${fill(strings.failedRun, failure)}`);
 
-  if (one.reading.status === 'insufficient-runs') lines.push(`  ${fill(strings.tooFewRuns, { ...one.reading })}`);
+  if (one.reading.status === 'insufficient-runs') {
+    const { runs, required } = one.reading;
+    lines.push(`  ${fillCount(locale, strings.tooFewRuns, runs, { required })}`);
+  }
   if (one.reading.status === 'mixed-environments') lines.push(`  ${strings.mixedEnvironments}`);
   if (isMeasured(one)) {
     const estimate = estimateCarbon(one.reading.figures, { grid: DEFAULT_GRID, greenHostingFactor: 0, referenceModel });
     lines.push(figuresTable(session, one), estimateText(session, estimate, DEFAULT_GRID, false));
-    lines.push(...heaviest(session, one, captures));
   }
-  const unsized = one.value.runs.reduce((sum, run) => sum + (captures.get(run.capture)?.unsizedResponses?.length ?? 0), 0);
-  if (unsized > 0) lines.push(`  ${fill(strings.unsized, { count: unsized })}`);
+  lines.push(...cutShort(session, one, captures));
+  if (isMeasured(one)) lines.push(...heaviest(session, one, captures));
   lines.push(`  ${fill(strings.recorded, { hash: shortHash(one.hash), sequence: one.sequence })}`);
   if (one.value.fingerprint?.coverageEnabled) lines.push(`  ${strings.coverage}`);
   return lines.join('\n');
+}
+
+/** the answers that never arrived whole, each named once however many runs it happened in. */
+function cutShort({ t, locale }: Session, one: ReadSession, captures: ReadonlyMap<string, RawCapture>): string[] {
+  const strings = t.cli.measure;
+  const names = (of: (capture: RawCapture) => readonly { url: string }[]) => [
+    ...new Set(
+      one.value.runs.flatMap((run) => {
+        const capture = captures.get(run.capture)!;
+        return of(capture).map(({ url }) => nameOf(url, capture));
+      }),
+    ),
+  ];
+  const line = (forms: Counted, found: string[]) =>
+    found.length === 0
+      ? []
+      : [`  ${fillCount(locale, forms, found.length, { names: found.slice(0, 3).join(', ') + (found.length > 3 ? ', …' : '') })}`];
+  return [
+    ...line(strings.cutShort, names((capture) => capture.resources.filter((resource) => resource.cutShort))),
+    ...line(strings.unsized, names((capture) => capture.unsizedResponses ?? [])),
+  ];
+}
+
+/** a path on the audited service, a whole address anywhere else. */
+function nameOf(url: string, capture: RawCapture): string {
+  const { origin, pathname } = new URL(url);
+  const name = origin === capture.serviceOrigin ? pathname : `${origin}${pathname}`;
+  return name.length > 70 ? `${name.slice(0, 69)}…` : name;
 }
 
 /**
@@ -186,10 +217,6 @@ function heaviest(session: Session, one: MeasuredSession, captures: ReadonlyMap<
   const rows = [...capture.resources]
     .sort((a, b) => b.transferredBytes - a.transferredBytes)
     .slice(0, 5)
-    .map((resource) => {
-      const { origin, pathname } = new URL(resource.url);
-      const name = origin === capture.serviceOrigin ? pathname : `${origin}${pathname}`;
-      return [measured(resource.transferredBytes, 'bytes', session.locale), name.length > 70 ? `${name.slice(0, 69)}…` : name];
-    });
+    .map((resource) => [measured(resource.transferredBytes, 'bytes', session.locale), nameOf(resource.url, capture)]);
   return ['', `  ${session.t.cli.measure.heaviest}`, table(rows, '>')];
 }

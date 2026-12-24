@@ -1,4 +1,4 @@
-import { fill } from '@balise/i18n';
+import { fill, fillCount } from '@balise/i18n';
 import { verifyRegister, type RegisterCheck, type RegisterFinding } from '@balise/evidence';
 import { METRIC_UNIT } from '@balise/schemas';
 import type { Session } from '../io.js';
@@ -6,27 +6,28 @@ import { measured, table } from '../print.js';
 import { readRecorded, type Workspace } from '../workspace.js';
 
 export async function verify(session: Session, workspace: Workspace): Promise<number> {
-  const { io, t } = session;
+  const { io, t, locale } = session;
   const strings = t.cli.verify;
   const { owner } = await readRecorded(session, workspace);
   const result = await verifyRegister(await workspace.register.read(owner), workspace.register.getCapture);
 
-  io.out(fill(strings.register, { owner, entries: result.entries }));
+  io.out(fillCount(locale, strings.register, result.entries, { owner }));
   io.out(registerReport(session, result));
   io.out(strings.limits);
   return result.findings.length === 0 ? 0 : 1;
 }
 
 export function registerReport(session: Session, result: RegisterCheck): string {
+  const { locale } = session;
   const strings = session.t.cli.verify;
   const problems = (...checks: RegisterFinding['check'][]) => {
     const count = result.findings.filter((finding) => checks.includes(finding.check)).length;
-    return count === 0 ? null : fill(strings.problems, { count });
+    return count === 0 ? null : fillCount(locale, strings.problems, count);
   };
   const summary = table([
     [strings.chain, problems('chain', 'unreadable') ?? fill(strings.chainIntact, { head: result.head ?? '-' })],
-    [strings.captures, problems('capture-missing', 'capture-altered') ?? fill(strings.capturesOk, { count: result.captures })],
-    [strings.metrics, problems('metric') ?? fill(strings.metricsOk, { count: result.metrics })],
+    [strings.captures, problems('capture-missing', 'capture-altered') ?? fillCount(locale, strings.capturesOk, result.captures)],
+    [strings.metrics, problems('metric') ?? fillCount(locale, strings.metricsOk, result.metrics)],
   ]);
   const rows = result.findings.map((finding) => [
     fill(strings.entry, { sequence: finding.sequence }),

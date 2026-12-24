@@ -1,5 +1,5 @@
 import type { GridIntensity } from '@balise/schemas';
-import { fill } from '@balise/i18n';
+import { fill, fillCount } from '@balise/i18n';
 import type { CarbonEstimate, Figure, MeasuredSession, Scenario } from '@balise/evidence';
 import type { Session } from './io.js';
 import { grams, measured, METRIC_ORDER, table } from './print.js';
@@ -11,7 +11,7 @@ export function scenarioTitle({ t }: Session, scenario: Scenario): string {
 export function floorText({ t, locale }: Session, figure: Figure): string {
   return figure.floor.status === 'established'
     ? fill(t.cli.figures.floor, { value: measured(figure.floor.value, figure.unit, locale) })
-    : fill(t.cli.figures.noFloor, { count: figure.floor.sampleCount, required: figure.floor.requiredCount });
+    : fillCount(locale, t.cli.figures.noFloor, figure.floor.sampleCount, { required: figure.floor.requiredCount });
 }
 
 export function figuresTable(session: Session, measuredSession: MeasuredSession): string {
