@@ -32,8 +32,8 @@ coverage/
 playwright-report/
 test-results/
 
-# validation, testing, ideation, and other temporary files
+# notes and scratch work
 testing/
-CLAUDE.md
-CLAUDE-*.md
-.claude/
+
+# the register `balise` keeps when it runs in this repository
+.balise/

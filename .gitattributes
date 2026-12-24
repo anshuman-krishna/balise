@@ -1,0 +1,6 @@
+# the record, its captures and the documents are hashed, so a checkout must not
+# rewrite a line ending.
+* text=auto eol=lf
+*.woff2 binary
+*.pdf binary
+*.png binary
