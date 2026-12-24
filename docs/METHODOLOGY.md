@@ -501,7 +501,7 @@ It is never to loosen the assertion.
 Run twice on 24 December 2026, on a shared Windows 11 laptop outside the pinned
 container, with Chromium 141.0.7390.37: 21 sessions of 5 cold runs on
 `desktop-fibre`, one unchanged page, each later session compared with the first.
-The laptop did little else the first time, and ran other test suites the second.
+The laptop was shared with other work both times, and how much was not recorded.
 
 | Metric | Session medians | Noise floor | Verdicts on 20 comparisons |
 | --- | --- | --- | --- |
