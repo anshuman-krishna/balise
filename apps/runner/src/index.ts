@@ -1,5 +1,6 @@
 export { measure, type MeasureOptions, type MeasureResult, type RunFailure } from './measure.js';
-export { captureRun, launchBrowser, DEFAULT_RUN_TIMEOUT_MS, type CaptureOptions, type CaptureResult } from './capture.js';
+export { captureRun, DEFAULT_RUN_TIMEOUT_MS, type CaptureOptions, type CaptureResult } from './capture.js';
+export { launchBrowser, type BrowserOptions } from './browser.js';
 export {
   buildFingerprint,
   fingerprintsMatch,

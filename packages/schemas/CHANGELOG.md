@@ -22,3 +22,5 @@ First shape of the contracts every other package speaks.
 - Capture, fingerprint, carbon, criteria, ledger, attribution and budget shapes.
 - `formatMeasured` and `formatMeasuredSigned`, so a screen, a pull request
   comment and a PDF cannot render one measurement three ways.
+- `RawCapture.unsizedResponses`, for answers the browser cut short without saying
+  how much of them arrived. Absent when there are none.

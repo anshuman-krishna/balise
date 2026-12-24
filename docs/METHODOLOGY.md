@@ -34,7 +34,7 @@ Six metrics are extracted from every run:
 | `transferred_bytes` | bytes | Sum, over every response, of the encoded response body plus its response headers. What crossed the wire, not what the page decompressed to. |
 | `request_count` | count | Every request the page issued, including redirects and requests that returned no body. |
 | `dom_node_count` | count | `document.getElementsByTagName("*").length` at network idle. |
-| `js_execution_ms` | ms | Chrome DevTools Protocol `Performance.getMetrics` → `ScriptDuration`, converted from seconds. |
+| `js_execution_ms` | ms | Chrome DevTools Protocol `Performance.getMetrics` → `ScriptDuration`, converted from seconds. Wall-clock time of the measured load only. |
 | `third_party_bytes` | bytes | Transferred bytes from any origin other than the service origin. |
 | `third_party_share_pct` | pct | `third_party_bytes / transferred_bytes`, as a percentage. Zero when nothing was transferred. |
 
@@ -57,12 +57,17 @@ For every response the page received, the capture records:
 
 | Field | What it is |
 | --- | --- |
-| URL | The address requested, unmodified. |
+| URL | The address requested, without its query string, its fragment or any credentials. A trailing `?` says a query was there. |
 | Resource type | What the browser did with the response: document, script, stylesheet, image, font, media, or other. Anything the browser reports outside those six is `other`; no category is inferred from a file extension. |
-| Transferred bytes | Encoded body plus response headers. The quantity `transferred_bytes` sums. |
+| Transferred bytes | Encoded body plus response headers, as they arrived. For an answer the page cut short, or a redirect, that is what was received and not the length it declared. The quantity `transferred_bytes` sums. |
 | Decoded bytes | The body after content-encoding is undone. Recorded as unavailable, never substituted from the transferred size, when the browser hands back no body: a redirect, an evicted body, or a response above the runner's read cap of 8 MB. |
 | Unused decoded bytes | Decoded bytes never executed, from the coverage capture. Applies to scripts and stylesheets only; anything else records it as not applicable rather than as zero. |
 | Start and duration | When the request started, measured from the start of the navigation, and how long it took to the last byte. Recorded as unavailable where the browser reports no timing. |
+
+Where the browser cut an answer short and does not say how much of it arrived,
+which happens inside a frame from another site, the answer is listed as unsized
+and counted in no figure. The byte figures of that run are then a floor, and
+every surface that shows them says so.
 
 Two consequences worth stating, because both are places a report could quietly
 overstate itself:
@@ -125,6 +130,25 @@ of the page and saying so is arithmetic. The minimum is 50 KB.
 The thresholds that decide whether a share is raised at all, and whether it is
 raised as a caution or as a breach, are provisional: see open decision 15.
 
+### 1.3 What earlier records got wrong
+
+Until 24 December 2026 the runner had four faults. Captures taken before that
+date carry them, and they cannot be corrected after the fact:
+
+- **`js_execution_ms` was 0 in every run.** The figure was read on a protocol
+  session that had never asked for it, and the missing answer was written down as
+  zero. Any verdict, budget or confidence grade on it meant nothing.
+- **A download the page cancelled counted at its declared length.** A video
+  stopped after 64 KB could weigh 5 MB in `transferred_bytes` and in the third
+  party figures. A redirect counted the body it declared as well.
+- **A response whose size could not be read counted as 0 bytes**, with nothing to
+  say so.
+- **Query strings were recorded.** Session ids and signed tokens in resource
+  addresses stayed in the capture.
+
+The warm pass would also have counted the scripts of the load that fills the
+cache, had the script time been read at all.
+
 ## 2. What is not measured
 
 Balise measures a web service loaded in a browser. It does not measure server
@@ -162,6 +186,10 @@ those features change what a page does between two identical runs:
 --no-default-browser-check
 --metrics-recording-only
 ```
+
+Chromium runs inside its own sandbox. Turning that off takes an explicit
+`BALISE_CHROMIUM_SANDBOX=off`, for throwaway build machines that cannot provide
+one.
 
 Every run gets a fresh browser context. Nothing is reused between runs: a reused
 profile carries cache, storage and connection state from the previous run, and a
@@ -206,8 +234,9 @@ Balise/0.1 (+https://balise.fr/robot)
 - **Five runs per scenario** by default. Configurable upward, never below three.
   A single run is not a measurement.
 - **Cold and warm passes are measured separately and never averaged together.**
-  They answer different questions. The cold pass is a fresh context; the warm
-  pass is a second navigation within the same context, with the cache primed.
+  They answer different questions. The cold pass is a fresh context. The warm
+  pass loads the page once to fill the cache of that context, closes it, and
+  measures a second tab, so nothing of the first load is counted.
 - A run has a hard timeout. A hung run is a failed run, not a slow one.
 - **A failed run is a failed run.** It is recorded and visible. It is never
   imputed, interpolated, or quietly dropped from the denominator.
@@ -454,6 +483,36 @@ This is tested against a fixture site on every merge, and the test is slow on
 purpose. If it becomes flaky, the fix is to find the source of non-determinism.
 It is never to loosen the assertion.
 
+### 11.1 What the test says
+
+Run on 24 December 2026, on a shared Windows 11 laptop outside the pinned
+container, with Chromium 141.0.7390.37: 21 sessions of 5 cold runs on
+`desktop-fibre`, one unchanged page, each later session compared with the first.
+
+| Metric | Session medians | Noise floor | Verdicts on 20 comparisons |
+| --- | --- | --- | --- |
+| `transferred_bytes` | 3,153 every time | 0 | no change, 20 |
+| `request_count` | 3 every time | 0 | no change, 20 |
+| `dom_node_count` | 1,509 every time | 0 | no change, 20 |
+| `third_party_bytes` | 2,247 every time | 0 | no change, 20 |
+| `third_party_share_pct` | 71.27 every time | 0 | no change, 20 |
+| `js_execution_ms` | 17.75 to 38.92 | 1.09 | no change 13, regression 5, improvement 2 |
+
+**Script time does not pass.** Nothing changed and seven comparisons in twenty
+said it had, with three different confidence grades. The five other metrics
+reproduce exactly, on a page that serves the same bytes every time.
+
+Two causes, and both sit in open decisions 1 and 12. The floor is built from the
+spread inside a session, and script time also drifts between sessions with
+whatever else the machine is doing. And the factor is small for any metric that
+varies at all: simulating the rule of section 7 on normally distributed noise,
+five runs and twenty sessions of history, an unchanged scenario is called changed
+in about 42% of comparisons at a factor of 1.2, 20% at 2, 6% at 3 and 1.6% at 4.
+Byte counts escape it only when a page is served identically each time.
+
+Until those decisions are taken, a verdict on `js_execution_ms` is not evidence
+of anything, and the surfaces that show one say so.
+
 ## 12. Open decisions
 
 Every item here is a decision rather than a consequence, and none of them are
@@ -462,7 +521,8 @@ open.
 
 1. **Noise floor scaling factor**, currently 1.2. It sets how large a change has
    to be before the product will call it one. Too low produces false regressions
-   and destroys trust in the check; too high hides real ones.
+   and destroys trust in the check; too high hides real ones. Section 11.1 has
+   measured and simulated figures for this decision.
 2. **Minimum history for a floor**, currently 20 aggregations. This is how long
    a new customer waits before budgets can fail.
 3. **Throttle profile parameters**, the whole table in section 4. Only the
@@ -484,7 +544,8 @@ open.
     varies gets a floor near zero, and then any jitter clears it and is reported
     as a change. `js_execution_ms` on a light page is the likely case. A minimum
     per metric would fix it and would also be a number chosen by hand, which is
-    what section 7 exists to avoid. The behaviour is pinned by a
+    what section 7 exists to avoid. The reproducibility test of section 11.1
+    fails on this metric for this reason. The behaviour is pinned by a
     characterisation test in `measure-core` so that a decision here is a
     deliberate one.
 13. **Publication language.** This document is maintained in English in the
@@ -498,7 +559,9 @@ open.
     The decision is whether to turn it on for every run and accept an
     instrumented script-execution figure, leave it off and lose the resource
     inventory's coverage column, or take it on a separate pass that is not the
-    measured one. Measuring the overhead on the fixture site comes first.
+    measured one. On the fixture page that runs scripts, 28 alternated pairs of
+    loads gave 22.9 ms (MAD 4.1) without coverage and 25.5 ms (MAD 5.9) with it:
+    a difference smaller than the spread. A heavier page has not been tried.
 15. **The finding thresholds.** A finding is raised as a caution at 40% of a
     type's covered decoded bytes unexecuted, 20% of the page in third parties,
     50% in images, 10% in fonts, 15% in one response, or the 50th percentile of

@@ -5,6 +5,14 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+env:
+  # hosted runners have no user namespaces to build chromium's sandbox from. the
+  # machine is thrown away and only ever loads our own fixture pages.
+  BALISE_CHROMIUM_SANDBOX: 'off'
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -18,16 +26,16 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm --filter @balise/runner exec playwright-core install --with-deps chromium
       - run: pnpm test
+        env:
+          # without it, a browser that failed to install skips the tests that need one.
+          BALISE_REQUIRE_BROWSER: '1'
       - run: pnpm build
       - run: pnpm check:packages
 
   audit:
-    # the operating manual section 24: a high-severity advisory in a published
-    # package blocks release. the production tree is the blocking one, because
-    # it is what a consumer installs. the full tree is reported and does not
-    # block, because a dev-only advisory is a thing to fix rather than a thing
-    # that stops a merge.
+    # what a consumer installs blocks. a development-only advisory is reported.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,8 +51,8 @@ jobs:
         run: pnpm audit --audit-level moderate || true
 
   reproducibility:
-    # the exit test for the measurement contract. slow on purpose, and never
-    # moved to a nightly job for being slow.
+    # METHODOLOGY.md section 11. slow on purpose, and never moved to a nightly
+    # job for being slow.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,3 +64,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @balise/runner exec playwright-core install --with-deps chromium
       - run: pnpm test:repro
+        env:
+          BALISE_REQUIRE_BROWSER: '1'

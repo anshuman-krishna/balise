@@ -56,14 +56,18 @@ export const CapturedResource = z
   );
 export type CapturedResource = z.infer<typeof CapturedResource>;
 
-// what the runner hands to extraction. the raw capture in object storage holds
-// far more (full har, cdp trace); this is the slice extraction needs.
 export const RawCapture = z.object({
   // origin of the audited service, e.g. "https://sevre-et-loire.fr".
   // resources on any other origin are third party.
   serviceOrigin: z.string().min(1),
   pass: CachePass,
   resources: z.array(CapturedResource),
+  /**
+   * answers the browser cut short without saying how much of them arrived.
+   * no metric counts them, so where this is present the byte figures of the
+   * capture are a floor.
+   */
+  unsizedResponses: z.array(z.object({ url: z.string().min(1), resourceType: ResourceType })).optional(),
   // requests can exceed resource entries (redirects, aborted requests).
   requestCount: z.number().int().nonnegative(),
   domNodeCountAtLoad: z.number().int().nonnegative(),

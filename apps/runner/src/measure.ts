@@ -14,7 +14,8 @@ import {
   extractMetrics,
   gradeConfidence,
 } from '@balise/measure-core';
-import { captureRun, launchBrowser, type CaptureOptions } from './capture.js';
+import { launchBrowser } from './browser.js';
+import { captureRun, type CaptureOptions } from './capture.js';
 import { fingerprintsMatch } from './fingerprint.js';
 import { resolveRunCount, sufficientForAggregate, MIN_RUNS } from './policy.js';
 
