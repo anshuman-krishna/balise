@@ -1,12 +1,15 @@
 import { type BudgetConfig, type CachePass, type RawCapture, type ThrottleProfile } from '@balise/schemas';
 import { fill, fillCount, type Counted } from '@balise/i18n';
 import { append } from '@balise/ledger';
-import { medianRunIndex, NOT_REPRODUCIBLE } from '@balise/measure-core';
+import { NOT_REPRODUCIBLE } from '@balise/measure-core';
 import {
   buildSession,
   DEFAULT_GRID,
   estimateCarbon,
   isMeasured,
+  medianRunOf,
+  partialAnswers,
+  resourceName,
   type MeasuredSession,
   type ReadSession,
   type Scenario,
@@ -177,32 +180,17 @@ function sessionReport(
   return lines.join('\n');
 }
 
-/** the answers that never arrived whole, each named once however many runs it happened in. */
 function cutShort({ t, locale }: Session, one: ReadSession, captures: ReadonlyMap<string, RawCapture>): string[] {
   const strings = t.cli.measure;
-  const names = (of: (capture: RawCapture) => readonly { url: string }[]) => [
-    ...new Set(
-      one.value.runs.flatMap((run) => {
-        const capture = captures.get(run.capture)!;
-        return of(capture).map(({ url }) => nameOf(url, capture));
-      }),
-    ),
-  ];
+  const partial = partialAnswers(one.value.runs.map((run) => captures.get(run.capture)!));
   const line = (forms: Counted, found: string[]) =>
     found.length === 0
       ? []
       : [`  ${fillCount(locale, forms, found.length, { names: found.slice(0, 3).join(', ') + (found.length > 3 ? ', …' : '') })}`];
   return [
-    ...line(strings.cutShort, names((capture) => capture.resources.filter((resource) => resource.cutShort))),
-    ...line(strings.unsized, names((capture) => capture.unsizedResponses ?? [])),
+    ...line(strings.cutShort, partial.cutShort),
+    ...line(strings.unsized, partial.unsized),
   ];
-}
-
-/** a path on the audited service, a whole address anywhere else. */
-function nameOf(url: string, capture: RawCapture): string {
-  const { origin, pathname } = new URL(url);
-  const name = origin === capture.serviceOrigin ? pathname : `${origin}${pathname}`;
-  return name.length > 70 ? `${name.slice(0, 69)}…` : name;
 }
 
 /**
@@ -210,13 +198,12 @@ function nameOf(url: string, capture: RawCapture): string {
  * has no page of its own, so the list names one that was really loaded.
  */
 function heaviest(session: Session, one: MeasuredSession, captures: ReadonlyMap<string, RawCapture>): string[] {
-  const { pass } = one.value.scenario;
-  const index = medianRunIndex(one.value.runs.map((run) => ({ pass, values: run.values })), 'transferred_bytes');
-  const capture = index === null ? undefined : captures.get(one.value.runs[index]!.capture);
-  if (capture === undefined) return [];
+  const digest = medianRunOf(one);
+  if (digest === null) return [];
+  const capture = captures.get(digest)!;
   const rows = [...capture.resources]
     .sort((a, b) => b.transferredBytes - a.transferredBytes)
     .slice(0, 5)
-    .map((resource) => [measured(resource.transferredBytes, 'bytes', session.locale), nameOf(resource.url, capture)]);
+    .map((resource) => [measured(resource.transferredBytes, 'bytes', session.locale), resourceName(resource.url, capture)]);
   return ['', `  ${session.t.cli.measure.heaviest}`, table(rows, '>')];
 }

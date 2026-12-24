@@ -31,4 +31,5 @@ export {
   type ModelEstimate,
 } from './carbon.js';
 export { assessBudgets, type BudgetReading } from './budgets.js';
+export { medianRunOf, partialAnswers, resourceName } from './captures.js';
 export { verifyRegister, type RegisterCheck, type RegisterFinding } from './verify.js';
