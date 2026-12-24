@@ -15,11 +15,13 @@ env:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # the newest ubuntu the pinned playwright-core knows the system packages of.
+    # move it together with playwright-core.
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -38,9 +40,9 @@ jobs:
     # what a consumer installs blocks. a development-only advisory is reported.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -52,12 +54,12 @@ jobs:
 
   reproducibility:
     # METHODOLOGY.md section 11. slow on purpose, and never moved to a nightly
-    # job for being slow.
-    runs-on: ubuntu-latest
+    # job for being slow. the same machine image as `check`, for the same reason.
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
