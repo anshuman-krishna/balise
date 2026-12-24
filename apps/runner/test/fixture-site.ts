@@ -1,5 +1,12 @@
-import { createServer, type RequestListener, type Server, type ServerResponse } from 'node:http';
+import {
+  createServer,
+  type OutgoingHttpHeaders,
+  type RequestListener,
+  type Server,
+  type ServerResponse,
+} from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { gzipSync } from 'node:zlib';
 
 // the tests assert against these, so a change to the markup below is a change
 // to the expectations.
@@ -11,6 +18,7 @@ export const FIXTURE_BUSY_MS = 80;
 /** what `/large.bin` declares, and what it sends before it stops. */
 export const FIXTURE_LARGE_BYTES = 5_000_000;
 export const FIXTURE_LARGE_SENT_BYTES = 65_536;
+export const FIXTURE_BROKEN_PICTURE_BYTES = 90_000;
 
 const html = (body: string) => `<!doctype html>
 <html lang="fr">
@@ -25,13 +33,15 @@ ${body}
 </html>`;
 
 const CUT_SHORT = `<script>
-const stop = new AbortController();
-fetch('/large.bin', { signal: stop.signal })
-  .then((response) => response.body.getReader().read())
-  .then(() => stop.abort());
+for (const path of ['/large.bin', '/stream']) {
+  const stop = new AbortController();
+  fetch(path, { signal: stop.signal })
+    .then((response) => response.body.getReader().read())
+    .then(() => stop.abort());
+}
 </script>`;
 
-function send(response: ServerResponse, type: string, body: string, headers: Record<string, string> = {}): void {
+function send(response: ServerResponse, type: string, body: string, headers: OutgoingHttpHeaders = {}): void {
   response.writeHead(200, { 'content-type': type, 'cache-control': 'no-store', ...headers });
   response.end(body);
 }
@@ -42,8 +52,24 @@ function sendPartOfLarge(response: ServerResponse): void {
   response.write(Buffer.alloc(FIXTURE_LARGE_SENT_BYTES));
 }
 
+/** never says how long it will be, and never ends. */
+function sendStream(response: ServerResponse): void {
+  response.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' });
+  response.write('s'.repeat(4_096));
+}
+
+/** says it is a picture, begins with bytes no picture begins with, and never gets to the end. */
+function sendBrokenPicture(response: ServerResponse): void {
+  response.writeHead(200, { 'content-type': 'image/png', 'content-length': FIXTURE_BROKEN_PICTURE_BYTES });
+  response.write(Buffer.alloc(2_048, 7));
+}
+
 export interface FixtureSite {
   origin: string;
+  /** every request either server received, in order: `GET /path`, or `GET elsewhere/path`. */
+  asked: string[];
+  /** by path, what the last answer put on the wire: its headers and its body. */
+  written: Map<string, number>;
   close: () => Promise<void>;
 }
 
@@ -66,9 +92,15 @@ function close(server: Server): Promise<void> {
  * its own when it is framed.
  */
 export async function startFixtureSite(): Promise<FixtureSite> {
+  const asked: string[] = [];
+  const written = new Map<string, number>();
+
   const thirdParty = await listen((request, response) => {
+    asked.push(`${request.method} elsewhere${request.url}`);
     if (request.url === '/large.bin') return sendPartOfLarge(response);
-    if (request.url === '/frame') return send(response, 'text/html', html(CUT_SHORT));
+    if (request.url === '/stream') return sendStream(response);
+    if (request.url === '/broken.png') return sendBrokenPicture(response);
+    if (request.url === '/frame') return send(response, 'text/html', html(`${CUT_SHORT}<img src="/broken.png" alt="">`));
     return send(response, 'text/javascript', `/*${'t'.repeat(FIXTURE_THIRD_PARTY_BYTES - 4)}*/`);
   });
   const elsewhere = `http://127.0.0.1:${thirdParty.port}`;
@@ -89,13 +121,24 @@ for (const word of words.slice(0, 1500)) list.append(Object.assign(document.crea
 </script>
 <script src="${elsewhere}/tag.js"></script>`,
     '/cut': CUT_SHORT,
-    '/framed-cut': `<iframe src="${elsewhere}/frame"></iframe>`,
+    '/broken-picture': '<img src="/broken.png" alt="">',
+    // one of each kind of answer the browser reports in its own way.
+    '/answers': `<link rel="prefetch" href="/ahead.js">
+<script src="/app.js"></script><script src="/zipped.js"></script><script src="/chunked.js"></script>
+<script src="/revalidated.js"></script><img src="/broken.png" alt=""><img src="/noise.png" alt="">
+<script>fetch('/none'); fetch('/large.bin', { method: 'HEAD' }); fetch('/missing'); fetch('/empty');</script>`,
+    '/framed': `<iframe src="${elsewhere}/frame"></iframe>`,
     '/private': '<script src="/app.js?session=s3cr3t#frag"></script>',
     '/cached': '<script src="/cached.js"></script>',
   };
 
+  const comment = (bytes: number) => `/*${'z'.repeat(bytes - 4)}*/`;
+
   const service = await listen((request, response) => {
     const path = (request.url ?? '/').split('?')[0]!;
+    const before = request.socket.bytesWritten;
+    asked.push(`${request.method} ${path}`);
+    response.on('close', () => written.set(path, request.socket.bytesWritten - before));
     const page = pages[path];
     if (page !== undefined) return send(response, 'text/html', html(page));
     switch (path) {
@@ -107,20 +150,50 @@ for (const word of words.slice(0, 1500)) list.append(Object.assign(document.crea
         });
       case '/style.css':
         return send(response, 'text/css', 'body{margin:0}');
+      case '/zipped.js':
+        return void response
+          .writeHead(200, { 'content-type': 'text/javascript', 'content-encoding': 'gzip' })
+          .end(gzipSync(comment(FIXTURE_SCRIPT_BYTES)));
+      case '/chunked.js':
+        response.writeHead(200, { 'content-type': 'text/javascript', 'transfer-encoding': 'chunked' });
+        response.write(comment(FIXTURE_SCRIPT_BYTES / 2));
+        return response.end(comment(FIXTURE_SCRIPT_BYTES / 2));
+      case '/revalidated.js': {
+        const headers = { etag: '"1"', 'cache-control': 'no-cache', 'content-length': FIXTURE_SCRIPT_BYTES };
+        if (request.headers['if-none-match'] !== undefined) return void response.writeHead(304, headers).end();
+        return send(response, 'text/javascript', comment(FIXTURE_SCRIPT_BYTES), headers);
+      }
+      case '/ahead.js':
+        return send(response, 'text/javascript', comment(64));
+      case '/noise.png':
+        // whole, and still no picture.
+        return send(response, 'image/png', 'n'.repeat(60), { 'content-length': '60' });
+      case '/none':
+        return void response.writeHead(204).end();
+      case '/empty':
+        // chunked, for want of a length: all it sends is the end of the chunks.
+        return void response.writeHead(200).end();
       case '/large.bin':
-        return sendPartOfLarge(response);
+        return request.method === 'HEAD'
+          ? void response.writeHead(200, { 'content-length': FIXTURE_LARGE_BYTES }).end()
+          : sendPartOfLarge(response);
+      case '/broken.png':
+        return sendBrokenPicture(response);
+      case '/stream':
+        return sendStream(response);
       case '/moved':
         // a body the browser throws away, declared far larger than a redirect is.
         response.writeHead(302, { location: '/', 'content-length': '3000' });
         return response.end('m'.repeat(3000));
       default:
-        response.writeHead(404);
-        return response.end();
+        return void response.writeHead(404, { 'content-type': 'text/plain' }).end('nothing here');
     }
   });
 
   return {
     origin: `http://localhost:${service.port}`,
+    asked,
+    written,
     close: async () => {
       await close(service.server);
       await close(thirdParty.server);

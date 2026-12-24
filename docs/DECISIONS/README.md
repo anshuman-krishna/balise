@@ -49,3 +49,4 @@ would otherwise have to reconstruct the reasoning from a diff.
 | [0009](0009-oss-packages-ship-source-and-publish-manually.md) | The OSS packages ship source alongside their build, and release is manual | Accepted |
 | [0010](0010-a-capture-records-what-arrived.md) | A capture records what arrived | Accepted |
 | [0011](0011-the-register-is-a-folder.md) | The register is a folder | Accepted |
+| [0012](0012-no-body-is-read-back.md) | No body is read back | Accepted |

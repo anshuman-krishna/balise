@@ -8,18 +8,12 @@ import type {
 } from '@balise/schemas';
 import { buildFingerprint } from '@balise/measure-core';
 import { NO_COVERAGE, startCoverage, stopCoverage, type CoverageByUrl } from './coverage.js';
-import { NetworkLog } from './network-log.js';
+import { NetworkLog, type Arrival } from './network-log.js';
 import { profileFor, userAgentFor, type ProfileDefinition } from './profiles.js';
 import { recordedUrl } from './recorded-url.js';
 import { resourceTypeOf } from './resource-type.js';
 
 export const DEFAULT_RUN_TIMEOUT_MS = 60_000;
-
-/**
- * above this the decoded body is not read back: a video pulled into memory
- * buys one number and risks the run. it is recorded as unavailable.
- */
-export const MAX_DECODED_READ_BYTES = 8 * 1024 * 1024;
 
 export interface CaptureOptions {
   url: string;
@@ -103,28 +97,18 @@ function timingOf(response: Response, navigationStartedAt: number | null) {
   };
 }
 
-/** null for a redirect, an evicted body, or a response above the read cap. */
-async function decodedSize(response: Response, transferredBytes: number): Promise<number | null> {
-  if (transferredBytes > MAX_DECODED_READ_BYTES) return null;
-  try {
-    return (await response.body()).byteLength;
-  } catch {
-    return null;
-  }
-}
-
-async function describeResource(
+function describeResource(
   response: Response,
-  transferredBytes: number,
+  { transferredBytes, decodedBytes, cutShort }: Arrival & { transferredBytes: number },
   coverage: CoverageByUrl,
   navigationStartedAt: number | null,
-): Promise<CapturedResource> {
-  const decodedBytes = await decodedSize(response, transferredBytes);
+): CapturedResource {
   const unused = coverage.get(response.url()) ?? null;
   return {
     url: recordedUrl(response.url()),
     resourceType: resourceTypeOf(response.request().resourceType()),
     transferredBytes,
+    ...(cutShort ? { cutShort } : {}),
     decodedBytes,
     unusedDecodedBytes: unused === null || decodedBytes === null ? null : Math.min(unused, decodedBytes),
     ...timingOf(response, navigationStartedAt),
@@ -149,14 +133,14 @@ async function readResponses(
   const unsizedResponses: NonNullable<RawCapture['unsizedResponses']> = [];
 
   for (const response of responses) {
-    const transferredBytes = await log.transferredBytes(response);
+    const { transferredBytes, ...arrival } = await log.arrivalOf(response);
     if (transferredBytes === null) {
       unsizedResponses.push({
         url: recordedUrl(response.url()),
         resourceType: resourceTypeOf(response.request().resourceType()),
       });
     } else {
-      resources.push(await describeResource(response, transferredBytes, coverage, navigationStartedAt));
+      resources.push(describeResource(response, { transferredBytes, ...arrival }, coverage, navigationStartedAt));
     }
   }
   return { resources, ...(unsizedResponses.length === 0 ? {} : { unsizedResponses }) };
@@ -201,8 +185,8 @@ export async function captureRun(browser: Browser, options: CaptureOptions): Pro
     const domNodeCountAtNetworkIdle = Number(await page.evaluate(NODE_COUNT));
     const jsExecutionMs = await scriptDurationMs(cdp);
 
-    // bodies and coverage are read only now: reading them while the page loads
-    // would put our own work inside the window being measured.
+    // read only now: while the page loads it would put our own work inside the
+    // window being measured.
     const coverage = options.coverage === true ? await stopCoverage(page) : NO_COVERAGE;
     const read = await within(readResponses(log, responses, coverage), timeout, 'reading the responses back');
 

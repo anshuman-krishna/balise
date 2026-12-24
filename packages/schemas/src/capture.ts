@@ -24,6 +24,12 @@ export const CapturedResource = z
     /** what crossed the wire: encoded body plus response headers. */
     transferredBytes: z.number().finite().nonnegative(),
     /**
+     * the answer ended before its last byte: the page cancelled it, or the
+     * browser gave up on it. `transferredBytes` is what arrived, so a page
+     * full of these looks lighter than it is.
+     */
+    cutShort: z.literal(true).optional(),
+    /**
      * the body after content-encoding is undone. null when the browser could
      * not hand it back (a redirect, an evicted body), which is reported as
      * unavailable and never filled in from the transferred size: the two are

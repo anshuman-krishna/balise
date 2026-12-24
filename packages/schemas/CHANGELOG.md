@@ -24,6 +24,8 @@ First shape of the contracts every other package speaks.
   comment and a PDF cannot render one measurement three ways.
 - `RawCapture.unsizedResponses`, for answers the browser cut short without saying
   how much of them arrived. Absent when there are none.
+- `CapturedResource.cutShort`, on an answer that ended before its last byte and
+  whose `transferredBytes` is what arrived of it.
 - `SealedEntry`, a register entry whose payload is withheld and whose link in the
   chain still verifies.
 - `BudgetConfig` carries the pages `balise.yml` names (`baseUrl`, `scenarios`,

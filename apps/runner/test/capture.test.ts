@@ -7,6 +7,7 @@ import { captureRun, type CaptureOptions } from '../src/capture.js';
 import { PROFILES } from '../src/profiles.js';
 import { browserInstalled } from './browser.js';
 import {
+  FIXTURE_BROKEN_PICTURE_BYTES,
   FIXTURE_BUSY_MS,
   FIXTURE_DOM_NODES,
   FIXTURE_LARGE_SENT_BYTES,
@@ -94,23 +95,78 @@ describe.skipIf(!installed)('captureRun', { timeout: 120_000 }, () => {
   });
 
   it('counts what arrived of a download the page cancelled, not what it declared', async () => {
-    const large = resource((await run('/cut')).capture, '/large.bin');
+    const { capture } = await run('/cut');
+    const large = resource(capture, '/large.bin');
     expect(large.transferredBytes).toBeGreaterThan(0);
     expect(large.transferredBytes).toBeLessThan(FIXTURE_LARGE_SENT_BYTES * 2);
-    expect(large.decodedBytes).toBeNull();
+    // the other one never said how long it would be.
+    for (const answer of [large, resource(capture, '/stream')]) {
+      expect(answer).toMatchObject({ cutShort: true, decodedBytes: null });
+    }
+  });
+
+  it('marks a picture the browser gave up on, whose few bytes would otherwise pass for its size', async () => {
+    const { capture } = await run('/broken-picture');
+    const picture = resource(capture, '/broken.png');
+    expect(picture.transferredBytes).toBeLessThan(FIXTURE_BROKEN_PICTURE_BYTES / 10);
+    expect(capture.resources.filter((entry) => entry.cutShort).map((entry) => entry.url)).toEqual([picture.url]);
+  });
+
+  it('records of every kind of answer what the server put on the wire, to the byte', async () => {
+    const paths = [
+      ...['/answers', '/app.js', '/zipped.js', '/chunked.js', '/revalidated.js', '/ahead.js'],
+      ...['/broken.png', '/noise.png', '/none', '/large.bin', '/missing'],
+    ];
+    const wire = () => Object.fromEntries(paths.map((path) => [path, site.written.get(path)]));
+    const recorded = (capture: RawCapture) =>
+      Object.fromEntries(paths.map((path) => [path, resource(capture, path).transferredBytes]));
+
+    const cold = (await run('/answers')).capture;
+    expect(recorded(cold)).toEqual(wire());
+    const warm = (await run('/answers', { pass: 'warm' })).capture;
+    expect(recorded(warm)).toEqual(wire());
+    expect(resource(warm, '/revalidated.js').transferredBytes).toBeLessThan(FIXTURE_SCRIPT_BYTES / 10);
+
+    for (const capture of [cold, warm]) {
+      // a 204, a HEAD and a 304 have no body to lose, whatever they declare.
+      expect(capture.resources.filter((entry) => entry.cutShort).map((entry) => new URL(entry.url).pathname)).toEqual(['/broken.png']);
+      // no script reads this one, and the browser leaves out the end of its chunks.
+      expect(resource(capture, '/empty').transferredBytes).toBe(site.written.get('/empty')! - '0\r\n\r\n'.length);
+      for (const path of ['/app.js', '/zipped.js', '/chunked.js', '/revalidated.js']) {
+        expect(resource(capture, path).decodedBytes, path).toBe(FIXTURE_SCRIPT_BYTES);
+      }
+    }
+  });
+
+  it('asks the site for nothing the page did not ask for', async () => {
+    const askedBy = async (path: string) => {
+      site.asked.length = 0;
+      await run(path);
+      // chromium wants this one for itself, once in the life of the browser.
+      return site.asked.filter((entry) => entry !== 'GET /favicon.ico').toSorted();
+    };
+    expect(await askedBy('/answers')).toEqual([
+      ...['GET /ahead.js', 'GET /answers', 'GET /app.js', 'GET /broken.png', 'GET /chunked.js', 'GET /empty', 'GET /missing'],
+      ...['GET /noise.png', 'GET /none', 'GET /revalidated.js', 'GET /style.css', 'GET /zipped.js', 'HEAD /large.bin'],
+    ]);
+    expect(await askedBy('/framed')).toEqual([
+      ...['GET /framed', 'GET /style.css'],
+      ...['GET elsewhere/broken.png', 'GET elsewhere/frame', 'GET elsewhere/large.bin', 'GET elsewhere/stream', 'GET elsewhere/style.css'],
+    ]);
   });
 
   it('counts what a redirect cost, not the body it declared', async () => {
     const moved = resource((await run('/moved')).capture, '/moved');
     expect(moved.transferredBytes).toBeGreaterThan(0);
     expect(moved.transferredBytes).toBeLessThan(3000);
+    expect(moved.cutShort).toBeUndefined();
   });
 
   it('names an answer whose size the browser never gave, and puts no figure on it', async () => {
-    const { capture } = await run('/framed-cut');
-    expect(capture.unsizedResponses).toHaveLength(1);
-    expect(capture.unsizedResponses![0]!.url).toMatch(/\/large\.bin$/);
-    expect(capture.resources.some((entry) => entry.url.endsWith('/large.bin'))).toBe(false);
+    const { capture } = await run('/framed');
+    const paths = (entries: readonly { url: string }[]) => entries.map((entry) => new URL(entry.url).pathname).toSorted();
+    expect(paths(capture.unsizedResponses!)).toEqual(['/large.bin', '/stream']);
+    expect(paths(capture.resources)).toEqual(['/broken.png', '/frame', '/framed', '/style.css', '/style.css']);
   });
 
   it('keeps query strings out of the record', async () => {

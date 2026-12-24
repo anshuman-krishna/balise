@@ -59,13 +59,20 @@ For every response the page received, the capture records:
 | --- | --- |
 | URL | The address requested, without its query string, its fragment or any credentials. A trailing `?` says a query was there. |
 | Resource type | What the browser did with the response: document, script, stylesheet, image, font, media, or other. Anything the browser reports outside those six is `other`; no category is inferred from a file extension. |
-| Transferred bytes | Encoded body plus response headers, as they arrived. For an answer the page cut short, or a redirect, that is what was received and not the length it declared. The quantity `transferred_bytes` sums. |
-| Decoded bytes | The body after content-encoding is undone. Recorded as unavailable, never substituted from the transferred size, when the browser hands back no body: a redirect, an evicted body, or a response above the runner's read cap of 8 MB. |
+| Transferred bytes | Encoded body plus response headers, as they arrived. For a redirect, or an answer cut short, that is what was received and not the length it declared. The quantity `transferred_bytes` sums. |
+| Cut short | Set on an answer that ended before its last byte, because the page cancelled it, the browser gave up on it, or the connection broke. The command line tool names these, because a page full of them looks lighter than it is. Not set where no length was declared and nothing of the body had arrived: an empty answer looks the same. |
+| Decoded bytes | The body after content-encoding is undone, as the browser counted it. Recorded as unavailable, never substituted from the transferred size, for a redirect, for an answer cut short, and inside a frame from another site. |
 | Unused decoded bytes | Decoded bytes never executed, from the coverage capture. Applies to scripts and stylesheets only; anything else records it as not applicable rather than as zero. |
 | Start and duration | When the request started, measured from the start of the navigation, and how long it took to the last byte. Recorded as unavailable where the browser reports no timing. |
 
-Where the browser cut an answer short and does not say how much of it arrived,
-which happens inside a frame from another site, the answer is listed as unsized
+An icon the page declares counts like any other file, unless its address ends in
+`/favicon.ico`. The library driving the browser keeps those requests to itself,
+and Chromium asks for that address on its own, once per browser rather than once
+per page, so counting it would set the first run apart from the others. A page
+whose icon has that name is heavier than its figures by the size of the icon.
+
+Where an answer was cut short and the browser does not say how much of it
+arrived, which happens inside a frame from another site, it is listed as unsized
 and counted in no figure. The byte figures of that run are then a floor, and
 every surface that shows them says so.
 
@@ -148,6 +155,12 @@ date carry them, and they cannot be corrected after the fact:
 
 The warm pass would also have counted the scripts of the load that fills the
 cache, had the script time been read at all.
+
+Two smaller faults were found the same day. A picture the browser could not
+decode counted without its response headers, a few hundred bytes. And after each
+measured load the runner asked the site again for what the browser had not kept,
+broken pictures and prefetched files, which entered no figure and did appear in
+the site's own logs.
 
 ## 2. What is not measured
 
