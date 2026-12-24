@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatGrams,
   formatInt,
   formatMeasured,
   formatMeasuredSigned,
@@ -45,6 +46,13 @@ describe('formatNumber', () => {
 
   it('groups the integer part', () => {
     expect(formatNumber(1258.5, 1)).toBe(`1${NARROW_NBSP}258.5`);
+  });
+});
+
+describe('formatGrams', () => {
+  it('keeps two pages apart that two decimals would write alike', () => {
+    expect(formatGrams(0.0784)).toBe('0.078');
+    expect(formatGrams(0.0824, 'fr')).toBe('0,082');
   });
 });
 

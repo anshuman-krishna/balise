@@ -78,6 +78,14 @@ export function formatMeasured(value: number, unit: Unit, notation: Notation = '
   }
 }
 
+/**
+ * grams per view. at a french grid a page lands near 0.08, where two decimals
+ * would round two different pages to the same figure.
+ */
+export function formatGrams(value: number, notation: Notation = 'en'): string {
+  return formatNumber(value, 3, notation);
+}
+
 /** the same, signed, for a delta. a percentage delta is in points. */
 export function formatMeasuredSigned(value: number, unit: Unit, notation: Notation = 'en'): string {
   const names = BYTE_UNITS[notation];

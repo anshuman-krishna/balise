@@ -1,4 +1,4 @@
-import { formatMeasured, formatMeasuredSigned, formatNumber, type MetricId, type Unit } from '@balise/schemas';
+import { formatGrams, formatMeasured, formatMeasuredSigned, type MetricId, type Unit } from '@balise/schemas';
 import type { Locale } from '@balise/i18n';
 
 // few terminals have the narrow no-break space in their font.
@@ -6,7 +6,7 @@ const plain = (text: string) => text.replaceAll('\u202f', ' ');
 
 export const measured = (value: number, unit: Unit, locale: Locale) => plain(formatMeasured(value, unit, locale));
 export const signed = (value: number, unit: Unit, locale: Locale) => plain(formatMeasuredSigned(value, unit, locale));
-export const grams = (value: number, locale: Locale) => plain(formatNumber(value, 2, locale));
+export const grams = (value: number, locale: Locale) => plain(formatGrams(value, locale));
 export const shortHash = (hash: string) => hash.slice(0, 12);
 
 export function when(iso: string, locale: Locale): string {
