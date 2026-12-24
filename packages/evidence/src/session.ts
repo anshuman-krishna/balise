@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   CachePass,
   EnvironmentFingerprint,
+  METRIC_UNIT,
+  MetricId,
   MetricValue,
   Sha256,
   ThrottleProfile,
@@ -9,6 +11,14 @@ import {
 } from '@balise/schemas';
 import { extractMetrics, fingerprintsMatch } from '@balise/measure-core';
 import { METHODOLOGY_VERSION } from './methodology.js';
+
+/** what one run measured: each metric once, in its own unit. everything downstream counts on it. */
+const RunValues = z.array(MetricValue).refine(
+  (values) =>
+    values.length === MetricId.options.length &&
+    MetricId.options.every((id) => values.some((value) => value.metricId === id && value.unit === METRIC_UNIT[id])),
+  { error: 'a run holds each metric once' },
+);
 
 export const Scenario = z.strictObject({
   /** what history hangs on. an address may change, an id may not. */
@@ -45,7 +55,7 @@ export const Session = z.strictObject({
   fingerprint: EnvironmentFingerprint.nullable(),
   /** false when the environment changed between two runs of the session. */
   fingerprintStable: z.boolean(),
-  runs: z.array(z.strictObject({ capture: Sha256, values: z.array(MetricValue).min(1) })),
+  runs: z.array(z.strictObject({ capture: Sha256, values: RunValues })),
   failures: z.array(z.strictObject({ run: z.number().int().positive(), message: z.string() })),
   source: SessionSource,
 });

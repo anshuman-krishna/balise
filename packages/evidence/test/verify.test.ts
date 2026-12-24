@@ -43,6 +43,18 @@ describe('verifyRegister', () => {
     ]);
   });
 
+  it('names a session whose run lost a metric, instead of failing on it later', async () => {
+    const { register, entries } = await two();
+    (entries[1]!.payload as { runs: { values: unknown[] }[] }).runs[0]!.values.pop();
+    const { findings } = await verifyRegister(entries, from(register));
+    expect(findings).toContainEqual({
+      check: 'unreadable',
+      sequence: 1,
+      kind: 'run',
+      detail: 'runs.0.values: a run holds each metric once',
+    });
+  });
+
   it('catches a chain rewritten around an altered value, through the captures', async () => {
     const { register, entries } = await two();
     alterValue(entries[0]!, 2, 612_000);
