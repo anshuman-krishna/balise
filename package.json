@@ -12,6 +12,7 @@
     "typecheck": "turbo run typecheck",
     "lint": "eslint .",
     "check:packages": "node scripts/check-package-surface.mjs",
+    "check:cli": "node scripts/check-cli.mjs",
     "audit:prod": "pnpm audit --prod --audit-level high",
     "balise": "node apps/cli/dist/balise.mjs",
     "test:repro": "pnpm --filter @balise/runner test:repro",
