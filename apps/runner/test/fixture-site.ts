@@ -8,6 +8,8 @@ import {
 import type { AddressInfo } from 'node:net';
 import { gzipSync } from 'node:zlib';
 
+export { browserInstalled } from './browser.js';
+
 // the tests assert against these, so a change to the markup below is a change
 // to the expectations.
 export const FIXTURE_DOM_NODES = 13;
