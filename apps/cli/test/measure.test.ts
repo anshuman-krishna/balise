@@ -6,8 +6,8 @@ import { BrowserMissing, launchBrowser } from '@balise/runner';
 import { startFixtureSite, type FixtureSite } from '@balise/runner/testing';
 import { readConfig } from '@balise/budgets';
 import { targetsOf } from '../src/commands/measure.js';
-import { openSession, type Io } from '../src/io.js';
-import { run } from '../src/run.js';
+import { openSession } from '../src/io.js';
+import { STILL, tool } from './bench.js';
 
 const installed = await launchBrowser().then(
   (browser) => browser.close().then(() => true),
@@ -38,8 +38,7 @@ describe('what balise measure goes through', () => {
   it('is every page of balise.yml, once per profile and pass', () => {
     const read = readConfig(configOf('https://sevre-et-loire.example', '[cold, warm]', '[desktop-fibre, mobile-4g]'), 'fr');
     if (read.status !== 'ok') throw new Error(read.issues[0]!.message);
-    const io: Io = { cwd: '.', env: {}, out: () => {}, err: () => {}, progress: () => {}, now: () => new Date(), systemLocale: 'fr' };
-    const targets = targetsOf(openSession(io, 'fr'), read.config, { targets: [], sessions: 1, coverage: false });
+    const targets = targetsOf(openSession(STILL, 'fr'), read.config, { targets: [], sessions: 1, coverage: false });
     expect(targets.map(({ url, scenario }) => `${url} ${scenario.profile} ${scenario.pass}`)).toEqual([
       'https://sevre-et-loire.example/ desktop-fibre cold',
       'https://sevre-et-loire.example/ desktop-fibre warm',
@@ -65,19 +64,8 @@ describe.skipIf(!installed)('balise measure, on a real page', () => {
     await rm(folder, { recursive: true, force: true });
   });
 
-  async function balise(...argv: string[]): Promise<{ code: number; out: string; err: string }> {
-    const [out, err]: [string[], string[]] = [[], []];
-    const code = await run(argv, {
-      cwd: folder,
-      env: { GITHUB_SHA: 'merge', BALISE_COMMIT: 'c0ffee', GITHUB_HEAD_REF: 'feature' },
-      out: (text) => out.push(text),
-      err: (text) => err.push(text),
-      progress: () => {},
-      now: () => new Date(),
-      systemLocale: 'fr-FR',
-    });
-    return { code, out: out.join('\n'), err: err.join('\n') };
-  }
+  const env = { GITHUB_SHA: 'merge', BALISE_COMMIT: 'c0ffee', GITHUB_HEAD_REF: 'feature' };
+  const balise = (...argv: string[]) => tool({ cwd: folder, env, now: () => new Date(), systemLocale: 'fr-FR' }, argv);
 
   it('measures an address with nothing set up, records it, and can verify it', async () => {
     const measured = await balise('measure', `${site.origin}/?jeton=s3cr3t`, '--runs', '3', '--profile', 'desktop-fibre');

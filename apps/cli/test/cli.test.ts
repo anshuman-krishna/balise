@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { openFileRegister } from '@balise/ledger/file';
 import { around, scenarioOf, TestRegister } from '@balise/evidence/testing';
-import { run } from '../src/run.js';
+import { tool } from './bench.js';
 
 let folder: string;
 beforeEach(async () => {
@@ -12,19 +12,7 @@ beforeEach(async () => {
 });
 afterEach(() => rm(folder, { recursive: true, force: true }));
 
-export async function balise(...argv: string[]): Promise<{ code: number; out: string; err: string }> {
-  const [out, err]: [string[], string[]] = [[], []];
-  const code = await run(argv, {
-    cwd: folder,
-    env: {},
-    out: (text) => out.push(text),
-    err: (text) => err.push(text),
-    progress: () => {},
-    now: () => new Date('2026-09-01T08:00:00.000Z'),
-    systemLocale: 'en-GB',
-  });
-  return { code, out: out.join('\n'), err: err.join('\n') };
-}
+const balise = (...argv: string[]) => tool({ cwd: folder }, argv);
 
 const CONFIG = `version: 1
 service: sevre-et-loire

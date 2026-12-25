@@ -149,3 +149,10 @@ export function continues(
 export function holds({ register, findings, unreadable, page }: EvidenceCheck & { page: PageCheck }): boolean {
   return register.findings.length === 0 && findings.length === 0 && unreadable === null && page.status === 'same';
 }
+
+/** undecided: the evidence is sound, and this version cannot draw the pages it would have to be compared with. */
+export function verdictOf(check: EvidenceCheck & { page: PageCheck }): 'holds' | 'fails' | 'undecided' {
+  if (holds(check)) return 'holds';
+  const sound = holds({ ...check, page: { status: 'same' } });
+  return sound && check.page.status === 'other-template' ? 'undecided' : 'fails';
+}

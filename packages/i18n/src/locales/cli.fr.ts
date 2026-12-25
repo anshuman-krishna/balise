@@ -8,7 +8,9 @@ export const cli: typeof en = {
     runs: 'liste ce qui a été mesuré, chaque séance face à la précédente',
     check: 'confronte la dernière séance de chaque page aux limites de balise.yml',
     override: 'enregistre la décision de laisser passer une limite, avec son motif',
-    verify: 'recalcule chaque empreinte et chaque valeur du registre',
+    attest: 'enregistre les réponses de reponses.yml, au nom de la personne qui les donne',
+    document: 'produit l’annexe, le rapport d’exécution ou la déclaration d’écoconception, à partir du registre',
+    verify: 'recalcule chaque empreinte et chaque valeur, du registre ou d’un document qu’on vous a remis',
     browser: 'télécharge la version du navigateur qui sert aux mesures',
   },
   options: {
@@ -24,11 +26,21 @@ export const cli: typeof en = {
     noBaseUrl: 'balise.yml n’a pas de `base_url`. ajoutez-la, ou passez --base-url.',
     unknownScenario: '{id} n’est pas une page de balise.yml ({known}).',
     badAddress: '{address} n’est pas une adresse http ou https.',
+    noFile: 'pas de {file} dans {dir}. {command} en écrit un à remplir.',
+    noSuchFile: '{file} ne s’ouvre pas.',
+    tooLarge: '{file} dépasse {limit} Mo. un document de balise n’est jamais aussi lourd.',
+    notADocument: '{file} n’est pas un document de balise, ou il n’est pas entier ({detail}).',
     emptyRegister: 'rien n’a encore été mesuré dans {dir}.',
     browserMissing: 'le navigateur qui sert aux mesures n’est pas installé. lancez : balise browser',
     noSession: 'aucune séance ne commence par {hash}.',
     missingOption: 'option manquante : --{option}',
     badDate: '{value} n’est pas une date, écrivez-la 2026-12-31.',
+    badHash: '--expect attend une empreinte, ou au moins ses seize premiers chiffres.',
+    whichDocument: 'quel document ? au choix : {known}',
+    periodUnused: '--from et --to vont avec un rapport. les autres documents n’ont pas de période.',
+    periodNeeded: 'un rapport couvre une période : ajoutez --from 2026-08-01 --to 2026-08-31',
+    periodBackwards: 'la période finit avant de commencer ({from}, {to}).',
+    periodAhead: 'la période n’est pas finie : le {to} est encore à venir.',
     badMetric: '{metric} ne peut pas être limité. choix possibles : {known}',
     noLimit: 'balise.yml ne fixe aucune limite sur {metric} : il n’y a rien à tolérer.',
     noLimitThere: 'balise.yml ne fixe pas de limite sur {metric} pour {scope}. il en a une pour : {known}',
@@ -39,6 +51,8 @@ export const cli: typeof en = {
   init: {
     exists: '{file} existe déjà, il est resté tel quel.',
     written: '{file} écrit. mettez-y vos pages et vos limites, puis : balise measure',
+    dossier: '{file} écrit. dites-y qui remet les documents et à qui, puis : balise document annexe',
+    answers: '{file} écrit, avec les {count} critères de {pack}. répondez-y, puis : balise attest --by "votre nom"',
     template: {
       header: 'ce que balise mesure, et les limites que les pages doivent tenir',
       runs: 'relevés par séance, jamais moins de 3. un chiffre est leur médiane',
@@ -118,31 +132,52 @@ export const cli: typeof en = {
     recorded:
       'enregistré sous {hash}. le dépassement reste compté dans chaque rapport, le contrôle ne bloque plus dessus.',
   },
+  attest: {
+    recorded: { one: '{count} réponse enregistrée, donnée par {by}', other: '{count} réponses enregistrées, données par {by}' },
+    unchanged: 'rien dans {file} ne diffère de ce qui est enregistré.',
+    ready: 'rien de ce que l’outil contrôle ne s’oppose à la publication.',
+  },
+  document: {
+    damaged: 'le registre ne tient pas, et aucun document n’en est tiré :',
+    evidence: 'preuves',
+    head: 'registre, entrée {sequence}',
+    writeDown:
+      'donnez les deux empreintes à qui reçoit le document, par un autre chemin que le fichier. elles montrent plus tard que rien n’a été réécrit.',
+  },
   verify: {
     register: { one: 'registre de {owner}, {count} entrée', other: 'registre de {owner}, {count} entrées' },
-    chain: 'chaîne',
-    chainIntact: 'chaque maillon tient, dernière empreinte {head}',
-    captures: 'captures',
-    capturesOk: { one: '{count} conforme à son empreinte', other: '{count} conformes à leur empreinte' },
-    metrics: 'valeurs',
-    metricsOk: {
-      one: '{count} recalculée depuis les captures, et égale',
-      other: '{count} recalculées depuis les captures, toutes égales',
-    },
-    problems: { one: '{count} problème', other: '{count} problèmes' },
-    entry: 'entrée {sequence}',
     limits:
-      "qui détient tout le dossier peut le réécrire en entier et passer ce contrôle. comparez la dernière empreinte avec une empreinte notée plus tôt.",
-    findings: {
-      'payload-hash-mismatch': 'son contenu a été changé après son enregistrement',
-      'entry-hash-mismatch': 'son empreinte ne découle pas de ce qu’elle dit',
-      'prev-hash-mismatch': 'elle ne suit pas l’entrée précédente',
-      'sequence-out-of-order': 'son numéro ne suit pas le précédent',
-      'organization-mismatch': 'elle appartient à une autre organisation',
-      captureMissing: 'relevé {run} : la capture manque',
-      captureAltered: 'relevé {run} : la capture a été changée',
-      metric: 'relevé {run}, {metric} : {recorded} enregistré, la capture donne {recomputed}',
-      unreadable: 'illisible ({detail})',
+      'qui détient tout le dossier peut le réécrire en entier et passer ce contrôle. comparez la dernière empreinte avec une empreinte notée plus tôt.',
+  },
+  verifyFile: {
+    print: 'dessins',
+    printSame: 'réimprimés ici, et égaux à l’octet près',
+    printDiffers: 'réimprimés ici, et différents : ce qui est dessiné sur les pages a été changé',
+    printOther: 'non comparés : le fichier a été imprimé par un autre navigateur ou un autre système ({printer})',
+    printMissing: 'non comparés : il y faut le navigateur épinglé (balise browser)',
+    shows: 'il dit   {shown}',
+    gives: 'preuves  {expected}',
+    since: {
+      damaged: 'la chaîne que contient {file} ne tient pas : il n’y a rien à quoi comparer.',
+      continues: {
+        one: 'son registre prolonge celui de {file}, avec {count} entrée de plus.',
+        other: 'son registre prolonge celui de {file}, avec {count} entrées de plus.',
+      },
+      rewritten: 'son registre a été réécrit depuis {file} : l’entrée {sequence} n’est plus la même.',
+      shorter: {
+        one: 'son registre compte {count} entrée de moins que celui de {file}.',
+        other: 'son registre compte {count} entrées de moins que celui de {file}.',
+      },
+      knownHash: {
+        one: 'l’empreinte que vous aviez notée est l’entrée {sequence}, et le registre la prolonge de {count} entrée.',
+        other: 'l’empreinte que vous aviez notée est l’entrée {sequence}, et le registre la prolonge de {count} entrées.',
+      },
+      unknownHash:
+        'aucune entrée ne porte l’empreinte que vous aviez notée ({hash}) : le registre a été réécrit, ou c’en est un autre.',
     },
+    rebuilt: '{file} écrit : le document que donnent ses preuves.',
+    cannotRebuild: 'les preuves de ce fichier ne donnent aucun document à écrire.',
+    limits:
+      'ce que ce contrôle ne voit pas : un registre réécrit du début à la fin avant la remise du document. comparez avec une empreinte notée plus tôt (--expect) ou avec un document antérieur (--after).',
   },
 };

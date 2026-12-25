@@ -3,7 +3,7 @@ import type { SealedEntry } from '@balise/schemas';
 import { TestRegister } from '@balise/evidence/testing';
 import { TEMPLATE, type DocumentEvidence } from '../src/evidence.js';
 import { renderDocument } from '../src/render.js';
-import { checkHtml, continues, holds, NotADocument } from '../src/verify.js';
+import { checkHtml, continues, holds, NotADocument, verdictOf } from '../src/verify.js';
 import { quotedSessions, readContents } from '../src/contents.js';
 import { evidenceOf, rewrite, summer } from './build.js';
 
@@ -125,6 +125,7 @@ describe('a document someone altered', () => {
     expect(result.page).toEqual({ status: 'other-template', template: TEMPLATE + 1 });
     expect(result.register.findings).toEqual([]);
     expect(holds(result)).toBe(false);
+    expect(verdictOf(result)).toBe('undecided');
   });
 });
 

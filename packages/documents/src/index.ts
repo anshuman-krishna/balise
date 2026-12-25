@@ -12,11 +12,13 @@ export {
 export { FilesUnreadable, readAnswers, readContents, readFiles, type Contents } from './contents.js';
 export { renderDocument } from './render.js';
 export type { Fonts } from './style.js';
+export { tellDifferences, tellDocument, tellRegister, titleOf, type Told, type ToldDifference } from './told.js';
 export {
   checkHtml,
   continues,
   holds,
   NotADocument,
+  verdictOf,
   type Continuity,
   type EvidenceCheck,
   type EvidenceFinding,

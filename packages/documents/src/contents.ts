@@ -251,7 +251,7 @@ export function readEvents({ evidence, register, pages }: Contents): PeriodEvent
 }
 
 /** every criterion of the referential, with the last answer someone gave. */
-export function readAnswers({ register }: Contents): { pack: RulePack; assessments: CriterionAssessment[] } {
+export function readAnswers({ register }: Pick<Contents, 'register'>): { pack: RulePack; assessments: CriterionAssessment[] } {
   const pack = rgesn2024v2;
   const attestations = Object.fromEntries(
     register.attestations

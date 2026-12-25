@@ -11,16 +11,19 @@
     "balise": "./dist/balise.mjs"
   },
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node --experimental-strip-types --no-warnings build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@balise/budgets": "workspace:*",
+    "@balise/criteria-engine": "workspace:*",
+    "@balise/documents": "workspace:*",
     "@balise/evidence": "workspace:*",
     "@balise/i18n": "workspace:*",
     "@balise/ledger": "workspace:*",
     "@balise/measure-core": "workspace:*",
+    "@balise/rule-packs": "workspace:*",
     "@balise/runner": "workspace:*",
     "@balise/schemas": "workspace:*",
     "playwright-core": "1.56.1"

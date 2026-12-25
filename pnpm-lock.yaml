@@ -60,6 +60,12 @@ importers:
       '@balise/budgets':
         specifier: workspace:*
         version: link:../../packages/budgets
+      '@balise/criteria-engine':
+        specifier: workspace:*
+        version: link:../../packages/criteria-engine
+      '@balise/documents':
+        specifier: workspace:*
+        version: link:../../packages/documents
       '@balise/evidence':
         specifier: workspace:*
         version: link:../../packages/evidence
@@ -72,6 +78,9 @@ importers:
       '@balise/measure-core':
         specifier: workspace:*
         version: link:../../packages/measure-core
+      '@balise/rule-packs':
+        specifier: workspace:*
+        version: link:../../packages/rule-packs
       '@balise/runner':
         specifier: workspace:*
         version: link:../runner

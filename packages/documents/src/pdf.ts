@@ -140,6 +140,9 @@ export async function readPdf(file: Uint8Array): Promise<PdfContents> {
 
 /** pdf.js draws as well as reads. outside a browser it looks for a canvas while it loads, and warns that there is none. */
 export async function pdfjs() {
+  // its worker runs on this thread. left alone it looks for the file next to its own, where a bundle has none.
+  // @ts-expect-error the package describes every file of its own but this one.
+  await import('pdfjs-dist/legacy/build/pdf.worker.mjs');
   if ('DOMMatrix' in globalThis) return import('pdfjs-dist/legacy/build/pdf.mjs');
   for (const name of ['DOMMatrix', 'ImageData', 'Path2D']) Object.assign(globalThis, { [name]: class {} });
   const { warn } = console;

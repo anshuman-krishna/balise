@@ -2,6 +2,7 @@ import type { Catalog } from './en.js';
 import { cli } from './cli.fr.js';
 import { documents } from './documents.fr.js';
 import { files } from './files.fr.js';
+import { verify } from './verify.fr.js';
 
 // catalogue français. même structure que le catalogue anglais, vérifiée par
 // le compilateur. règle maison : aucun tiret cadratin dans les chaînes.
@@ -10,6 +11,7 @@ export const fr: Catalog = {
   cli,
   documents,
   files,
+  verify,
   a11y: {
     skipToContent: 'Aller au contenu',
     evidence: 'Réponses citées',

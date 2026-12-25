@@ -12,6 +12,12 @@ export interface Io {
   systemLocale: string;
 }
 
+/** a page or a document may come from anyone: nothing it says steers the terminal, or changes the direction of its text. */
+export function printable(io: Io): Io {
+  const visible = (text: string) => text.replace(/(?![\n\t])[\p{Cc}\p{Cf}]/gu, '\ufffd');
+  return { ...io, out: (text) => io.out(visible(text)), err: (text) => io.err(visible(text)) };
+}
+
 /** a request the tool cannot act on. printed without a stack, exit code 2. */
 export class UsageError extends Error {}
 
