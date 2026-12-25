@@ -187,7 +187,10 @@ Measurements are taken with Chromium, pinned to an exact build:
   as not audit evidence, at every surface where it appears.
 
 The browser is launched with Chrome's own adaptive behaviour disabled, because
-those features change what a page does between two identical runs:
+those features change what a page does between two identical runs. The services
+Chromium asks for whatever page is open (accounts, push messages, form filling,
+the clock) are given an address it never opens, so that a measurement asks for
+the page and for nothing else:
 
 ```
 --disable-extensions
@@ -200,6 +203,11 @@ those features change what a page does between two identical runs:
 --no-first-run
 --no-default-browser-check
 --metrics-recording-only
+--gaia-url=http://127.0.0.1:9
+--google-base-url=http://127.0.0.1:9
+--gcm-checkin-url=http://127.0.0.1:9
+--autofill-server-url=http://127.0.0.1:9
+--enable-features=CDPScreenshotNewSurface,NetworkTimeServiceQuerying:FetchBehavior/on-demand-only
 ```
 
 Chromium runs inside its own sandbox. Turning that off takes an explicit

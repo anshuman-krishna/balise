@@ -54,3 +54,4 @@ would otherwise have to reconstruct the reasoning from a diff.
 | [0014](0014-one-reader-for-what-people-write.md) | One reader for the files people write | Accepted |
 | [0015](0015-nothing-is-decided-on-what-does-not-reproduce.md) | Nothing is decided on a metric that does not reproduce | Accepted |
 | [0016](0016-the-service-is-where-the-page-ends-up.md) | The service is where the page ends up | Accepted |
+| [0017](0017-the-browser-asks-for-nothing-of-its-own.md) | The browser asks for nothing of its own | Accepted |

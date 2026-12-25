@@ -4,8 +4,12 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { chromium, type Browser } from 'playwright-core';
 
+/** a port chromium opens for nobody. */
+const NOWHERE = 'http://127.0.0.1:9';
+
 // chrome's prediction, background sync and extensions change what a page does
-// between two identical runs. listed in METHODOLOGY.md section 3.
+// between two identical runs, and some of its own services are asked for
+// whatever page is open. listed in METHODOLOGY.md section 3.
 const LAUNCH_ARGS = [
   '--disable-extensions',
   '--disable-background-networking',
@@ -17,6 +21,13 @@ const LAUNCH_ARGS = [
   '--no-first-run',
   '--no-default-browser-check',
   '--metrics-recording-only',
+  `--gaia-url=${NOWHERE}`,
+  `--google-base-url=${NOWHERE}`,
+  `--gcm-checkin-url=${NOWHERE}`,
+  `--autofill-server-url=${NOWHERE}`,
+  // the clock on demand only, which nothing does. chromium goes by the last
+  // switch of a name, so the feature playwright asks for is repeated.
+  '--enable-features=CDPScreenshotNewSurface,NetworkTimeServiceQuerying:FetchBehavior/on-demand-only',
 ];
 
 /**
