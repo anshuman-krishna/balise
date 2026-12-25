@@ -2,7 +2,8 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    # a commit goes to next first, and on to main once every job here is green.
+    branches: [main, next]
   pull_request:
 
 permissions:
