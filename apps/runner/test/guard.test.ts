@@ -226,7 +226,7 @@ describe.skipIf(!(await browserInstalled()))('a browser behind the guard', () =>
   const titled = async (page: Page): Promise<unknown> =>
     page.waitForFunction('document.title !== "loading"', null, { timeout: 30_000 });
 
-  /** loads an address, stays until its scripts are done, and gives what they left in the title. */
+  /** loads an address, stays until its scripts are done, and gives what they left in the title. one that does not load leaves nothing. */
   async function visit(address: string, args: readonly string[], done = titled): Promise<{ title: string; error: string | null }> {
     const browser = await launchBrowser({ args });
     try {
@@ -235,7 +235,8 @@ describe.skipIf(!(await browserInstalled()))('a browser behind the guard', () =>
         () => null,
         (failure: Error) => failure.message.split('\n')[0]!,
       );
-      if (error === null) await done(page);
+      if (error !== null) return { title: '', error };
+      await done(page);
       return { title: await page.title(), error };
     } finally {
       await browser.close();
