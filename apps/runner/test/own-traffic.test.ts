@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { setTimeout as pause } from 'node:timers/promises';
 import { expect, it } from 'vitest';
-import { launchBrowser } from '../src/browser.js';
+import { DICTIONARIES, launchBrowser } from '../src/browser.js';
 import { browserInstalled } from './browser.js';
 
 /** forms and a password field: what chromium asks its own services about. */
@@ -28,10 +28,15 @@ it.skipIf(!(await browserInstalled()))('the browser asks for the page and for no
   await once(proxy, 'listening');
   const { port } = proxy.address() as AddressInfo;
   const browser = await launchBrowser({
-    args: [`--proxy-server=http://127.0.0.1:${port}`, '--proxy-bypass-list=<-loopback>'],
+    args: [`--proxy-server=http://127.0.0.1:${port}`, `--proxy-bypass-list=<-loopback>;${DICTIONARIES}`],
   });
   try {
-    await (await browser.newPage()).goto('http://site.example/');
+    const page = await browser.newPage();
+    await page.goto('http://site.example/');
+    // past the proxy, so what is asked for there has to end inside the browser.
+    const dictionary = page.waitForEvent('requestfailed');
+    await page.evaluate((host) => void fetch(`https://${host}/`).catch(() => null), DICTIONARIES);
+    expect((await dictionary).failure()?.errorText).toBe('net::ERR_NAME_NOT_RESOLVED');
     // the check-in for push messages is the last of them, and takes its time.
     await pause(12_000);
     expect([...asked]).toEqual(['site.example']);

@@ -189,8 +189,9 @@ Measurements are taken with Chromium, pinned to an exact build:
 The browser is launched with Chrome's own adaptive behaviour disabled, because
 those features change what a page does between two identical runs. The services
 Chromium asks for whatever page is open (accounts, push messages, form filling,
-the clock) are given an address it never opens, so that a measurement asks for
-the page and for nothing else:
+the clock) are given an address it never opens, and the one name it fetches its
+spelling dictionary from leads nowhere, so that a measurement asks for the page
+and for nothing else:
 
 ```
 --disable-extensions
@@ -207,6 +208,7 @@ the page and for nothing else:
 --google-base-url=http://127.0.0.1:9
 --gcm-checkin-url=http://127.0.0.1:9
 --autofill-server-url=http://127.0.0.1:9
+--host-resolver-rules=MAP redirector.gvt1.com ~NOTFOUND
 --enable-features=CDPScreenshotNewSurface,NetworkTimeServiceQuerying:FetchBehavior/on-demand-only
 ```
 

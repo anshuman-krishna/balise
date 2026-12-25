@@ -7,6 +7,13 @@ import { chromium, type Browser } from 'playwright-core';
 /** a port chromium opens for nobody. */
 const NOWHERE = 'http://127.0.0.1:9';
 
+/**
+ * where chromium on linux gets the dictionary of its spelling checker. nothing
+ * turns that off or moves it, so this one name leads nowhere. behind a proxy it
+ * has to be on the bypass list as well, or the proxy is asked instead.
+ */
+export const DICTIONARIES = 'redirector.gvt1.com';
+
 // chrome's prediction, background sync and extensions change what a page does
 // between two identical runs, and some of its own services are asked for
 // whatever page is open. listed in METHODOLOGY.md section 3.
@@ -25,6 +32,7 @@ const LAUNCH_ARGS = [
   `--google-base-url=${NOWHERE}`,
   `--gcm-checkin-url=${NOWHERE}`,
   `--autofill-server-url=${NOWHERE}`,
+  `--host-resolver-rules=MAP ${DICTIONARIES} ~NOTFOUND`,
   // the clock on demand only, which nothing does. chromium goes by the last
   // switch of a name, so the feature playwright asks for is repeated.
   '--enable-features=CDPScreenshotNewSurface,NetworkTimeServiceQuerying:FetchBehavior/on-demand-only',

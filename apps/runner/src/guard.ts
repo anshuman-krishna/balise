@@ -2,6 +2,7 @@ import { Resolver } from 'node:dns/promises';
 import { once } from 'node:events';
 import { connect, createServer, isIP, type AddressInfo, type Socket } from 'node:net';
 import { isOneOf, isPublicAddress, ownAddresses } from './addresses.js';
+import { DICTIONARIES } from './browser.js';
 
 // a browser that opens an address a stranger typed runs whatever that address
 // serves, from inside this network. here it reaches the network through one
@@ -231,7 +232,8 @@ export async function startGuard(options: GuardOptions = {}): Promise<Guard> {
     browserArgs: [
       `--proxy-server=socks5://127.0.0.1:${port}`,
       // chromium goes to its own machine without asking a proxy, unless it is told not to.
-      '--proxy-bypass-list=<-loopback>',
+      // its dictionary is no wish of the page, so it goes past this door, to the rule below.
+      `--proxy-bypass-list=<-loopback>;${DICTIONARIES}`,
       // names are looked up here and nowhere else, not even ahead of time.
       '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1',
       '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
