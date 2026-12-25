@@ -97,7 +97,7 @@ describe('a broken balise.yml', () => {
     await writeFile(join(folder, 'balise.yml'), CONFIG.replace('bytes:', 'bites:'));
     const { code, err } = await balise('runs');
     expect(code).toBe(2);
-    expect(err).toMatch(/line 11: `bites` is not a key/);
+    expect(err).toMatch(/line 11: `budgets` does not know `bites`/);
   });
 });
 

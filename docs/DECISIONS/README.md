@@ -51,3 +51,4 @@ would otherwise have to reconstruct the reasoning from a diff.
 | [0011](0011-the-register-is-a-folder.md) | The register is a folder | Accepted |
 | [0012](0012-no-body-is-read-back.md) | No body is read back | Accepted |
 | [0013](0013-a-document-carries-its-evidence.md) | A document carries its evidence | Accepted |
+| [0014](0014-one-reader-for-what-people-write.md) | One reader for the files people write | Accepted |

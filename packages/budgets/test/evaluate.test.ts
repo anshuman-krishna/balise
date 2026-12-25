@@ -4,7 +4,7 @@ import { evaluateBudgets, readConfig, summariseCheck, type ScenarioMeasurement }
 import { aggregate, floor, metric, noFloor, route } from './helpers.js';
 
 function config(source: string): BudgetConfig {
-  const result = readConfig(`version: 1\nservice: p\nprofiles: [mobile-4g]\nreference_model: swd@4.0\n${source}`);
+  const result = readConfig(`version: 1\nservice: p\nprofiles: [mobile-4g]\nreference_model: swd@4.0\n${source}`, 'en');
   if (result.status !== 'ok') {
     throw new Error(result.issues.map((issue) => issue.message).join('; '));
   }

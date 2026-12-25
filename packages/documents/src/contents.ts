@@ -22,7 +22,6 @@ import {
   isMeasured,
   readRegister,
   readSeries,
-  referenceModel,
   seriesKey,
   type CarbonEstimate,
   type Comparison,
@@ -33,11 +32,11 @@ import {
   type Withdrawn,
 } from '@balise/evidence';
 import { fingerprintDifferences } from '@balise/measure-core';
-import { readConfig } from '@balise/budgets';
+import { CONFIG_FILE, readConfig, type FileIssue } from '@balise/budgets';
 import { catalogs } from '@balise/i18n';
 import { evaluate } from '@balise/criteria-engine';
 import { rgesn2024v2 } from '@balise/rule-packs';
-import { readDossier, type Dossier, type WrittenCommitment } from './dossier.js';
+import { DOSSIER_FILE, readDossier, type Dossier, type WrittenCommitment } from './dossier.js';
 import type { DocumentEvidence } from './evidence.js';
 import { dayOf } from './words.js';
 
@@ -100,30 +99,28 @@ export interface Contents {
 /** balise.yml or dossier.yml does not read, or does not say what this kind of document needs. */
 export class FilesUnreadable extends Error {
   override name = 'FilesUnreadable';
+  readonly file: string;
+  readonly issues: readonly FileIssue[];
+
+  constructor(file: string, issues: readonly FileIssue[]) {
+    super(issues.map(({ line, message }) => `${file}:${line}: ${message}`).join('\n'));
+    this.file = file;
+    this.issues = issues;
+  }
 }
 
 export function readFiles(
   { kind, config: configText, dossier: dossierText, locale }: Pick<DocumentEvidence, 'kind' | 'config' | 'dossier' | 'locale'>,
 ): { config: BudgetConfig; dossier: Dossier } {
-  const config = readConfig(configText);
-  if (config.status === 'invalid') {
-    throw new FilesUnreadable(`balise.yml:${config.issues[0]!.line}: ${config.issues[0]!.message}`);
-  }
+  const config = readConfig(configText, locale);
+  if (config.status === 'invalid') throw new FilesUnreadable(CONFIG_FILE, config.issues);
   const dossier = readDossier(dossierText, config.config, locale);
-  if (dossier.status === 'invalid') {
-    throw new FilesUnreadable(`dossier.yml:${dossier.issues[0]!.line}: ${dossier.issues[0]!.message}`);
-  }
-  const missing = catalogs[locale].documents.dossier;
-  if (config.config.scenarios.length === 0) throw new FilesUnreadable(missing.noPages);
-  if (kind === 'rapport' && dossier.dossier.contract === undefined) throw new FilesUnreadable(missing.needsContract);
-  if (kind === 'declaration' && dossier.dossier.declaration === undefined) {
-    throw new FilesUnreadable(missing.needsDeclaration);
-  }
-  try {
-    referenceModel(config.config.referenceModel);
-  } catch (error) {
-    throw new FilesUnreadable(`balise.yml: ${(error as Error).message}`);
-  }
+  if (dossier.status === 'invalid') throw new FilesUnreadable(DOSSIER_FILE, dossier.issues);
+  const { needs } = catalogs[locale].files;
+  const lacks = (file: string, message: string) => new FilesUnreadable(file, [{ line: 1, message }]);
+  if (config.config.scenarios.length === 0) throw lacks(CONFIG_FILE, needs.pages);
+  if (kind === 'rapport' && dossier.dossier.contract === undefined) throw lacks(DOSSIER_FILE, needs.contract);
+  if (kind === 'declaration' && dossier.dossier.declaration === undefined) throw lacks(DOSSIER_FILE, needs.declaration);
   return { config: config.config, dossier: dossier.dossier };
 }
 

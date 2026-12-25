@@ -18,8 +18,6 @@ export const cli = {
   errors: {
     unknownCommand: '{command} is not a command.',
     noConfig: 'no balise.yml in {dir}. balise init writes one, or give an address to measure.',
-    badConfig: '{file} cannot be read:',
-    badConfigLine: '  line {line}: {message}',
     noScenarios: 'balise.yml names no page to measure. add `base_url` and `scenarios`, or give an address.',
     noBaseUrl: 'balise.yml has no `base_url`. add one, or pass --base-url.',
     unknownScenario: '{id} is not a page of balise.yml ({known}).',

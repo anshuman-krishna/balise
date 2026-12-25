@@ -30,6 +30,7 @@ const PROVENANCE = {
 function config(source: string): BudgetConfig {
   const result = readConfig(
     `version: 1\nservice: p\nruns: 5\nprofiles: [mobile-4g]\nreference_model: swd@4.0\n${source}`,
+    'en',
   );
   if (result.status !== 'ok') {
     throw new Error(result.issues.map((issue) => issue.message).join('; '));

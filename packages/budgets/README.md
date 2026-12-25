@@ -4,7 +4,8 @@ Reads `balise.yml`, decides what a measurement does to a pull request, and never
 fails a build on noise.
 
 ```
-readConfig(source)                  balise.yml, or every problem with it
+readConfig(source, locale)          balise.yml, or every problem with it
+readFilled(source, file, schema)    the same for any other file people fill in
 evaluateBudgets(input)              one assessment per rule per scenario it names
 summariseCheck(assessments, policy) what that does to the merge
 ```
@@ -49,10 +50,10 @@ it expires.
 
 ## The config
 
-`balise.yml` is read by a parser written here, over a documented subset of yaml.
-Anything outside the subset is refused by name with its line number: anchors,
-aliases, tags, block scalars, merge keys, several documents, tab indentation. A
-file that decides whether a build fails is not a place for a parser to guess.
+Every value is the text it was written as, until a field says how it reads.
+Anchors, aliases, tags, merge keys and a second document are refused. What is
+wrong comes back all at once, each with its line, in French or in English
+([ADR 0014](../../docs/DECISIONS/0014-one-reader-for-what-people-write.md)).
 
 An unknown key is an error, not a shrug. A typo in a budget key would otherwise
 switch a limit off in silence, which is the worst thing this package could do.

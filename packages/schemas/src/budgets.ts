@@ -118,20 +118,6 @@ export const BudgetConfig = z.object({
 });
 export type BudgetConfig = z.infer<typeof BudgetConfig>;
 
-/** a refusal to read the file, with the line that caused it. */
-export const ConfigIssue = z.object({
-  line: z.number().int().nonnegative(),
-  path: z.string(),
-  message: z.string().min(1),
-});
-export type ConfigIssue = z.infer<typeof ConfigIssue>;
-
-export const ConfigResult = z.discriminatedUnion('status', [
-  z.object({ status: z.literal('ok'), config: BudgetConfig }),
-  z.object({ status: z.literal('invalid'), issues: z.array(ConfigIssue).min(1) }),
-]);
-export type ConfigResult = z.infer<typeof ConfigResult>;
-
 // ---------------------------------------------------------------------------
 // what the engine returns
 // ---------------------------------------------------------------------------

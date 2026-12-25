@@ -38,7 +38,7 @@ describe('the generated budget canon', () => {
   });
 
   it('carries a balise.yml the reader accepts', () => {
-    expect(readConfig(budgetCanon.source).status).toBe('ok');
+    expect(readConfig(budgetCanon.source, 'en').status).toBe('ok');
   });
 });
 

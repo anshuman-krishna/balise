@@ -1,6 +1,5 @@
-export { answersTemplate, packReference, readAnswersFile } from './answers.js';
-export { dossierTemplate, readDossier, type Dossier } from './dossier.js';
-export type { FileIssue } from './filled-in.js';
+export { ANSWERS_FILE, answersTemplate, packReference, readAnswersFile, type GivenAnswer } from './answers.js';
+export { DOSSIER_FILE, dossierTemplate, readDossier, type Dossier } from './dossier.js';
 export {
   digestOf,
   DocumentEvidence,
@@ -10,7 +9,7 @@ export {
   TEMPLATE,
   type DocumentRequest,
 } from './evidence.js';
-export { FilesUnreadable, readContents, type Contents } from './contents.js';
+export { FilesUnreadable, readAnswers, readContents, readFiles, type Contents } from './contents.js';
 export { renderDocument } from './render.js';
 export type { Fonts } from './style.js';
 export {

@@ -1,5 +1,6 @@
 import { cli } from './cli.en.js';
 import { documents } from './documents.en.js';
+import { files } from './files.en.js';
 
 // english catalog: the app chrome language in the current design canon.
 // french domain terms stay french, verbatim; they are legal vocabulary,
@@ -8,6 +9,7 @@ import { documents } from './documents.en.js';
 export const en = {
   cli,
   documents,
+  files,
   a11y: {
     skipToContent: 'Skip to content',
     evidence: 'Cited responses',

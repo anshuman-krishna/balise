@@ -33,7 +33,7 @@ service: sevre-et-loire
 profiles: [mobile-4g]
 reference_model: swd@4.0
 budgets:
-${text}`);
+${text}`, 'en');
   if (result.status !== 'ok') throw new Error(JSON.stringify(result.issues));
   return result.config;
 }

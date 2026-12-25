@@ -1,77 +1,68 @@
 import { z } from 'zod';
 import { AssessmentStatus, type RulePack } from '@balise/schemas';
+import { readFilled, rule, text, version, type FileIssue } from '@balise/budgets';
 import { catalogs, fill, type Locale } from '@balise/i18n';
 import type { Attestation } from '@balise/evidence';
-import { readFilled, type FileIssue } from './filled-in.js';
 
 // reponses.yml: one answer for each criterion of the referential. an answer is
 // a statement by a person, so the file holds none until someone writes it.
 
-const Answer = z.union([
-  AssessmentStatus.transform((status) => ({ status, justification: undefined, evidence: undefined })),
-  z.strictObject({
-    status: AssessmentStatus,
-    justification: z.string().trim().min(1).optional(),
-    evidence: z.array(z.string().trim().min(1)).optional(),
-  }),
-]);
-
-const AnswersFile = z.strictObject({
-  version: z.literal(1),
-  referential: z.string().min(1),
-  answers: z.record(z.string(), Answer),
-});
+export const ANSWERS_FILE = 'reponses.yml';
 
 export const packReference = ({ id, version }: Pick<RulePack, 'id' | 'version'>) => `${id}@${version}`;
 
+const Answer = z.preprocess(
+  (written) => (typeof written === 'string' ? { status: written } : written),
+  z.strictObject({ status: AssessmentStatus, justification: text.optional(), evidence: z.array(text).default([]) }),
+);
+
+const answersFile = (pack: RulePack) => {
+  const reference = packReference(pack);
+  const known = new Set<string>(pack.criteria.map(({ id }) => id));
+  const criterion = z.string().refine((id) => known.has(id), rule('criterion', { pack: reference }));
+  return z.strictObject({
+    version,
+    referential: text.refine((written) => written === reference, rule('referential', { known: reference })),
+    answers: z.record(criterion, Answer),
+  });
+};
+
+/** what someone answered, before a name is put to it. `non_evalue` takes an earlier answer back. */
+export type GivenAnswer = Omit<Attestation, 'attestedBy'>;
+
+export type AnswersResult = { status: 'ok'; answers: GivenAnswer[] } | { status: 'invalid'; issues: FileIssue[] };
+
+export function readAnswersFile(source: string, pack: RulePack, locale: Locale): AnswersResult {
+  const names = catalogs[locale].files;
+  const file = readFilled(source, ANSWERS_FILE, answersFile(pack), locale, ([top, id, key]) => {
+    if (top !== 'answers' || id === undefined) return undefined;
+    return key === undefined ? fill(names.criterion, { id }) : fill(names.criterionKey, { id, key });
+  });
+  if (file.status === 'invalid') return file;
+  const { referential, answers } = file.value;
+  return {
+    status: 'ok',
+    answers: Object.entries(answers).map(([criterionId, { status, justification, evidence }]) => ({
+      ...{ format: 'balise-attestation/1', pack: referential, criterionId, status, evidenceRefs: evidence },
+      ...(justification === undefined ? {} : { justification }),
+    })),
+  };
+}
+
 /** the file to fill in: every criterion in its own words, and no answer. */
 export function answersTemplate(pack: RulePack, locale: Locale): string {
-  const { template } = catalogs[locale].documents.answers;
-  const families = pack.families.map(({ id, labelFr }) =>
-    [
-      `\n  # ${labelFr}`,
-      ...pack.criteria
-        .filter((criterion) => criterion.family === id)
-        .map((criterion) => `  # ${criterion.statementFr.replace(/\s+/g, ' ')}\n  ${criterion.id}: non_evalue`),
-    ].join('\n'),
-  );
+  const families = pack.families.map(({ id, labelFr }) => [
+    `\n  # ${labelFr}`,
+    ...pack.criteria
+      .filter((criterion) => criterion.family === id)
+      .map((criterion) => `  # ${criterion.statementFr.replace(/\s+/g, ' ')}\n  ${criterion.id}: non_evalue`),
+  ]);
   return [
-    ...template.map((line) => `# ${line}`),
+    ...catalogs[locale].files.answers.map((line) => `# ${line}`),
     'version: 1',
     `referential: ${packReference(pack)}`,
     'answers:',
-    ...families,
+    ...families.flat(),
     '',
   ].join('\n');
-}
-
-export type AnswersResult =
-  | { status: 'ok'; answers: Omit<Attestation, 'attestedBy'>[] }
-  | { status: 'invalid'; issues: FileIssue[] };
-
-/** the answers someone gave. a criterion left at non_evalue is not an answer. */
-export function readAnswersFile(source: string, pack: RulePack, locale: Locale): AnswersResult {
-  const file = readFilled(source, 'reponses.yml', AnswersFile, locale);
-  if (file.status === 'invalid') return file;
-  const rules = catalogs[locale].documents.answers;
-  const { referential, answers } = file.value;
-  const issues: FileIssue[] = [];
-  if (referential !== packReference(pack)) {
-    issues.push({ line: file.lineOf(['referential']), message: fill(rules.otherPack, { value: referential, known: packReference(pack) }) });
-  }
-  const known = new Set<string>(pack.criteria.map((criterion) => criterion.id));
-  for (const id of Object.keys(answers)) {
-    if (!known.has(id)) issues.push({ line: file.lineOf(['answers', id]), message: fill(rules.unknown, { id }) });
-  }
-  if (issues.length > 0) return { status: 'invalid', issues };
-  return {
-    status: 'ok',
-    answers: Object.entries(answers)
-      .filter(([, answer]) => answer.status !== 'non_evalue')
-      .map(([criterionId, { status, justification, evidence }]) => ({
-        ...{ format: 'balise-attestation/1' as const, pack: referential, criterionId, status },
-        ...(justification === undefined ? {} : { justification }),
-        evidenceRefs: evidence ?? [],
-      })),
-  };
 }

@@ -2,12 +2,11 @@ import { readFile } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 import type { BudgetConfig, OrganizationId } from '@balise/schemas';
 import { fill } from '@balise/i18n';
-import { readConfig } from '@balise/budgets';
+import { CONFIG_FILE, readConfig, type FileIssue } from '@balise/budgets';
 import { openFileRegister, type FileRegister } from '@balise/ledger/file';
 import { readRegister, readSeries, type Register, type Series } from '@balise/evidence';
 import { UsageError, type Session } from './io.js';
 
-export const CONFIG_FILE = 'balise.yml';
 export const REGISTER_FOLDER = '.balise';
 
 export interface Workspace {
@@ -18,7 +17,7 @@ export interface Workspace {
 }
 
 export async function openWorkspace(session: Session, dir: string | undefined): Promise<Workspace> {
-  const { io, t } = session;
+  const { io, locale } = session;
   const folder = dir === undefined ? io.cwd : isAbsolute(dir) ? dir : resolve(io.cwd, dir);
   const text = await readFile(join(folder, CONFIG_FILE), 'utf8').catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT') return null;
@@ -27,17 +26,13 @@ export async function openWorkspace(session: Session, dir: string | undefined): 
   const register = openFileRegister(join(folder, REGISTER_FOLDER));
   if (text === null) return { folder, register, config: null };
 
-  const result = readConfig(text);
-  if (result.status === 'invalid') {
-    throw new UsageError(
-      [
-        fill(t.cli.errors.badConfig, { file: CONFIG_FILE }),
-        ...result.issues.map(({ line, message }) => fill(t.cli.errors.badConfigLine, { line, message })),
-      ].join('\n'),
-    );
-  }
+  const result = readConfig(text, locale);
+  if (result.status === 'invalid') throw new UsageError(fileProblems(session, CONFIG_FILE, result.issues));
   return { folder, register, config: result.config };
 }
+
+export const fileProblems = ({ t }: Session, file: string, issues: readonly FileIssue[]): string =>
+  [fill(t.files.unreadable, { file }), ...issues.map((issue) => fill(t.files.line, { ...issue }))].join('\n');
 
 export function requireConfig(session: Session, workspace: Workspace): BudgetConfig {
   if (workspace.config !== null) return workspace.config;

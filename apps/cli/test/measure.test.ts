@@ -36,7 +36,7 @@ budgets:
 
 describe('what balise measure goes through', () => {
   it('is every page of balise.yml, once per profile and pass', () => {
-    const read = readConfig(configOf('https://sevre-et-loire.example', '[cold, warm]', '[desktop-fibre, mobile-4g]'));
+    const read = readConfig(configOf('https://sevre-et-loire.example', '[cold, warm]', '[desktop-fibre, mobile-4g]'), 'fr');
     if (read.status !== 'ok') throw new Error(read.issues[0]!.message);
     const io: Io = { cwd: '.', env: {}, out: () => {}, err: () => {}, progress: () => {}, now: () => new Date(), systemLocale: 'fr' };
     const targets = targetsOf(openSession(io, 'fr'), read.config, { targets: [], sessions: 1, coverage: false });

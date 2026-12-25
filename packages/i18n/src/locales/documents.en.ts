@@ -365,34 +365,4 @@ export const documents = {
     },
     withdrawn: 'Entry {sequence} was withdrawn: {reason}',
   },
-  files: {
-    issue: '`{name}`: {message}',
-    missing: '`{name}` is missing',
-  },
-  answers: {
-    template: [
-      'the answers to the criteria. put one in place of each non_evalue, then: balise attest --by "your name"',
-      'conforme, partiellement_conforme, non_conforme, non_applicable',
-      'anything but conforme needs its reason: 1.1: { status: non_conforme, justification: "..." }',
-    ],
-    otherPack: 'these answers are for {value}, and this version carries {known}',
-    unknown: '`{id}` is not a criterion of the referential',
-  },
-  dossier: {
-    template: {
-      header: 'what no measurement says: who hands the documents over, to whom, and what was signed',
-      example: 'true while the names are made up: the document then says so on its first page',
-      commitments: 'what both parties signed, or what you propose. balise writes neither the wording nor the threshold',
-      declaration: 'for the ecodesign declaration: who answers for the service, and how to write to them',
-      verifyAt: 'the page where you serve the check of a document, if you do',
-    },
-    noPages: 'balise.yml names no page under `scenarios`, and a document is about pages',
-    needsContract: 'an execution report needs `contract`, with its `reference`',
-    needsDeclaration: 'a declaration needs `declaration`, with `entity` and `contact`',
-    renewable: '`renewable: true` needs `checked_on` and `source`: who checked, and when',
-    limit: '`{value}` does not read as a limit here, it should look like {example}',
-    twice: '`{value}` names two commitments',
-    page: '`{value}` is not a page of balise.yml',
-    combination: '`{value}` is not measured under that profile and cache in balise.yml',
-  },
 };

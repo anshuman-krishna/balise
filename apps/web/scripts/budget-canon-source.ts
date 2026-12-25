@@ -220,7 +220,7 @@ const PROVENANCE: CheckProvenance = {
 // ---------------------------------------------------------------------------
 
 export function buildBudgetCanon() {
-  const parsed = readConfig(CANON_CONFIG_SOURCE);
+  const parsed = readConfig(CANON_CONFIG_SOURCE, 'en');
   if (parsed.status !== 'ok') {
     throw new Error(parsed.issues.map((issue) => `line ${issue.line}: ${issue.message}`).join('\n'));
   }

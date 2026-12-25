@@ -93,7 +93,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   apps/runner:
     dependencies:
@@ -115,7 +115,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   apps/web:
     dependencies:
@@ -179,16 +179,16 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^4.7.0
-        version: 4.7.0(supports-color@7.2.0)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.7.0(supports-color@7.2.0)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
       vite:
         specifier: ^7.3.8
-        version: 7.3.8(@types/node@24.19.5)
+        version: 7.3.8(@types/node@24.19.5)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/attribution:
     dependencies:
@@ -204,10 +204,13 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/budgets:
     dependencies:
+      '@balise/carbon-models':
+        specifier: workspace:*
+        version: link:../carbon-models
       '@balise/i18n':
         specifier: workspace:*
         version: link:../i18n
@@ -217,6 +220,12 @@ importers:
       '@balise/schemas':
         specifier: workspace:*
         version: link:../schemas
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -226,7 +235,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/carbon-models:
     dependencies:
@@ -239,7 +248,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/criteria-engine:
     dependencies:
@@ -252,7 +261,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/documents:
     dependencies:
@@ -322,7 +331,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/evidence:
     dependencies:
@@ -353,7 +362,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/i18n:
     devDependencies:
@@ -362,7 +371,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/ledger:
     dependencies:
@@ -381,7 +390,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/measure-core:
     dependencies:
@@ -394,7 +403,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/rule-packs:
     dependencies:
@@ -413,7 +422,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/schemas:
     dependencies:
@@ -426,7 +435,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
   packages/ui:
     dependencies:
@@ -454,7 +463,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
 
 packages:
 
@@ -1717,6 +1726,11 @@ packages:
   yallist@3.1.1:
     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
   yocto-queue@0.1.0:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
@@ -2252,7 +2266,7 @@ snapshots:
       '@typescript-eslint/types': 8.77.0
       eslint-visitor-keys: 5.0.1
 
-  '@vitejs/plugin-react@4.7.0(supports-color@7.2.0)(vite@7.3.8(@types/node@24.19.5))':
+  '@vitejs/plugin-react@4.7.0(supports-color@7.2.0)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.21(supports-color@7.2.0)
       '@babel/plugin-transform-react-jsx-self': 7.29.7(@babel/core@7.29.21(supports-color@7.2.0))
@@ -2260,7 +2274,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-beta.27
       '@types/babel__core': 7.20.5
       react-refresh: 0.17.0
-      vite: 7.3.8(@types/node@24.19.5)
+      vite: 7.3.8(@types/node@24.19.5)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -2273,13 +2287,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.1
 
-  '@vitest/mocker@4.1.12(vite@7.3.8(@types/node@24.19.5))':
+  '@vitest/mocker@4.1.12(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.8(@types/node@24.19.5)
+      vite: 7.3.8(@types/node@24.19.5)(yaml@2.9.1)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -2795,7 +2809,7 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  vite@7.3.8(@types/node@24.19.5):
+  vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -2806,11 +2820,12 @@ snapshots:
     optionalDependencies:
       '@types/node': 24.19.5
       fsevents: 2.3.3
+      yaml: 2.9.1
 
-  vitest@4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)):
+  vitest@4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@24.19.5))
+      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@24.19.5)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -2827,7 +2842,7 @@ snapshots:
       tinyexec: 1.6.0
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.1
-      vite: 7.3.8(@types/node@24.19.5)
+      vite: 7.3.8(@types/node@24.19.5)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 24.19.5
@@ -2846,6 +2861,8 @@ snapshots:
   word-wrap@1.2.5: {}
 
   yallist@3.1.1: {}
+
+  yaml@2.9.1: {}
 
   yocto-queue@0.1.0: {}
 

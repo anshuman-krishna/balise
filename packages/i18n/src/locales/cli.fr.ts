@@ -20,8 +20,6 @@ export const cli: typeof en = {
   errors: {
     unknownCommand: "{command} n'est pas une commande.",
     noConfig: 'pas de balise.yml dans {dir}. balise init en écrit un, ou donnez une adresse à mesurer.',
-    badConfig: '{file} est illisible :',
-    badConfigLine: '  ligne {line} : {message}',
     noScenarios: 'balise.yml ne nomme aucune page. ajoutez `base_url` et `scenarios`, ou donnez une adresse.',
     noBaseUrl: "balise.yml n'a pas de `base_url`. ajoutez-la, ou passez --base-url.",
     unknownScenario: "{id} n'est pas une page de balise.yml ({known}).",

@@ -1,8 +1,9 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { CONFIG_FILE } from '@balise/budgets';
 import { fill } from '@balise/i18n';
 import { UsageError, type Session } from '../io.js';
-import { CONFIG_FILE, slug } from '../workspace.js';
+import { slug } from '../workspace.js';
 
 export async function init(session: Session, folder: string, options: { url?: string; service?: string }): Promise<number> {
   const { io, t } = session;

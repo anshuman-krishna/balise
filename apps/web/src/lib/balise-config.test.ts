@@ -9,7 +9,7 @@ import { readConfig } from '@balise/budgets';
 const source = readFileSync(fileURLToPath(new URL('../../../../balise.yml', import.meta.url)), 'utf8');
 
 describe('our own balise.yml', () => {
-  const result = readConfig(source);
+  const result = readConfig(source, 'en');
 
   it('reads without a single refusal', () => {
     if (result.status !== 'ok') {

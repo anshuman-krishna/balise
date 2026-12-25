@@ -371,34 +371,4 @@ export const documents: typeof en = {
     },
     withdrawn: "L'entrée {sequence} a été écartée : {reason}",
   },
-  files: {
-    issue: '`{name}` : {message}',
-    missing: '`{name}` manque',
-  },
-  answers: {
-    template: [
-      'les réponses aux critères. mettez-en une à la place de chaque non_evalue, puis : balise attest --by "votre nom"',
-      'conforme, partiellement_conforme, non_conforme, non_applicable',
-      'toute réponse autre que conforme se justifie : 1.1: { status: non_conforme, justification: "..." }',
-    ],
-    otherPack: 'ces réponses portent sur {value}, et cette version connaît {known}',
-    unknown: "`{id}` n'est pas un critère du référentiel",
-  },
-  dossier: {
-    template: {
-      header: "ce qu'aucune mesure ne dit : qui remet les documents, à qui, et ce qui a été signé",
-      example: 'true tant que les noms sont inventés : le document le dit alors sur sa première page',
-      commitments: "ce que les deux parties ont signé, ou ce que vous proposez. balise n'écrit ni le texte ni le seuil",
-      declaration: "pour la déclaration d'écoconception : qui répond du service, et comment lui écrire",
-      verifyAt: "la page où vous servez la vérification d'un document, si vous le faites",
-    },
-    noPages: 'balise.yml ne nomme aucune page sous `scenarios`, et un document porte sur des pages',
-    needsContract: "un rapport d'exécution demande `contract`, avec sa `reference`",
-    needsDeclaration: 'une déclaration demande `declaration`, avec `entity` et `contact`',
-    renewable: '`renewable: true` demande `checked_on` et `source` : qui a vérifié, et quand',
-    limit: '`{value}` ne se lit pas comme une limite ici, il faudrait par exemple {example}',
-    twice: '`{value}` nomme deux engagements',
-    page: "`{value}` n'est pas une page de balise.yml",
-    combination: "`{value}` n'est pas mesurée sous ce profil et ce cache dans balise.yml",
-  },
 };
