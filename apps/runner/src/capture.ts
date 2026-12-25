@@ -1,4 +1,4 @@
-import type { Browser, BrowserContext, CDPSession, Page, Response } from 'playwright-core';
+import { errors, type Browser, type BrowserContext, type CDPSession, type Page, type Response } from 'playwright-core';
 import type {
   CachePass,
   CapturedResource,
@@ -81,6 +81,18 @@ async function within<T>(work: Promise<T>, ms: number, what: string): Promise<T>
     return await Promise.race([work, expired]);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/** waits until nothing is loading. a stream left open never ends, and the failure names it. */
+async function settle(page: Page, log: NetworkLog, timeout: number): Promise<void> {
+  try {
+    await page.waitForLoadState('networkidle');
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError)) throw error;
+    const [first, ...others] = log.loading();
+    const rest = others.length === 0 ? '' : ` and ${others.length} more`;
+    throw new Error(`the page was still loading ${first ?? 'something'}${rest} after ${timeout} ms`);
   }
 }
 
@@ -178,7 +190,7 @@ export async function captureRun(browser: Browser, options: CaptureOptions): Pro
 
     await page.goto(options.url, { waitUntil: 'load', timeout });
     const domNodeCountAtLoad = Number(await page.evaluate(NODE_COUNT));
-    await page.waitForLoadState('networkidle');
+    await settle(page, log, timeout);
     const { requestCount, responses } = log.stop();
     const domNodeCountAtNetworkIdle = Number(await page.evaluate(NODE_COUNT));
     const jsExecutionMs = await scriptDurationMs(cdp);

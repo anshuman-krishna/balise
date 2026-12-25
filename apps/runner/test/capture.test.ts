@@ -4,6 +4,7 @@ import type { MetricId, RawCapture } from '@balise/schemas';
 import { extractMetrics } from '@balise/measure-core';
 import { launchBrowser } from '../src/browser.js';
 import { captureRun, type CaptureOptions } from '../src/capture.js';
+import { failureMessage } from '../src/measure.js';
 import { PROFILES } from '../src/profiles.js';
 import { browserInstalled } from './browser.js';
 import {
@@ -218,5 +219,10 @@ describe.skipIf(!installed)('captureRun', () => {
 
   it('fails a hung run rather than waiting on it', async () => {
     await expect(run('/', { profile: 'mobile-3g', runTimeoutMs: 1 })).rejects.toThrow(/[Tt]imeout/);
+  });
+
+  it('names what kept a page from coming to rest', async () => {
+    const failure = await run('/open', { runTimeoutMs: 3_000 }).then(() => null, failureMessage);
+    expect(failure).toBe(`the page was still loading ${site.origin}/stream? after 3000 ms`);
   });
 });

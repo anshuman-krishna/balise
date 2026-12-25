@@ -102,6 +102,7 @@ export async function startFixtureSite(): Promise<FixtureSite> {
     if (request.url === '/large.bin') return sendPartOfLarge(response);
     if (request.url === '/stream') return sendStream(response);
     if (request.url === '/broken.png') return sendBrokenPicture(response);
+    if (request.url === '/home') return send(response, 'text/html', html('<script src="/tag.js"></script>'));
     if (request.url === '/frame') return send(response, 'text/html', html(`${CUT_SHORT}<img src="/broken.png" alt="">`));
     return send(response, 'text/javascript', `/*${'t'.repeat(FIXTURE_THIRD_PARTY_BYTES - 4)}*/`);
   });
@@ -129,6 +130,7 @@ for (const word of words.slice(0, 1500)) list.append(Object.assign(document.crea
 <script src="/app.js"></script><script src="/zipped.js"></script><script src="/chunked.js"></script>
 <script src="/revalidated.js"></script><img src="/broken.png" alt=""><img src="/noise.png" alt="">
 <script>fetch('/none'); fetch('/large.bin', { method: 'HEAD' }); fetch('/missing'); fetch('/empty');</script>`,
+    '/open': '<script>fetch("/stream?session=s3cr3t")</script>',
     '/framed': `<iframe src="${elsewhere}/frame"></iframe>`,
     '/private': '<script src="/app.js?session=s3cr3t#frag"></script>',
     '/cached': '<script src="/cached.js"></script>',

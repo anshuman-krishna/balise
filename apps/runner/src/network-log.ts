@@ -1,4 +1,4 @@
-import type { CDPSession, Page, Response } from 'playwright-core';
+import type { CDPSession, Page, Request, Response } from 'playwright-core';
 
 /** what came of one answer. */
 export interface Arrival {
@@ -88,6 +88,7 @@ const withoutFragment = (url: string) => url.split('#', 1)[0]!;
 export class NetworkLog {
   readonly #page: Page;
   readonly #responses: Response[] = [];
+  readonly #loading = new Set<Request>();
   #requestCount = 0;
 
   /** by request id, the answer being received. */
@@ -102,6 +103,8 @@ export class NetworkLog {
     this.#page = page;
     page.on('request', this.#onRequest);
     page.on('response', this.#onResponse);
+    page.on('requestfinished', this.#onEnd);
+    page.on('requestfailed', this.#onEnd);
     this.#listen(cdp);
   }
 
@@ -149,9 +152,19 @@ export class NetworkLog {
     else queue.push(answer);
   }
 
-  readonly #onRequest = (): void => {
+  readonly #onRequest = (request: Request): void => {
     this.#requestCount += 1;
+    this.#loading.add(request);
   };
+
+  readonly #onEnd = (request: Request): void => {
+    this.#loading.delete(request);
+  };
+
+  /** the addresses that were asked for and have not ended yet. */
+  loading(): string[] {
+    return [...new Set([...this.#loading].map((request) => request.url()))];
+  }
 
   readonly #onResponse = (response: Response): void => {
     this.#responses.push(response);
