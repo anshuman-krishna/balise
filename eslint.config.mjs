@@ -14,12 +14,11 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    // the repository scripts are plain node modules. declared inline rather
-    // than by pulling in a globals package: a devDependency for six names is
-    // not worth the supply chain.
-    files: ['scripts/**/*.mjs'],
+    // plain node modules. a dependency for a handful of names is not worth its supply chain.
+    files: ['**/*.mjs'],
     languageOptions: {
       globals: {
+        Buffer: 'readonly',
         console: 'readonly',
         process: 'readonly',
         URL: 'readonly',

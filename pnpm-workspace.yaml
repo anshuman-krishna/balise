@@ -5,9 +5,11 @@ packages:
 allowBuilds:
   esbuild: true
 
-# postcss asks for ^1.2.1, and 1.2.1 can be made to hang by a hostile source map.
 overrides:
+  # postcss asks for ^1.2.1, and 1.2.1 can be made to hang by a hostile source map.
   source-map-js: ^1.2.2
+  # a native canvas, for drawing pages. only their text is read here.
+  'pdfjs-dist>@napi-rs/canvas': '-'
 
 catalog:
   typescript: ^5.9.3

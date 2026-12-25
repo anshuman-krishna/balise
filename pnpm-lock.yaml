@@ -33,6 +33,7 @@ catalogs:
 
 overrides:
   source-map-js: ^1.2.2
+  pdfjs-dist>@napi-rs/canvas: '-'
 
 importers:
 
@@ -246,6 +247,76 @@ importers:
         specifier: workspace:*
         version: link:../schemas
     devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5))
+
+  packages/documents:
+    dependencies:
+      '@balise/budgets':
+        specifier: workspace:*
+        version: link:../budgets
+      '@balise/criteria-engine':
+        specifier: workspace:*
+        version: link:../criteria-engine
+      '@balise/evidence':
+        specifier: workspace:*
+        version: link:../evidence
+      '@balise/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@balise/ledger':
+        specifier: workspace:*
+        version: link:../ledger
+      '@balise/measure-core':
+        specifier: workspace:*
+        version: link:../measure-core
+      '@balise/rule-packs':
+        specifier: workspace:*
+        version: link:../rule-packs
+      '@balise/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@balise/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@fontsource-variable/archivo':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/martian-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/public-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      pdfjs-dist:
+        specifier: ^6.5.438
+        version: 6.5.438
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@balise/runner':
+        specifier: workspace:*
+        version: link:../../apps/runner
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -1387,6 +1458,10 @@ packages:
 
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
+
+  pdfjs-dist@6.5.438:
+    resolution: {integrity: sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==}
+    engines: {node: '>=22.13.0 || >=24'}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -2566,6 +2641,8 @@ snapshots:
   path-key@3.1.1: {}
 
   pathe@2.0.3: {}
+
+  pdfjs-dist@6.5.438: {}
 
   picocolors@1.1.1: {}
 

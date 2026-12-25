@@ -41,6 +41,8 @@ export interface ToleranceBandProps {
   /** for the accessible text equivalent, e.g. "gCO₂e / visit". */
   unitLabel: string;
   formatTick?: (value: number) => string;
+  /** what is read out instead of the drawing. in english, from the figures, when it is left out. */
+  label?: string;
   /** optional horizontal stretch; vertical geometry is fixed per size. */
   width?: number;
 }
@@ -115,6 +117,7 @@ export function ToleranceBand(props: ToleranceBandProps) {
   const dash = medianDashArray(confidence, size);
 
   const label =
+    props.label ??
     `${median} ${unitLabel}, band ${bandLow} to ${bandHigh}` +
     (models && models.length > 0 ? ` across ${models.length} models` : '') +
     `, reference ${referenceModel.id}@${referenceModel.version}, confidence ${confidence}`;

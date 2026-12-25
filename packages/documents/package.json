@@ -1,0 +1,42 @@
+{
+  "name": "@balise/documents",
+  "version": "0.1.0",
+  "description": "The tender annex, the execution report and the declaration, drawn from a register, and the check that a file still says what its evidence gives.",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fonts": "./src/fonts.ts",
+    "./pdf": "./src/pdf.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@balise/budgets": "workspace:*",
+    "@balise/criteria-engine": "workspace:*",
+    "@balise/evidence": "workspace:*",
+    "@balise/i18n": "workspace:*",
+    "@balise/ledger": "workspace:*",
+    "@balise/measure-core": "workspace:*",
+    "@balise/rule-packs": "workspace:*",
+    "@balise/schemas": "workspace:*",
+    "@balise/ui": "workspace:*",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/martian-mono": "^5.3.1",
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@balise/runner": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
