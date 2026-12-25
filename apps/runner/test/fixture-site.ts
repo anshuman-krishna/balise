@@ -183,6 +183,8 @@ for (const word of words.slice(0, 1500)) list.append(Object.assign(document.crea
         return sendBrokenPicture(response);
       case '/stream':
         return sendStream(response);
+      case '/left':
+        return void response.writeHead(302, { location: `${elsewhere}/home` }).end();
       case '/moved':
         // a body the browser throws away, declared far larger than a redirect is.
         response.writeHead(302, { location: '/', 'content-length': '3000' });

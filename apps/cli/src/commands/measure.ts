@@ -159,7 +159,7 @@ function sessionReport(
 ): string {
   const { locale } = session;
   const strings = session.t.cli.measure;
-  const lines = [scenarioTitle(session, one.value.scenario)];
+  const lines = [scenarioTitle(session, one.value.scenario), ...moved(session, one, captures)];
   for (const failure of one.value.failures) lines.push(`  ${fill(strings.failedRun, failure)}`);
 
   if (one.reading.status === 'insufficient-runs') {
@@ -176,6 +176,14 @@ function sessionReport(
   lines.push(`  ${fill(strings.recorded, { hash: shortHash(one.hash), sequence: one.sequence })}`);
   if (one.value.fingerprint?.coverageEnabled) lines.push(`  ${strings.coverage}`);
   return lines.join('\n');
+}
+
+/** an address that leads elsewhere is measured there, redirect included. */
+function moved({ t }: Session, one: ReadSession, captures: ReadonlyMap<string, RawCapture>): string[] {
+  const [run] = one.value.runs;
+  if (run === undefined) return [];
+  const { serviceOrigin: origin } = captures.get(run.capture)!;
+  return origin === new URL(one.value.scenario.url).origin ? [] : [`  ${fill(t.cli.measure.moved, { origin })}`];
 }
 
 function cutShort({ t, locale }: Session, one: ReadSession, captures: ReadonlyMap<string, RawCapture>): string[] {

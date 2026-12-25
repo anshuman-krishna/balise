@@ -88,6 +88,7 @@ describe.skipIf(!installed)('balise measure, on a real page', () => {
     expect(measured.out).toContain('encore 19 séances');
     expect(measured.out).toContain('hors du conteneur épinglé');
     expect(measured.out).toContain('/app.js');
+    expect(measured.out).not.toContain('mène à');
 
     const register = await readFile(join(folder, '.balise', 'register.ndjson'), 'utf8');
     expect(register).not.toContain('s3cr3t');
@@ -111,6 +112,13 @@ describe.skipIf(!installed)('balise measure, on a real page', () => {
     const { code, out } = await balise('measure', `${site.origin}/broken-picture`, '--runs', '3', '--profile', 'desktop-fibre');
     expect(code).toBe(0);
     expect(out).toMatch(/1 réponse a été interrompue, .*ne compte que pour ce qui en est arrivé : \/broken\.png\n/);
+  });
+
+  it('measures a page that moved to another origin where it is, and says where', async () => {
+    const { code, out } = await balise('measure', `${site.origin}/left`, '--runs', '3', '--profile', 'desktop-fibre');
+    expect(code).toBe(0);
+    expect(out).toMatch(/l’adresse mène à http:\/\/(127\.0\.0\.1|localhost):\d+, et la page a été mesurée là/);
+    expect(out).not.toContain(`mène à ${site.origin},`);
   });
 
   it('says plainly when nothing answered, records it, and gives no figure', async () => {

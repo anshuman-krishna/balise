@@ -17,8 +17,6 @@ export const DEFAULT_RUN_TIMEOUT_MS = 60_000;
 
 export interface CaptureOptions {
   url: string;
-  /** defaults to the origin of `url`. resources elsewhere are third party. */
-  serviceOrigin?: string;
   profile: ThrottleProfile;
   pass: CachePass;
   runTimeoutMs?: number;
@@ -192,7 +190,8 @@ export async function captureRun(browser: Browser, options: CaptureOptions): Pro
 
     return {
       capture: {
-        serviceOrigin: options.serviceOrigin ?? new URL(options.url).origin,
+        // where the page ended up. one that moved to www is not a third party of itself.
+        serviceOrigin: new URL(page.url()).origin,
         pass: options.pass,
         ...read,
         requestCount,

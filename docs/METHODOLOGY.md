@@ -42,10 +42,12 @@ The DOM node count is also captured at the `load` event and retained on the raw
 capture, but `dom_node_count` is the network-idle figure: it is the stricter of
 the two, and it is the one that reflects what the page settles at.
 
-**Third party** means a different origin, decided by exact origin comparison and
-nothing else. A resource whose URL cannot be parsed, or whose origin is opaque
-(`data:`, `blob:`, `about:`), has no network host of its own and is counted as
-first party rather than guessed at.
+**Third party** means a different origin than the service's, decided by exact
+origin comparison and nothing else. The service origin is the one the page is on
+when it is measured: an address that redirects to another origin is measured
+there, and only its redirect counts as third party. A resource whose URL cannot
+be parsed, or whose origin is opaque (`data:`, `blob:`, `about:`), has no network
+host of its own and is counted as first party rather than guessed at.
 
 Every metric in this table falls into the same direction of harm: it regresses
 when it grows.

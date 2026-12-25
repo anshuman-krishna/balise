@@ -155,6 +155,17 @@ describe.skipIf(!installed)('captureRun', () => {
     ]);
   });
 
+  it('takes the origin a page moved to for its own, and the redirect for the only thing from elsewhere', async () => {
+    const { capture } = await run('/left');
+    const home = new URL(resource(capture, '/home').url).origin;
+    expect(home).not.toBe(site.origin);
+    expect(capture.serviceOrigin).toBe(home);
+    const { values } = extractMetrics(capture);
+    const thirdParty = values.find(({ metricId }) => metricId === 'third_party_bytes')!.value;
+    expect(thirdParty).toBe(resource(capture, '/left').transferredBytes);
+    expect(thirdParty).toBeLessThan(FIXTURE_SCRIPT_BYTES / 4);
+  });
+
   it('counts what a redirect cost, not the body it declared', async () => {
     const moved = resource((await run('/moved')).capture, '/moved');
     expect(moved.transferredBytes).toBeGreaterThan(0);

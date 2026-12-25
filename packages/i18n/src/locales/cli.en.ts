@@ -49,6 +49,7 @@ export const cli = {
     progressSessions: '{label}, {profile}: session {session} of {sessions}, run {run} of {runs}',
     recorded: 'recorded as {hash}, entry {sequence}',
     failedRun: 'run {run} failed: {message}',
+    moved: 'the address leads to {origin}, and the page was measured there. naming that address spares the redirect.',
     tooFewRuns: {
       one: '{count} run succeeded and {required} are needed: there is no figure.',
       other: '{count} runs succeeded and {required} are needed: there is no figure.',

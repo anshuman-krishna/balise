@@ -51,6 +51,7 @@ export const cli: typeof en = {
     progressSessions: '{label}, {profile} : séance {session} sur {sessions}, relevé {run} sur {runs}',
     recorded: 'enregistré sous {hash}, entrée {sequence}',
     failedRun: 'relevé {run} échoué : {message}',
+    moved: 'l’adresse mène à {origin}, et la page a été mesurée là. la donner directement évite la redirection.',
     tooFewRuns: {
       one: '{count} relevé a abouti et il en faut {required} : aucun chiffre.',
       other: '{count} relevés ont abouti et il en faut {required} : aucun chiffre.',
