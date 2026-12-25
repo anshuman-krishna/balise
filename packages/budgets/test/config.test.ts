@@ -194,9 +194,9 @@ describe('what the reader refuses', () => {
   it('reports every problem at once, in line order, in the language that was asked for', () => {
     const text = ['version: 2', 'service: portail', 'profiles: [mobile-5g]', 'reference_model: swd@4.0', 'runs: 1'].join('\n');
     expect(invalid(text, 'fr')).toEqual([
-      { line: 1, message: "`version` n'accepte pas `2`. au choix : 1" },
+      { line: 1, message: '`version` n’accepte pas `2`. au choix : 1' },
       { line: 1, message: '`budgets` manque' },
-      { line: 3, message: "`profiles` n'accepte pas `mobile-5g`. au choix : desktop-fibre, mobile-4g, mobile-3g" },
+      { line: 3, message: '`profiles` n’accepte pas `mobile-5g`. au choix : desktop-fibre, mobile-4g, mobile-3g' },
       { line: 5, message: '`runs` est un nombre entier, jamais moins de 3 : une médiane a besoin de relevés sous elle' },
     ]);
   });

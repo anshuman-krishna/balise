@@ -22,7 +22,8 @@ machinery underneath the documents.
 its script time can differ. The reproducibility suite called 7 comparisons of 20 a change the
 first time and 17 of 20 the second, where bytes, requests, DOM nodes and third parties gave the
 same answer every time.
-The command line tool and the pull request check say so wherever they judge it.
+So it is shown with its spread and nothing is decided on it: no confidence grade, no verdict, and
+a limit on it is reported as not evaluated.
 
 **The noise floor factor is not settled.** At the provisional 1.2, the rule calls 42% of
 unchanged comparisons a change, for any metric that varies between runs. `pnpm study:floor`

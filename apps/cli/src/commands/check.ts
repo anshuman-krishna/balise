@@ -1,7 +1,6 @@
 import type { BudgetAssessment } from '@balise/schemas';
 import { checkTitle, scopeLabel, summariseCheck } from '@balise/budgets';
 import { fill } from '@balise/i18n';
-import { NOT_REPRODUCIBLE } from '@balise/measure-core';
 import { assessBudgets, isMeasured, latestMeasured, type MeasuredSession, type Series } from '@balise/evidence';
 import type { Session } from '../io.js';
 import { measured, shortHash, table, when } from '../print.js';
@@ -74,7 +73,6 @@ function assessmentRow(session: Session, assessment: BudgetAssessment): string[]
       : fill(headroom < 0 ? strings.past : strings.left, { value: measured(Math.abs(headroom), unit, locale) }),
     assessment.withinNoise ? strings.withinNoise : '',
     assessment.reason === undefined ? '' : t.checkRun.notEvaluated[assessment.reason],
-    NOT_REPRODUCIBLE.includes(rule.metricId) ? t.checkRun.notReproducibleTag : '',
     override === null ? '' : fill(strings.override, { by: override.by, reason: override.reason }),
   ];
   return [

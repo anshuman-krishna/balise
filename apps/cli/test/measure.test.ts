@@ -84,6 +84,7 @@ describe.skipIf(!installed)('balise measure, on a real page', () => {
     expect(measured.err).toBe('');
     expect(measured.code).toBe(0);
     expect(measured.out).toMatch(/requêtes +4 +± 0 +confiance faible/);
+    expect(measured.out).toMatch(/temps JS +[\d,]+ ms +± [\d,]+ ms +ne se reproduit pas encore : ni confiance ni verdict/);
     expect(measured.out).toContain('encore 19 séances');
     expect(measured.out).toContain('hors du conteneur épinglé');
     expect(measured.out).toContain('/app.js');

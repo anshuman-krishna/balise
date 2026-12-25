@@ -12,7 +12,7 @@ import type {
   Unit,
 } from '@balise/schemas';
 import { formatMeasured, formatMeasuredSigned } from '@balise/schemas';
-import { classifyDelta, getAggregatedMetric, NOT_REPRODUCIBLE } from '@balise/measure-core';
+import { classifyDelta, getAggregatedMetric } from '@balise/measure-core';
 import type { Catalog } from '@balise/i18n';
 import { fill } from '@balise/i18n';
 import { decidingThreshold } from './evaluate.js';
@@ -435,7 +435,6 @@ function budgetsSection(input: CheckReportInput): string[] {
       decided.withinNoise ? strings.withinNoiseTag : null,
       decided.override !== null ? strings.overriddenTag : null,
       decided.reason === undefined ? null : strings.notEvaluated[decided.reason],
-      NOT_REPRODUCIBLE.includes(decided.metricId) ? strings.notReproducibleTag : null,
     ].filter((tag): tag is string => tag !== null);
 
     return [
@@ -636,7 +635,7 @@ export function checkAnnotations(input: CheckReportInput): {
     }
     // the developer has to know a budget is not protecting them yet. the other
     // refusals to decide are stated in the body and would only be noise here.
-    if (assessment.status === 'non_evalue' && assessment.reason === 'no-noise-floor') {
+    if (assessment.reason === 'no-noise-floor' || assessment.reason === 'not-reproducible') {
       const annotation = annotationFor(outcome, 'notice', path, input);
       if (annotation !== null) notices.push(annotation);
     }

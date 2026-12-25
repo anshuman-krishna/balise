@@ -9,7 +9,7 @@ import {
   type NoiseFloor,
   type Threshold,
 } from '@balise/schemas';
-import { NOISE_FLOOR_MIN_HISTORY, classifyDelta, getAggregatedMetric } from '@balise/measure-core';
+import { NOISE_FLOOR_MIN_HISTORY, NOT_REPRODUCIBLE, classifyDelta, getAggregatedMetric } from '@balise/measure-core';
 import { sameScope, scopeMatches, type ScenarioMeasurement } from './scope.js';
 
 export interface BudgetEvaluationInput {
@@ -147,7 +147,8 @@ function relative(
  * the rule that matters: nothing fails on a scenario whose noise floor is not
  * established. budgets activate once there is enough history to know what a
  * change looks like on that scenario, and until then every verdict is
- * `non_evalue` and the check cannot block a merge on it.
+ * `non_evalue` and the check cannot block a merge on it. a metric that does not
+ * reproduce never gets that far, whatever its history.
  */
 export function evaluateBudgets(input: BudgetEvaluationInput): BudgetAssessment[] {
   const overrides = input.overrides ?? [];
@@ -171,6 +172,10 @@ export function evaluateBudgets(input: BudgetEvaluationInput): BudgetAssessment[
       const measured = getAggregatedMetric(scenario.candidate, rule.metricId);
       if (measured === undefined) {
         out.push(skip(base, 'metric-not-measured'));
+        continue;
+      }
+      if (NOT_REPRODUCIBLE.includes(rule.metricId)) {
+        out.push(skip(base, 'not-reproducible'));
         continue;
       }
       if (base.floor.status !== 'established') {

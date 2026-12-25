@@ -319,6 +319,7 @@ export const en = {
     notEvaluated: {
       'no-noise-floor': 'no noise floor yet',
       'metric-not-measured': 'not measured',
+      'not-reproducible': 'does not reproduce yet',
       'no-baseline': 'no baseline',
       'no-threshold': 'no threshold',
     },
@@ -423,11 +424,11 @@ export const en = {
     notEvaluated: {
       'no-noise-floor': 'noise floor not established yet, the budget is not active',
       'metric-not-measured': 'metric not measured on this scenario',
+      'not-reproducible': 'this metric does not reproduce yet, so nothing is decided on it (methodology, 11.1)',
       'no-baseline': 'no baseline to compare against',
       'no-threshold': 'no limit written for this rule',
     },
     withinNoiseTag: 'on the line, inside the floor',
-    notReproducibleTag: 'does not reproduce yet, not evidence (methodology, 11.1)',
     overriddenTag: 'overridden',
 
     attributionHeading: 'Attribution',

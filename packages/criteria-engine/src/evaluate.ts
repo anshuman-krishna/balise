@@ -97,7 +97,7 @@ export function evaluateCriterion(
     return unevaluated(pack, criterion, 'Attestation humaine requise, non fournie.');
   }
   if (criterion.evaluation === undefined) {
-    return unevaluated(pack, criterion, "Aucune règle d'évaluation dans le référentiel.");
+    return unevaluated(pack, criterion, 'Aucune règle d’évaluation dans le référentiel.');
   }
 
   const rule = MetricThresholdEvaluation.safeParse(criterion.evaluation);
@@ -105,7 +105,7 @@ export function evaluateCriterion(
     return unevaluated(
       pack,
       criterion,
-      `Type d'évaluation "${String(criterion.evaluation.type)}" non pris en charge par ce moteur.`,
+      `Type d’évaluation "${String(criterion.evaluation.type)}" non pris en charge par ce moteur.`,
     );
   }
 

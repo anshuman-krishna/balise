@@ -52,12 +52,12 @@ describe('readAnswersFile', () => {
       {
         line: 4,
         message:
-          "critère 1.1, `status` n'accepte pas `oui`. au choix : conforme, partiellement_conforme, non_conforme, non_applicable, non_evalue",
+          'critère 1.1, `status` n’accepte pas `oui`. au choix : conforme, partiellement_conforme, non_conforme, non_applicable, non_evalue',
       },
       { line: 5, message: 'critère 1.2, `justification` est vide' },
       { line: 6, message: 'critère 1.3, `status` manque' },
       { line: 6, message: 'critère 1.3 ne connaît pas `statut`. au choix : status, justification, evidence' },
-      { line: 7, message: "le critère 1.11 n'existe pas dans rgesn@2024.2" },
+      { line: 7, message: 'le critère 1.11 n’existe pas dans rgesn@2024.2' },
     ]);
   });
 

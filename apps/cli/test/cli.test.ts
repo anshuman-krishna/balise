@@ -164,10 +164,12 @@ describe('check', () => {
     expect(desktop).not.toContain('843 KB');
   });
 
-  it('says that a verdict on script time is not evidence yet', async () => {
+  it('decides nothing on script time, however far past its limit', async () => {
     await (await history()).measured(ACTE, around(842_000));
     await writeFile(join(folder, 'balise.yml'), CONFIG.replace('bytes: { warn: 880KB, fail: 900KB }', 'js_time_ms: { fail: 90 }'));
-    expect((await balise('check')).out).toMatch(/breach +JS time .*does not reproduce yet, not evidence/);
+    const { code, out } = await balise('check');
+    expect(code).toBe(0);
+    expect(out).toMatch(/not evaluated +JS time +- +limit 90, this metric does not reproduce yet/);
   });
 
   it('stops blocking once an override is recorded, and keeps counting the breach', async () => {

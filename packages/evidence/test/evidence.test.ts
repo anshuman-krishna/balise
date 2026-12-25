@@ -139,6 +139,21 @@ describe('compareSessions', () => {
     expect(verdict(0, 1)).toBe('indeterminate');
   });
 
+  it('gives script time its spread, and neither a grade nor a verdict', async () => {
+    const register = await withFloor();
+    await register.measured(ACTE, around(842_000).map((run) => ({ ...run, scriptMs: 400 })));
+    const [before, after] = (await seriesOf(register))[0]!.sessions.filter(isMeasured).slice(-2);
+    const { js_execution_ms: figure } = after!.reading.figures;
+    // five runs that agree, and a floor: any other metric would be graded high, and this called a regression.
+    expect(figure).toMatchObject({ median: 400, mad: 0, runs: 5, floor: { status: 'established' }, confidence: null });
+    const comparison = compareSessions(before!, after!);
+    if (comparison.status !== 'compared') throw new Error(comparison.status);
+    expect(comparison.deltas.find((delta) => delta.metricId === 'js_execution_ms')).toMatchObject({
+      value: 280,
+      classification: 'indeterminate',
+    });
+  });
+
   it('refuses two environments and names what differs', async () => {
     const register = new TestRegister();
     await register.measured(ACTE, around(842_000));

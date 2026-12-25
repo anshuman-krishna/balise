@@ -26,6 +26,12 @@ describe('catalogs', () => {
     }
   });
 
+  it('french is set with the apostrophe of print, but for commands and code', () => {
+    for (const [key, text] of flatten(catalogs.fr)) {
+      expect(text.replace(/`[^`]*`/g, ''), `fr:${key}`).not.toMatch(/\p{L}'/u);
+    }
+  });
+
   it('no string uses banned marketing vocabulary', () => {
     const banned = [/sustainab/i, /eco-friendly/i, /\bgreen\b/i, /planet/i, /seamless/i, /empower/i];
     // the green web foundation is the named source of the hosting dataset

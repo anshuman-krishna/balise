@@ -127,7 +127,7 @@ describe.skipIf(!(await browserInstalled()))('the pdf of a document', () => {
       const document = await loading.promise;
 
       const { info } = (await document.getMetadata()) as { info: Record<string, unknown> };
-      expect(info).toMatchObject({ Language: 'fr', Title: "Rapport d'exécution, Démarches en ligne" });
+      expect(info).toMatchObject({ Language: 'fr', Title: 'Rapport d’exécution, Démarches en ligne' });
       expect(Object.fromEntries((await document.getMarkInfo()) as unknown as Map<string, unknown>)).toMatchObject({ Marked: true });
       expect((await document.getViewerPreferences())?.get('DisplayDocTitle')).toBe(true);
 

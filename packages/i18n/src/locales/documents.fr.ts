@@ -4,12 +4,12 @@ export const documents: typeof en = {
   titles: {
     annexe: 'Performance environnementale du service',
     rapport: 'Suivi des engagements environnementaux',
-    declaration: "Déclaration d'écoconception",
+    declaration: 'Déclaration d’écoconception',
   },
   kinds: {
-    annexe: "Annexe environnementale à l'offre",
-    rapport: "Rapport d'exécution",
-    declaration: "Déclaration d'écoconception",
+    annexe: 'Annexe environnementale à l’offre',
+    rapport: 'Rapport d’exécution',
+    declaration: 'Déclaration d’écoconception',
   },
   footer: 'preuves {evidence}, registre {head}',
   footerExample: 'exemple, {footer}',
@@ -40,11 +40,11 @@ export const documents: typeof en = {
   },
   ledes: {
     annexe:
-      "Ce que pèsent les pages du service « {service} », avec l'incertitude de chaque mesure, et les limites proposées par {supplier}.",
+      'Ce que pèsent les pages du service « {service} », avec l’incertitude de chaque mesure, et les limites proposées par {supplier}.',
     rapport:
-      "Les engagements signés par {supplier} pour le service « {service} », ce qui a été mesuré pendant la période et ce qui s'y est passé. Un écart plus petit que le plancher de bruit est rapporté comme une absence de changement.",
+      'Les engagements signés par {supplier} pour le service « {service} », ce qui a été mesuré pendant la période et ce qui s’y est passé. Un écart plus petit que le plancher de bruit est rapporté comme une absence de changement.',
     declaration:
-      "Les réponses données par {entity}, pour le service « {service} », aux critères du référentiel général d'écoconception de services numériques ({pack}), et les mesures qui les accompagnent.",
+      'Les réponses données par {entity}, pour le service « {service} », aux critères du référentiel général d’écoconception de services numériques ({pack}), et les mesures qui les accompagnent.',
   },
   facts: {
     pages: 'Pages mesurées',
@@ -68,33 +68,34 @@ export const documents: typeof en = {
     signed: { one: '{count} signé', other: '{count} signés' },
     kept: { one: '{count} tenu', other: '{count} tenus' },
     missed: { one: '{count} non tenu', other: '{count} non tenus' },
+    unsettled: { one: '{count} non tranché', other: '{count} non tranchés' },
     unmeasured: { one: '{count} non mesuré', other: '{count} non mesurés' },
   },
   notices: {
     title: 'À savoir avant de lire',
-    example: "Ce document est un exemple. {supplier}, {buyer} et le service qu'il décrit n'existent pas.",
+    example: 'Ce document est un exemple. {supplier}, {buyer} et le service qu’il décrit n’existent pas.',
     draft:
-      "La méthodologie de mesure est un projet (version {version}) et n'est pas en vigueur. Les décisions qu'elle laisse ouvertes et qui pèsent sur ces chiffres sont listées à la fin de ce document.",
+      'La méthodologie de mesure est un projet (version {version}) et n’est pas en vigueur. Les décisions qu’elle laisse ouvertes et qui pèsent sur ces chiffres sont listées à la fin de ce document.',
     unpinned: {
-      one: "{count} séance sur les {all} citées ici a été faite hors du conteneur épinglé. Elle est utile pour travailler et n'a pas valeur de preuve d'audit (méthodologie, section 3).",
+      one: '{count} séance sur les {all} citées ici a été faite hors du conteneur épinglé. Elle est utile pour travailler et n’a pas valeur de preuve d’audit (méthodologie, section 3).',
       other:
-        "{count} séances sur les {all} citées ici ont été faites hors du conteneur épinglé. Elles sont utiles pour travailler et n'ont pas valeur de preuve d'audit (méthodologie, section 3).",
+        '{count} séances sur les {all} citées ici ont été faites hors du conteneur épinglé. Elles sont utiles pour travailler et n’ont pas valeur de preuve d’audit (méthodologie, section 3).',
     },
     unmeasured: 'Aucune mesure exploitable pour : {pages}.',
     noFloor:
-      "Aucun plancher de bruit n'est encore établi pour : {pages}. Il y faut {required} séances antérieures. Sans lui la confiance est faible, et un changement ne se distingue pas du bruit.",
+      'Aucun plancher de bruit n’est encore établi pour : {pages}. Il y faut {required} séances antérieures. Sans lui la confiance est faible, et un changement ne se distingue pas du bruit.',
     scriptTime:
-      "Le temps JS ne se reproduit pas encore d'une séance à l'autre (méthodologie, 11.1). Il figure ici pour mémoire, et il n'y a rien à en conclure.",
+      'Le temps JS ne se reproduit pas encore d’une séance à l’autre (méthodologie, 11.1). Il figure ici pour mémoire, avec sa dispersion, sans niveau de confiance ni verdict.',
     tiers:
-      "La répartition des critères par niveau dans {pack} n'a pas été validée. Rien n'a donc été répondu automatiquement : chaque réponse vient d'une personne nommée.",
+      'La répartition des critères par niveau dans {pack} n’a pas été validée. Rien n’a donc été répondu automatiquement : chaque réponse vient d’une personne nommée.',
   },
   verify: {
     title: 'Vérifier ce document',
-    body: "Ce fichier contient les mesures dont ses chiffres sont tirés. L'outil balise les relit, recalcule chaque valeur, réécrit la page et nomme ce qui ne correspond pas.",
+    body: 'Ce fichier contient les mesures dont ses chiffres sont tirés. L’outil balise les relit, recalcule chaque valeur, réécrit la page et nomme ce qui ne correspond pas.',
     file: 'fichier',
-    online: "Sans rien installer : {address}. Le fichier est lu par votre navigateur et n'est envoyé nulle part.",
+    online: 'Sans rien installer : {address}. Le fichier est lu par votre navigateur et n’est envoyé nulle part.',
     limits:
-      "Ce que la vérification ne voit pas : un registre réécrit du début à la fin avant la remise du document. Deux précautions ferment cette porte : noter l'empreinte du registre ci-dessous le jour de la remise, et comparer avec un document antérieur (option --after).",
+      'Ce que la vérification ne voit pas : un registre réécrit du début à la fin avant la remise du document. Deux précautions ferment cette porte : noter l’empreinte du registre ci-dessous le jour de la remise, et comparer avec un document antérieur (option --after).',
     head: 'Empreinte du registre, entrée {sequence}',
     evidence: 'Empreinte des preuves',
     attached: 'Captures jointes',
@@ -103,16 +104,16 @@ export const documents: typeof en = {
   },
   measured: {
     title: 'Ce qui a été mesuré',
-    lede: "Un tableau par page, tiré de sa dernière séance. Chaque valeur est la médiane des relevés faits à la suite, et ± est l'écart absolu médian entre eux (MAD).",
+    lede: 'Un tableau par page, tiré de sa dernière séance. Chaque valeur est la médiane des relevés faits à la suite, et ± est l’écart absolu médian entre eux (MAD).',
     legend:
-      'Sur chaque ligne, le dessin part de zéro. Hachures : du relevé le plus léger au plus lourd. Trait vertical : la médiane, en tirets quand la confiance est faible. Points : le plancher de bruit. Rouge : la limite de balise.yml.',
+      'Sur chaque ligne, le dessin part de zéro. Hachures : du relevé le plus léger au plus lourd. Trait vertical : la médiane, en tirets quand la confiance est faible ou absente. Points : le plancher de bruit. Rouge : la limite de balise.yml.',
     session: {
       one: '{count} relevé le {date}, entrée {sequence} du registre',
       other: '{count} relevés le {date}, entrée {sequence} du registre',
     },
     unpinned: 'hors du conteneur épinglé',
     failed: { one: '{count} relevé a échoué', other: '{count} relevés ont échoué' },
-    nothing: "Cette page n'a aucune mesure exploitable.",
+    nothing: 'Cette page n’a aucune mesure exploitable.',
     headers: {
       metric: 'Indicateur',
       median: 'Médiane ± MAD',
@@ -128,7 +129,6 @@ export const documents: typeof en = {
       one: '{count} séance antérieure sur les {required} que demande un plancher de bruit',
       other: '{count} séances antérieures sur les {required} que demande un plancher de bruit',
     },
-    notReproducible: 'ne se reproduit pas encore',
     composition: 'Dans le relevé médian : {parts}.',
     types: {
       document: 'HTML',
@@ -145,24 +145,24 @@ export const documents: typeof en = {
         '{count} réponses ont été interrompues avant leur dernier octet et ne comptent que pour ce qui en est arrivé : {names}.',
     },
     unsized: {
-      one: "Le navigateur n'a pas dit combien il est arrivé de {count} réponse. Les octets sont un minimum : {names}.",
-      other: "Le navigateur n'a pas dit combien il est arrivé de {count} réponses. Les octets sont un minimum : {names}.",
+      one: 'Le navigateur n’a pas dit combien il est arrivé de {count} réponse. Les octets sont un minimum : {names}.',
+      other: 'Le navigateur n’a pas dit combien il est arrivé de {count} réponses. Les octets sont un minimum : {names}.',
     },
   },
   confidence: { high: 'élevée', medium: 'moyenne', low: 'faible' },
   passes: { cold: 'cache vide', warm: 'cache plein' },
   estimate: {
     caption:
-      "De {low} à {high} gCO2e selon le modèle. Trait vertical : {reference}, le modèle de référence, {value}. Les modèles ne sont pas d'accord, et leur moyenne n'est pas faite.",
+      'De {low} à {high} gCO2e selon le modèle. Trait vertical : {reference}, le modèle de référence, {value}. Les modèles ne sont pas d’accord, et leur moyenne n’est pas faite.',
     noise: 'Points : ce que le bruit de mesure déplace dans le modèle de référence, de {low} à {high}.',
-    noiseRounded: "Points : ce que le bruit de mesure déplace dans le modèle de référence, moins que l'arrondi de ces chiffres.",
-    noNoise: "Aucun plancher de bruit n'est établi : ce que le bruit déplace ici n'est pas connu.",
+    noiseRounded: 'Points : ce que le bruit de mesure déplace dans le modèle de référence, moins que l’arrondi de ces chiffres.',
+    noNoise: 'Aucun plancher de bruit n’est établi : ce que le bruit déplace ici n’est pas connu.',
     aside: '{model} note cette page {score} sur 100, classe {grade}, sur sa propre échelle.',
     basis: 'Électricité à {grid} gCO2e/kWh ({zone}, {source}). {hosting}',
     defaultGrid: 'valeur par défaut, provisoire',
     declaredGrid: 'déclarée par {supplier}, source : {source}',
     hosted: 'Hébergement chez {provider}, déclaré renouvelable par {supplier}, source : {source}, vérifié le {date}.',
-    unhosted: "Hébergement non vérifié : aucun crédit n'est accordé.",
+    unhosted: 'Hébergement non vérifié : aucun crédit n’est accordé.',
     drawing: 'estimation de {low} à {high} gCO2e, {reference} donne {value}',
   },
   limits: {
@@ -176,35 +176,38 @@ export const documents: typeof en = {
     reasons: {
       'no-noise-floor': 'pas encore de plancher',
       'metric-not-measured': 'non mesuré',
+      'not-reproducible': 'ne se reproduit pas encore',
       'no-baseline': 'rien à quoi comparer',
       'no-threshold': 'aucun seuil',
     },
     service: 'tout le service',
     warnAt: 'avertissement dès {value}',
     withinNoise: 'dans le bruit',
-    override: "tolérée par {by} jusqu'au {until} : {reason}",
+    override: 'tolérée par {by} jusqu’au {until} : {reason}',
     overrideOpen: 'tolérée par {by}, sans date de fin : {reason}',
     unmatched: 'Aucune page mesurée ne correspond à {scopes}.',
   },
   commitments: {
     title: 'Engagements',
-    lede: "Les seuils et leur formulation appartiennent aux parties : balise les mesure et ne les propose pas. La marge est l'écart entre la valeur mesurée et le seuil, divisé par le seuil.",
+    lede: 'Les seuils et leur formulation appartiennent aux parties : balise les mesure et ne les propose pas. La marge est l’écart entre la valeur mesurée et le seuil, divisé par le seuil.',
     none: 'dossier.yml ne porte aucun engagement.',
-    noneSigned: "Aucun engagement de dossier.yml n'a été signé avant la fin de la période.",
+    noneSigned: 'Aucun engagement de dossier.yml n’a été signé avant la fin de la période.',
     headers: { commitment: 'Engagement', threshold: 'Seuil', measured: 'Mesuré', margin: 'Marge', state: 'État' },
     basis: '{page}, {metric}, {profile}, {pass}',
     signedOn: 'signé le {date}',
     proposal: 'proposition',
-    signed: { met: 'tenu', exceeded: 'non tenu', unmeasured: 'non mesuré' },
-    proposed: { met: "respecté aujourd'hui", exceeded: "dépassé aujourd'hui", unmeasured: 'non mesuré' },
+    signed: { met: 'tenu', exceeded: 'non tenu', unsettled: 'non tranché', unmeasured: 'non mesuré' },
+    proposed: {
+      ...{ met: 'respecté aujourd’hui', exceeded: 'dépassé aujourd’hui' },
+      ...{ unsettled: 'non tranché', unmeasured: 'non mesuré' },
+    },
     withinNoise: 'dans le bruit',
     proposalsTitle: 'Propositions non signées',
-    proposalsLede: "Elles n'ont pas d'état contractuel.",
-    scriptTime: 'sur le temps JS, qui ne se reproduit pas encore',
+    proposalsLede: 'Elles n’ont pas d’état contractuel.',
   },
   history: {
     title: 'Au fil de la période',
-    lede: "Chaque point est la médiane d'une séance, dans la dispersion de ses relevés. Les tirets marquent le seuil.",
+    lede: 'Chaque point est la médiane d’une séance, dans la dispersion de ses relevés. Les tirets marquent le seuil.',
     caption: {
       one: '{count} séance, de {first} à {last}. {verdict}',
       other: '{count} séances, de {first} à {last}. {verdict}',
@@ -212,49 +215,51 @@ export const documents: typeof en = {
     verdicts: {
       regression: 'Une hausse au-dessus du plancher de bruit de {floor}.',
       improvement: 'Une baisse au-dessus du plancher de bruit de {floor}.',
-      'no-significant-change': "Pas de changement : l'écart reste dans le plancher de bruit de {floor}.",
-      indeterminate: "Aucun plancher de bruit n'est établi : rien ne permet de parler de changement.",
+      'no-significant-change': 'Pas de changement : l’écart reste dans le plancher de bruit de {floor}.',
+      indeterminate: 'Aucun plancher de bruit n’est établi : rien ne permet de parler de changement.',
+      unsettled: 'Cet indicateur ne se reproduit pas encore : rien ne permet de parler de changement.',
       environments:
-        "La première et la dernière séance n'ont pas été faites dans le même environnement : elles ne sont pas comparées.",
+        'La première et la dernière séance n’ont pas été faites dans le même environnement : elles ne sont pas comparées.',
     },
-    single: "Une seule séance dans la période : il n'y a pas d'historique à dessiner.",
+    single: 'Une seule séance dans la période : il n’y a pas d’historique à dessiner.',
     drawing: '{count} séances, du {from} au {to}, seuil {threshold} : {commitment}',
-    aboveTitle: "Séances au-dessus d'un seuil",
-    aboveNone: "Aucune séance de la période n'est au-dessus d'un seuil signé.",
+    aboveTitle: 'Séances au-dessus d’un seuil',
+    aboveNone: 'Aucune séance de la période n’est au-dessus d’un seuil signé.',
+    aboveUnsettled: 'Les engagements sur un indicateur qui ne se reproduit pas encore ne sont pas jugés ici.',
     aboveHeaders: { date: 'Séance', commitment: 'Engagement', measured: 'Mesuré', threshold: 'Seuil', entry: 'Entrée' },
     eventsTitle: 'Événements de la période',
     eventsNone: 'Le registre ne porte aucun autre événement sur la période.',
     eventsHeaders: { date: 'Date', event: 'Événement', entry: 'Entrée' },
     events: {
       override: '{by} a toléré le dépassement de la limite « {metric} » pour {scope} : {reason}',
-      withdrawn: "L'entrée {sequence} a été écartée : {reason}",
+      withdrawn: 'L’entrée {sequence} a été écartée : {reason}',
       environment:
-        "{page} : l'environnement de mesure a changé ({fields}). Les séances antérieures ne lui servent plus d'historique.",
+        '{page} : l’environnement de mesure a changé ({fields}). Les séances antérieures ne lui servent plus d’historique.',
       document: 'Document établi : {kind}, preuves {hash}',
-      failed: "{page} : une séance n'a donné aucun chiffre, {count} relevés ont abouti sur les {required} qu'il faut",
-      mixed: "{page} : une séance n'a donné aucun chiffre, l'environnement a changé pendant qu'elle se faisait",
+      failed: '{page} : une séance n’a donné aucun chiffre, {count} relevés ont abouti sur les {required} qu’il faut',
+      mixed: '{page} : une séance n’a donné aucun chiffre, l’environnement a changé pendant qu’elle se faisait',
     },
   },
   declaration: {
     draftStatus: 'Projet, non publiable',
-    readyStatus: "Rien de ce que l'outil contrôle ne s'oppose à la publication",
-    blockingTitle: "Ce qui s'oppose à la publication",
+    readyStatus: 'Rien de ce que l’outil contrôle ne s’oppose à la publication',
+    blockingTitle: 'Ce qui s’oppose à la publication',
     blocking: {
       'unassessed-criterion': {
-        one: "{count} critère n'a pas de réponse : {ids}.",
-        other: "{count} critères n'ont pas de réponse : {ids}.",
+        one: '{count} critère n’a pas de réponse : {ids}.',
+        other: '{count} critères n’ont pas de réponse : {ids}.',
       },
       'unconfirmed-proposal': {
-        one: "{count} réponse proposée attend qu'une personne la confirme : {ids}.",
-        other: "{count} réponses proposées attendent qu'une personne les confirme : {ids}.",
+        one: '{count} réponse proposée attend qu’une personne la confirme : {ids}.',
+        other: '{count} réponses proposées attendent qu’une personne les confirme : {ids}.',
       },
       'missing-justification': {
-        one: "{count} réponse demande une justification et n'en a pas : {ids}.",
-        other: "{count} réponses demandent une justification et n'en ont pas : {ids}.",
+        one: '{count} réponse demande une justification et n’en a pas : {ids}.',
+        other: '{count} réponses demandent une justification et n’en ont pas : {ids}.',
       },
       'missing-evidence': {
-        one: "{count} réponse n'a pas la preuve que son critère demande : {ids}.",
-        other: "{count} réponses n'ont pas la preuve que leur critère demande : {ids}.",
+        one: '{count} réponse n’a pas la preuve que son critère demande : {ids}.',
+        other: '{count} réponses n’ont pas la preuve que leur critère demande : {ids}.',
       },
     },
     scopeTitle: 'Service et périmètre',
@@ -277,7 +282,7 @@ export const documents: typeof en = {
     },
     total: 'Total',
     gapsTitle: 'Critères non conformes ou partiellement conformes',
-    gapsNone: "Aucune réponse donnée à ce jour n'est non conforme ou partiellement conforme.",
+    gapsNone: 'Aucune réponse donnée à ce jour n’est non conforme ou partiellement conforme.',
     gapsHeaders: { id: 'N°', criterion: 'Critère', status: 'Réponse', justification: 'Justification' },
     missing: 'aucune',
     answersTitle: 'Toutes les réponses',
@@ -287,13 +292,13 @@ export const documents: typeof en = {
   method: {
     title: 'Comment les mesures ont été faites',
     points: {
-      runs: "Chaque page est chargée plusieurs fois à la suite, chaque fois dans un contexte de navigation neuf. La valeur retenue est la médiane, et tous les relevés d'une séance sont conservés avec elle.",
+      runs: 'Chaque page est chargée plusieurs fois à la suite, chaque fois dans un contexte de navigation neuf. La valeur retenue est la médiane, et tous les relevés d’une séance sont conservés avec elle.',
       floor:
-        "Le plancher de bruit vaut {factor} fois la dispersion médiane des séances antérieures de la même page dans le même environnement, {history} au moins. Un écart qui n'en sort pas n'est pas rapporté comme un changement.",
+        'Le plancher de bruit vaut {factor} fois la dispersion médiane des séances antérieures de la même page dans le même environnement, {history} au moins. Un écart qui n’en sort pas n’est pas rapporté comme un changement.',
       confidence:
-        "La confiance est élevée à partir de cinq relevés dont la dispersion ne dépasse pas {high}, moyenne jusqu'à {medium}, faible au-delà, et faible tant qu'il n'y a pas de plancher de bruit.",
+        'La confiance est élevée à partir de cinq relevés dont la dispersion ne dépasse pas {high}, moyenne jusqu’à {medium}, faible au-delà, et faible tant qu’il n’y a pas de plancher de bruit. Un indicateur qui ne se reproduit pas n’en reçoit aucune.',
       icons:
-        "Les octets transférés sont ceux qui sont arrivés, en-têtes compris. Une icône dont l'adresse finit par /favicon.ico n'est pas comptée.",
+        'Les octets transférés sont ceux qui sont arrivés, en-têtes compris. Une icône dont l’adresse finit par /favicon.ico n’est pas comptée.',
     },
     environmentTitle: 'Environnement',
     environment: {
@@ -318,7 +323,7 @@ export const documents: typeof en = {
       tool: 'outil',
     },
     modelsTitle: 'Modèles derrière les estimations',
-    models: { inBand: "dans l'étendue", reference: "dans l'étendue, modèle de référence", aside: 'rapporté à part' },
+    models: { inBand: 'dans l’étendue', reference: 'dans l’étendue, modèle de référence', aside: 'rapporté à part' },
   },
   decisions: {
     title: 'Décisions encore ouvertes',
@@ -328,31 +333,31 @@ export const documents: typeof en = {
       '2': 'Le nombre de séances antérieures que demande un plancher, provisoirement {history}.',
       '3': 'Les paramètres des profils de mesure.',
       '4': 'Les seuils des niveaux de confiance, provisoirement {high} et {medium}.',
-      '5': "Le nombre de relevés d'une séance, provisoirement 5, et jamais moins de 3.",
+      '5': 'Le nombre de relevés d’une séance, provisoirement 5, et jamais moins de 3.',
       '6': 'Le moment où les nœuds DOM sont comptés, provisoirement quand le réseau est au repos.',
       '7': 'Si les en-têtes des réponses comptent dans les octets transférés. Provisoirement, oui.',
-      '8': "À qui attribuer les octets d'une origine illisible. Provisoirement, au service lui-même.",
-      '9': "L'intensité électrique retenue quand personne ne sait où sont les visiteurs, provisoirement {grid} gCO2e/kWh.",
+      '8': 'À qui attribuer les octets d’une origine illisible. Provisoirement, au service lui-même.',
+      '9': 'L’intensité électrique retenue quand personne ne sait où sont les visiteurs, provisoirement {grid} gCO2e/kWh.',
       '10': 'Le modèle de référence par défaut, provisoirement {model}.',
-      '12': "S'il faut un minimum par indicateur au plancher de bruit. Il n'y en a pas aujourd'hui.",
-      '14': "Si la couverture des scripts se prend pendant un relevé mesuré. Aujourd'hui, non.",
+      '12': 'S’il faut un minimum par indicateur au plancher de bruit. Il n’y en a pas aujourd’hui.',
+      '14': 'Si la couverture des scripts se prend pendant un relevé mesuré. Aujourd’hui, non.',
       '17': 'La formulation et les seuils des engagements contractuels.',
-      '18': "Si le plancher doit couvrir aussi la dispersion entre séances. Aujourd'hui, il ne la couvre pas.",
+      '18': 'Si le plancher doit couvrir aussi la dispersion entre séances. Aujourd’hui, il ne la couvre pas.',
       tiers: 'La répartition des critères du référentiel entre automatique, assisté et déclaratif.',
     },
   },
   register: {
     title: 'Le registre derrière ce document',
-    lede: "On ne peut qu'ajouter au registre, et chaque entrée porte l'empreinte de la précédente. Les séances citées ici sont accompagnées de la capture de chaque relevé.",
+    lede: 'On ne peut qu’ajouter au registre, et chaque entrée porte l’empreinte de la précédente. Les séances citées ici sont accompagnées de la capture de chaque relevé.',
     headers: { entry: 'Entrée', date: 'Date', what: 'Séance', runs: 'Relevés', hash: 'Empreinte' },
     session: '{page}, {profile}, {pass}',
     sealed: {
-      one: "{count} entrée est là sans son contenu, parce qu'elle ne concerne pas ce document. Sa date, sa nature et son empreinte y sont, et la chaîne reste vérifiable.",
+      one: '{count} entrée est là sans son contenu, parce qu’elle ne concerne pas ce document. Sa date, sa nature et son empreinte y sont, et la chaîne reste vérifiable.',
       other:
-        "{count} entrées sont là sans leur contenu, parce qu'elles ne concernent pas ce document. Leur date, leur nature et leur empreinte y sont, et la chaîne reste vérifiable.",
+        '{count} entrées sont là sans leur contenu, parce qu’elles ne concernent pas ce document. Leur date, leur nature et leur empreinte y sont, et la chaîne reste vérifiable.',
     },
     otherPages: {
-      one: "Parmi elles, {count} mesure d'une page que balise.yml ne nomme pas : {pages}.",
+      one: 'Parmi elles, {count} mesure d’une page que balise.yml ne nomme pas : {pages}.',
       other: 'Parmi elles, {count} mesures de pages que balise.yml ne nomme pas : {pages}.',
     },
     later: {
@@ -360,15 +365,15 @@ export const documents: typeof en = {
       other: 'Parmi elles, {count} mesures faites après la période.',
     },
     earlier: {
-      one: "{count} autre séance sert au plancher de bruit ou à l'historique : ses valeurs sont dans le fichier, et {supplier} garde ses captures.",
+      one: '{count} autre séance sert au plancher de bruit ou à l’historique : ses valeurs sont dans le fichier, et {supplier} garde ses captures.',
       other:
-        "{count} autres séances servent au plancher de bruit ou à l'historique : leurs valeurs sont dans le fichier, et {supplier} garde leurs captures.",
+        '{count} autres séances servent au plancher de bruit ou à l’historique : leurs valeurs sont dans le fichier, et {supplier} garde leurs captures.',
     },
     otherSettings: {
-      one: "{count} séance de ces pages a été faite sous un profil ou un cache que balise.yml ne nomme pas. Elle est dans le fichier et n'est pas montrée ici.",
+      one: '{count} séance de ces pages a été faite sous un profil ou un cache que balise.yml ne nomme pas. Elle est dans le fichier et n’est pas montrée ici.',
       other:
         '{count} séances de ces pages ont été faites sous un profil ou un cache que balise.yml ne nomme pas. Elles sont dans le fichier et ne sont pas montrées ici.',
     },
-    withdrawn: "L'entrée {sequence} a été écartée : {reason}",
+    withdrawn: 'L’entrée {sequence} a été écartée : {reason}',
   },
 };

@@ -126,8 +126,8 @@ describe('what does not fit', () => {
 
   it('is said all at once, in the order of the file, in the language of whoever reads it', () => {
     expect(issues('kind: devis\non: demain\nname: ~', Sheet, 'fr')).toEqual([
-      { line: 1, message: "`kind` n'accepte pas `devis`. au choix : annexe, rapport" },
-      { line: 2, message: "`on` n'accepte pas `demain` : une date s'écrit 2026-12-31" },
+      { line: 1, message: '`kind` n’accepte pas `devis`. au choix : annexe, rapport' },
+      { line: 2, message: '`on` n’accepte pas `demain` : une date s’écrit 2026-12-31' },
       { line: 3, message: '`name` est vide' },
     ]);
   });

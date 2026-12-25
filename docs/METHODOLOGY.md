@@ -310,8 +310,8 @@ without an explicit, user-acknowledged flag, which is recorded in the ledger.
 
 ## 9. Confidence
 
-Every figure carries a confidence grade, derived from dispersion, sample count
-and fingerprint stability:
+Every figure but script time (section 11.1) carries a confidence grade, derived
+from dispersion, sample count and fingerprint stability:
 
 | Grade | Condition |
 | --- | --- |
@@ -517,8 +517,9 @@ The laptop was shared with other work both times, and how much was not recorded.
 said it had, then seventeen. The five other metrics gave the same figures both
 times, on a page that serves the same bytes to every request.
 
-Until that is settled a verdict on `js_execution_ms` is not evidence. The command
-line tool and the pull request check say so wherever they give one.
+Until that is settled `js_execution_ms` is reported with the spread of its runs
+and nothing else: it gets no confidence grade and no verdict, and a limit or an
+engagement on it is shown as not settled, neither held nor exceeded.
 
 ### 11.2 What the factor costs
 

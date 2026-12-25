@@ -267,6 +267,18 @@ describe('the annotations', () => {
     expect(annotations[0]).toMatchObject({ level: 'notice', title: 'Budget not evaluated' });
     expect(annotations[0]!.message).toContain('noise floor not established yet');
   });
+
+  it('says the same of a limit on a metric that does not reproduce', () => {
+    const scripts = config('budgets:\n  - scope: /accueil\n    js_time_ms: { fail: 90 }\ncheck: { annotate_files: true }\n');
+    const scenarios = [
+      route('/accueil', aggregate([metric('js_execution_ms', 900)]), { floors: [floor('js_execution_ms', 2)] }),
+    ];
+    const output = buildCheckRun(report({ config: scripts, scenarios }));
+    expect(output.conclusion).toBe('neutral');
+    expect(output.annotations).toMatchObject([{ level: 'notice', title: 'Budget not evaluated', startLine: 8 }]);
+    expect(output.annotations[0]!.message).toContain('does not reproduce yet');
+    expect(output.text).toContain('not evaluated · this metric does not reproduce yet');
+  });
 });
 
 describe('a summary that reached the renderer through json', () => {

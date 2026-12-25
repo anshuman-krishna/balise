@@ -34,7 +34,7 @@ package calls it rather than repeating it.
 | `conforme` | under every threshold that applies |
 | `warn` | past `warn`, under `fail` |
 | `breach` | past `fail` |
-| `non_evalue` | not decided, with the reason: no floor, metric not measured, no baseline, no threshold |
+| `non_evalue` | not decided, with the reason: no floor, metric not measured, metric that does not reproduce, no baseline, no threshold |
 
 Every assessment also carries `withinNoise`: true when the distance to the
 deciding threshold is smaller than the noise floor. The verdict is unchanged, but

@@ -1,5 +1,5 @@
 import { MetricId } from '@balise/schemas';
-import { NOT_REPRODUCIBLE, summariseResources } from '@balise/measure-core';
+import { summariseResources } from '@balise/measure-core';
 import { decidingThreshold } from '@balise/budgets';
 import { medianRunOf, partialAnswers, type CarbonEstimate, type Figure, type MeasuredSession } from '@balise/evidence';
 import { fill } from '@balise/i18n';
@@ -79,14 +79,19 @@ function figureRow(figure: Figure, limit: number | undefined, words: Words) {
   return {
     key: metricId,
     cells: [
-      <>
-        {metric(metricId)}
-        {NOT_REPRODUCIBLE.includes(metricId) ? <p className="uncertain">{t.measured.notReproducible}</p> : null}
-      </>,
+      metric(metricId),
       <Measured figure={figure} words={words} />,
       <span className="nowrap">{fill(t.measured.range, { min: value(figure.min, unit), max: value(figure.max, unit) })}</span>,
-      floor.status === 'established' ? <span className="nowrap">{value(floor.value, unit)}</span> : t.measured.noFloor,
-      <span className={confidenceClass[confidence]}>{t.confidence[confidence]}</span>,
+      confidence !== null && floor.status === 'established' ? (
+        <span className="nowrap">{value(floor.value, unit)}</span>
+      ) : (
+        t.measured.noFloor
+      ),
+      confidence === null ? (
+        <span className="uncertain">{t.limits.reasons['not-reproducible']}</span>
+      ) : (
+        <span className={confidenceClass[confidence]}>{t.confidence[confidence]}</span>
+      ),
       limit === undefined ? null : <span className="nowrap">{value(limit, unit)}</span>,
       <Runs figure={figure} limit={limit} />,
     ],

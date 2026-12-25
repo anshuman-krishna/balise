@@ -58,7 +58,8 @@ export interface Judgement {
   figure: Figure | null;
   /** (threshold - measured) / threshold: METHODOLOGY.md 10.3. */
   margin: number | null;
-  state: 'met' | 'exceeded' | 'unmeasured';
+  /** unsettled: measured with a metric that does not reproduce, so neither met nor exceeded. */
+  state: 'met' | 'exceeded' | 'unsettled' | 'unmeasured';
   /** the threshold is no further away than the noise floor. */
   withinNoise: boolean;
 }
@@ -148,6 +149,7 @@ export function readContents(evidence: DocumentEvidence): Contents {
 export function judge(session: MeasuredSession | null, metricId: MetricId, threshold: number): Judgement {
   if (session === null) return { figure: null, margin: null, state: 'unmeasured', withinNoise: false };
   const figure = session.reading.figures[metricId];
+  if (figure.confidence === null) return { figure, margin: null, state: 'unsettled', withinNoise: false };
   return {
     figure,
     margin: (threshold - figure.median) / threshold,

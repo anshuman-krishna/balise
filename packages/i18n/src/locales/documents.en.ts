@@ -69,6 +69,7 @@ export const documents = {
     signed: { one: '{count} signed', other: '{count} signed' },
     kept: { one: '{count} held', other: '{count} held' },
     missed: { one: '{count} not held', other: '{count} not held' },
+    unsettled: { one: '{count} not settled', other: '{count} not settled' },
     unmeasured: { one: '{count} not measured', other: '{count} not measured' },
   },
   notices: {
@@ -85,7 +86,7 @@ export const documents = {
     noFloor:
       'No noise floor is established yet for: {pages}. A floor takes {required} earlier sessions. Without one the confidence is low, and a change cannot be told from noise.',
     scriptTime:
-      'JS time does not reproduce from one session to the next yet (methodology, 11.1). It is printed for the record, and nothing should be concluded from it.',
+      'JS time does not reproduce from one session to the next yet (methodology, 11.1). It is printed for the record, with its spread, and gets no confidence grade and no verdict.',
     tiers:
       'The split of the criteria by level in {pack} has not been signed off, so nothing here was answered automatically: every answer comes from a named person.',
   },
@@ -106,7 +107,7 @@ export const documents = {
     title: 'What was measured',
     lede: 'One table for each page, from its latest session. Every value is the median of the runs made in a row, and ± is their median absolute deviation (MAD).',
     legend:
-      'On each line the drawing starts at zero. Hatching: from the lightest run to the heaviest. Vertical line: the median, dashed when confidence is low. Dots: the noise floor. Red: the limit in balise.yml.',
+      'On each line the drawing starts at zero. Hatching: from the lightest run to the heaviest. Vertical line: the median, dashed when confidence is low or there is none. Dots: the noise floor. Red: the limit in balise.yml.',
     session: {
       one: '{count} run on {date}, register entry {sequence}',
       other: '{count} runs on {date}, register entry {sequence}',
@@ -129,7 +130,6 @@ export const documents = {
       one: '{count} earlier session of the {required} a noise floor takes',
       other: '{count} earlier sessions of the {required} a noise floor takes',
     },
-    notReproducible: 'does not reproduce yet',
     composition: 'In the median run: {parts}.',
     types: {
       document: 'HTML',
@@ -175,6 +175,7 @@ export const documents = {
     reasons: {
       'no-noise-floor': 'no noise floor yet',
       'metric-not-measured': 'not measured',
+      'not-reproducible': 'does not reproduce yet',
       'no-baseline': 'nothing to compare with',
       'no-threshold': 'no threshold',
     },
@@ -194,12 +195,11 @@ export const documents = {
     basis: '{page}, {metric}, {profile}, {pass}',
     signedOn: 'signed on {date}',
     proposal: 'proposal',
-    signed: { met: 'held', exceeded: 'not held', unmeasured: 'not measured' },
-    proposed: { met: 'met today', exceeded: 'exceeded today', unmeasured: 'not measured' },
+    signed: { met: 'held', exceeded: 'not held', unsettled: 'not settled', unmeasured: 'not measured' },
+    proposed: { met: 'met today', exceeded: 'exceeded today', unsettled: 'not settled', unmeasured: 'not measured' },
     withinNoise: 'within the noise',
     proposalsTitle: 'Proposals not signed',
     proposalsLede: 'They have no contractual state.',
-    scriptTime: 'on JS time, which does not reproduce yet',
   },
   history: {
     title: 'Over the period',
@@ -213,12 +213,14 @@ export const documents = {
       improvement: 'A decrease above the noise floor of {floor}.',
       'no-significant-change': 'No change: the difference is within the noise floor of {floor}.',
       indeterminate: 'No noise floor is established, so this cannot be called a change.',
+      unsettled: 'This metric does not reproduce yet, so nothing here can be called a change.',
       environments: 'The first and the last session were not made in the same environment: they are not compared.',
     },
     single: 'Only one session in the period: there is no history to draw.',
     drawing: '{count} sessions, from {from} to {to}, threshold {threshold}: {commitment}',
     aboveTitle: 'Sessions above a threshold',
     aboveNone: 'No session of the period is above a signed threshold.',
+    aboveUnsettled: 'Commitments on a metric that does not reproduce yet are not judged here.',
     aboveHeaders: { date: 'Session', commitment: 'Commitment', measured: 'Measured', threshold: 'Threshold', entry: 'Entry' },
     eventsTitle: 'Events of the period',
     eventsNone: 'The register holds no other event for the period.',
@@ -285,7 +287,7 @@ export const documents = {
       floor:
         'The noise floor is {factor} times the median spread of the earlier sessions of the same page in the same environment, {history} at least. A difference within it is not reported as a change.',
       confidence:
-        'Confidence is high from five runs with a spread of at most {high}, medium up to {medium}, low beyond, and low as long as there is no noise floor.',
+        'Confidence is high from five runs with a spread of at most {high}, medium up to {medium}, low beyond, and low as long as there is no noise floor. A metric that does not reproduce gets no grade.',
       icons:
         'The transferred bytes are those that arrived, headers included. An icon whose address ends in /favicon.ico is not counted.',
     },
@@ -325,14 +327,14 @@ export const documents = {
       '5': 'How many runs make a session, provisionally 5, and never fewer than 3.',
       '6': 'When the DOM nodes are counted, provisionally once the network is idle.',
       '7': 'Whether response headers count in the transferred bytes. Provisionally they do.',
-      '8': "Whose bytes are those of an origin that cannot be read. Provisionally the service's own.",
+      '8': 'Whose bytes are those of an origin that cannot be read. Provisionally the service’s own.',
       '9': 'The grid intensity used when nobody knows where visitors are, provisionally {grid} gCO2e/kWh.',
       '10': 'The default reference model, provisionally {model}.',
       '12': 'Whether the noise floor needs a minimum per metric. Today it has none.',
       '14': 'Whether script coverage is taken during a measured run. Today it is not.',
       '17': 'The wording and the thresholds of the contractual commitments.',
       '18': 'Whether the floor must also cover the spread between sessions. Today it does not.',
-      tiers: "The split of the framework's criteria between automatic, assisted and declared.",
+      tiers: 'The split of the framework’s criteria between automatic, assisted and declared.',
     },
   },
   register: {

@@ -1,7 +1,6 @@
 import { type BudgetConfig, type CachePass, type RawCapture, type ThrottleProfile } from '@balise/schemas';
 import { fill, fillCount, type Counted } from '@balise/i18n';
 import { append } from '@balise/ledger';
-import { NOT_REPRODUCIBLE } from '@balise/measure-core';
 import {
   buildSession,
   DEFAULT_GRID,
@@ -141,7 +140,6 @@ export async function measure(session: Session, workspace: Workspace, command: M
 
   io.out('');
   if (sessions.some((one) => !one.auditable)) io.out(t.cli.measure.notAuditable);
-  for (const metricId of NOT_REPRODUCIBLE) io.out(fill(t.cli.measure.notReproducible, { metric: t.metrics[metricId] }));
   const missing = Math.max(0, ...sessions.filter(isMeasured).map(missingHistory));
   if (missing > 0) io.out(fillCount(locale, t.cli.measure.needsHistory, missing));
   return sessions.every(isMeasured) ? 0 : 1;

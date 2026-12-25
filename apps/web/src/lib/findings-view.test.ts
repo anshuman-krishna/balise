@@ -47,7 +47,7 @@ describe('the findings a screen renders', () => {
   });
 
   it('counts the findings in the title rather than saying three', () => {
-    expect(findingsView('scan', fr).title).toBe("4 points d'attention");
+    expect(findingsView('scan', fr).title).toBe('4 points d’attention');
     expect(findingsView('candidate', en).title).toBe('6 findings');
   });
 

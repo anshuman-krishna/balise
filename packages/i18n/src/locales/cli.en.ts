@@ -64,7 +64,6 @@ export const cli = {
     },
     coverage: 'coverage was on: its script time is not compared with a session made without it.',
     notAuditable: 'made outside the pinned container: good to work with, not audit evidence (methodology, section 3).',
-    notReproducible: '{metric} does not reproduce from one session to the next yet: not evidence (methodology, 11.1).',
     needsHistory: {
       one: '{count} more session before a change can be told from noise: balise measure',
       other: '{count} more sessions before a change can be told from noise: balise measure --sessions {count}',
@@ -78,6 +77,7 @@ export const cli = {
       other: 'no floor yet, {count} sessions of {required}',
     },
     confidence: { high: 'high confidence', medium: 'medium confidence', low: 'low confidence' },
+    notReproducible: 'does not reproduce yet: no grade, no verdict (methodology, 11.1)',
     estimate: 'estimate',
     estimateLine: '{low} to {high} gCO2e a view, {model} says {value}',
     estimateBasis: 'electricity at {grid} g/kWh ({zone}, {source}), {hosting}',

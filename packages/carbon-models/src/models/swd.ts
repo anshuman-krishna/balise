@@ -49,7 +49,7 @@ export const swdModel: CarbonModel = {
     {
       id: 'swd-embodied-global',
       textFr:
-        "Les émissions intrinsèques sont calculées à l'intensité moyenne mondiale (494 gCO2e/kWh), conformément au modèle v4. Elles sont incluses dans la valeur.",
+        'Les émissions intrinsèques sont calculées à l’intensité moyenne mondiale (494 gCO2e/kWh), conformément au modèle v4. Elles sont incluses dans la valeur.',
       textEn:
         'Embodied emissions are computed at the global average intensity (494 gCO2e/kWh) per the v4 model, and are included in the value.',
     },
@@ -63,7 +63,7 @@ export const swdModel: CarbonModel = {
     {
       id: 'swd-green-hosting',
       textFr:
-        "Le facteur d'hébergement vert (0 à 1) réduit uniquement les émissions opérationnelles du centre de données.",
+        'Le facteur d’hébergement vert (0 à 1) réduit uniquement les émissions opérationnelles du centre de données.',
       textEn:
         'The green hosting factor (0 to 1) reduces operational data centre emissions only.',
     },

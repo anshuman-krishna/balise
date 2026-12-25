@@ -81,6 +81,21 @@ describe('what a budget refuses to decide', () => {
     });
     expect(assessments[0]).toMatchObject({ status: 'non_evalue', reason: 'metric-not-measured' });
   });
+
+  it('decides nothing on a metric that does not reproduce, however far past its limit', () => {
+    const script = (median: number) => aggregate([metric('js_execution_ms', median)]);
+    const assessments = evaluateBudgets({
+      config: config(
+        'budgets:\n  - scope: /accueil\n    js_time_ms: { fail: 90 }\n    relative_to_baseline: { fail: +3%, metric: js_time_ms }\n',
+      ),
+      scenarios: [route('/accueil', script(900), { baseline: script(100), floors: [floor('js_execution_ms', 2)] })],
+    });
+    expect(assessments.map(({ status, reason }) => [status, reason])).toEqual([
+      ['non_evalue', 'not-reproducible'],
+      ['non_evalue', 'not-reproducible'],
+    ]);
+    expect(summariseCheck(assessments, { blockMergeOn: 'fail', annotateFiles: false }).conclusion).toBe('neutral');
+  });
 });
 
 describe('a growth limit against the baseline', () => {

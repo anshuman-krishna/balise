@@ -43,7 +43,7 @@ export const fr: Catalog = {
   },
   nav: {
     groups: {
-      instrument: "L'instrument",
+      instrument: 'L’instrument',
       check: 'Le contrôle',
       documents: 'Les documents',
       publicSurfaces: 'Surfaces publiques',
@@ -55,13 +55,13 @@ export const fr: Catalog = {
       budgets: 'Budgets',
       criteria: 'Critères RGESN',
       declarationEditor: 'Éditeur de déclaration',
-      tenderWorkspace: "Espace appel d'offres",
+      tenderWorkspace: 'Espace appel d’offres',
       contractTracker: 'Suivi de contrat',
       fleet: 'Flotte',
       prCheck: 'Contrôle de pull request',
-      docDeclaration: "Déclaration d'écoconception",
+      docDeclaration: 'Déclaration d’écoconception',
       docAnnexe: 'Annexe environnementale',
-      docRapport: "Rapport d'exécution",
+      docRapport: 'Rapport d’exécution',
       freeScan: 'Scan gratuit',
       observatory: 'Observatoire',
       ledgerVerification: 'Vérification du registre',
@@ -88,9 +88,9 @@ export const fr: Catalog = {
     variesLabel: 'varie',
     variesNote:
       "{fields} varie entre les {count} scénarios de ce service. Les mesures qui en viennent ne sont pas comparées entre elles.",
-    matched: "Identique à l'empreinte de référence. Comparaison autorisée sans indicateur.",
+    matched: 'Identique à l’empreinte de référence. Comparaison autorisée sans indicateur.',
     mismatched:
-      "{fields} diffère de l'empreinte de référence. L'invariant 3 exige un indicateur reconnu avant toute comparaison.",
+      '{fields} diffère de l’empreinte de référence. L’invariant 3 exige un indicateur reconnu avant toute comparaison.',
     // bare nouns, so they read in a chip and in a sentence without changing.
     fields: {
       browserBuild: 'navigateur',
@@ -98,7 +98,7 @@ export const fr: Catalog = {
       throttleProfile: 'bridage',
       viewportWidth: 'largeur de fenêtre',
       viewportHeight: 'hauteur de fenêtre',
-      deviceScaleFactor: "facteur d'échelle",
+      deviceScaleFactor: 'facteur d’échelle',
       locale: 'locale',
       timezone: 'fuseau horaire',
       region: 'région',
@@ -118,7 +118,7 @@ export const fr: Catalog = {
   carbon: {
     provenance: '{model} · référence · bande = {count} modèles · réseau {grid} gCO2e/kWh ({zone})',
     gradeAndScore: '{grade} · {score}/100',
-    scoreDerived: "Note calculée à partir du poids, des requêtes et des nœuds DOM. Hors bande : la valeur est lue sur cette note et non calculée à partir de l'énergie.",
+    scoreDerived: 'Note calculée à partir du poids, des requêtes et des nœuds DOM. Hors bande : la valeur est lue sur cette note et non calculée à partir de l’énergie.',
     scoreDerivedShort: 'valeur lue sur une note, pas une énergie',
     ownValue: 'sa propre valeur : {value} gCO2e',
     gridSensitive: 'applique le réseau mesuré',
@@ -193,7 +193,7 @@ export const fr: Catalog = {
     },
     deadline: {
       title: 'PROCHAINE ÉCHÉANCE CONTRACTUELLE',
-      detail: "Rapport d'exécution T3 · marché {contract} · {days} jours",
+      detail: 'Rapport d’exécution T3 · marché {contract} · {days} jours',
       previewReport: 'Prévisualiser le rapport',
     },
   },
@@ -216,7 +216,7 @@ export const fr: Catalog = {
     thirdPartyTag: '⟨3p⟩',
     modelsTitle: 'SORTIES DE TOUS LES MODÈLES · CÔTE À CÔTE',
     modelsCaption:
-      "Deux échelles, pas une : un modèle qui ne calcule pas la même grandeur n'est pas tracé sur le même axe. Un modèle qui ne publie aucune incertitude est tracé en trait, pas en bande, car une largeur inventée se lirait comme une largeur déclarée.",
+      'Deux échelles, pas une : un modèle qui ne calcule pas la même grandeur n’est pas tracé sur le même axe. Un modèle qui ne publie aucune incertitude est tracé en trait, pas en bande, car une largeur inventée se lirait comme une largeur déclarée.',
     dispersionTitle: 'DISPERSION INTER-RELEVÉS · N={n}',
     noiseFloorLabel: 'BRUIT ±{value} KO',
     noFloorLabel: 'PLANCHER NON ÉTABLI',
@@ -249,13 +249,13 @@ export const fr: Catalog = {
       recordsTitle: 'RELEVÉS · {count} SUR {requests} REQUÊTES',
       firstParty: 'première partie',
       coverageCaption:
-        "Inutilisé compte les octets décompressés jamais exécutés, relevés par la couverture de code. Ce n'est pas une économie de transfert : ce que la compression aurait fait de ces octets est une autre question, à laquelle le panneau d'attribution répond bundle par bundle.",
+        'Inutilisé compte les octets décompressés jamais exécutés, relevés par la couverture de code. Ce n’est pas une économie de transfert : ce que la compression aurait fait de ces octets est une autre question, à laquelle le panneau d’attribution répond bundle par bundle.',
       unavailableCaption:
         'Taille décompressée indisponible pour {decoded} ressources, couverture non relevée pour {coverage} scripts ou feuilles de style. Comptées comme telles, jamais estimées.',
     },
     fingerprintTitle: 'EMPREINTE ENVIRONNEMENT',
     plannedPanel:
-      "Prévu pour la {version}. Rien ne s'affiche ici tant que ce ne peut pas être mesuré ; les autres onglets portent les vues de référence.",
+      'Prévu pour la {version}. Rien ne s’affiche ici tant que ce ne peut pas être mesuré ; les autres onglets portent les vues de référence.',
   },
   comparison: {
     baselineTag: 'BASE · {branch}',
@@ -284,14 +284,14 @@ export const fr: Catalog = {
     attributionLead:
       '{bundle} a pris {amount} décompressés. {share} viennent de {package}, dans {count} nouveaux modules, introduits par {commit}.',
     attributionLeadNoCommit:
-      '{bundle} a pris {amount} décompressés. {share} viennent de {package}, dans {count} nouveaux modules. Aucune plage de commits n\'est configurée pour cette comparaison.',
+      '{bundle} a pris {amount} décompressés. {share} viennent de {package}, dans {count} nouveaux modules. Aucune plage de commits n’est configurée pour cette comparaison.',
     attributionCoverage:
-      '{explained} sur {measured} mesurés sont attribués à des modules. {remainder} sont de la sortie de bundler qu\'aucun mapping ne couvre, consignés plutôt que répartis.',
+      '{explained} sur {measured} mesurés sont attribués à des modules. {remainder} sont de la sortie de bundler qu’aucun mapping ne couvre, consignés plutôt que répartis.',
     thirdPartyTitle: 'DIFF DES TIERS',
     unchanged: 'inchangé',
     newOrigin: 'NOUVELLE ORIGINE',
     noSourceMap:
-      "Attribution indisponible pour {origin} : aucune source map servie. Origine et poids sont consignés ; la cause n'est pas déduite.",
+      'Attribution indisponible pour {origin} : aucune source map servie. Origine et poids sont consignés ; la cause n’est pas déduite.',
   },
   budgets: {
     subtitle: 'Écrit dans {file} sur {branch} · chaque modification est un commit',
@@ -315,6 +315,7 @@ export const fr: Catalog = {
     notEvaluated: {
       'no-noise-floor': 'pas encore de plancher de bruit',
       'metric-not-measured': 'non mesuré',
+      'not-reproducible': 'ne se reproduit pas encore',
       'no-baseline': 'pas de baseline',
       'no-threshold': 'pas de seuil',
     },
@@ -324,11 +325,11 @@ export const fr: Catalog = {
     overridesTitle: 'DÉROGATIONS · {count} ACTIVE',
     overridesNotePrefix: 'Les dérogations apparaissent mot pour mot dans le',
     overridesNoteSuffix: '. Personne ne désactive le contrôle en silence.',
-    rapportName: "rapport d'exécution",
+    rapportName: 'rapport d’exécution',
   },
   prCheck: {
     title: 'Le contrôle',
-    subtitle: "Balise tel qu'il apparaît dans l'outil du développeur. Rien à apprendre, rien à ouvrir.",
+    subtitle: 'Balise tel qu’il apparaît dans l’outil du développeur. Rien à apprendre, rien à ouvrir.',
     merge1: 'souhaite fusionner',
     merge2: 'commits dans',
     merge3: 'depuis',
@@ -353,7 +354,7 @@ export const fr: Catalog = {
     provenanceRun: 'relevé',
     provenanceLedger: 'registre',
     overrideLink: 'déroger à ce contrôle',
-    overrideNote: "(motif requis, apparaît dans le rapport d'exécution)",
+    overrideNote: '(motif requis, apparaît dans le rapport d’exécution)',
     toggleLabel: 'Affichage du commentaire',
     toggleRendered: 'Rendu',
     toggleMarkdown: 'Markdown',
@@ -385,7 +386,7 @@ export const fr: Catalog = {
     summaryUndecidedOne: '1 règle non évaluée.',
     summaryUndecidedMany: '{count} règles non évaluées.',
     noiseRule:
-      "Un budget n'est contrôlé que sur un scénario dont le plancher de bruit est établi, et un écart sous le plancher n'est pas un changement. Aucun contrôle n'échoue sur du bruit.",
+      'Un budget n’est contrôlé que sur un scénario dont le plancher de bruit est établi, et un écart sous le plancher n’est pas un changement. Aucun contrôle n’échoue sur du bruit.',
 
     measurementHeading: 'Mesure',
     measurementLine: '{runs} relevés par scénario · profils {profiles} · médiane ± MAD, jamais une moyenne',
@@ -417,21 +418,21 @@ export const fr: Catalog = {
       non_evalue: 'non évalué',
     },
     notEvaluated: {
-      'no-noise-floor': "plancher de bruit pas encore établi, le budget n'est pas actif",
+      'no-noise-floor': 'plancher de bruit pas encore établi, le budget n’est pas actif',
       'metric-not-measured': 'métrique non mesurée sur ce scénario',
+      'not-reproducible': 'cette métrique ne se reproduit pas encore, donc rien ne se décide dessus (méthodologie, 11.1)',
       'no-baseline': 'aucune référence à comparer',
       'no-threshold': 'aucun seuil écrit pour cette règle',
     },
-    withinNoiseTag: "sur la ligne, à l'intérieur du plancher",
-    notReproducibleTag: 'ne se reproduit pas encore, sans valeur de preuve (méthodologie, 11.1)',
+    withinNoiseTag: 'sur la ligne, à l’intérieur du plancher',
     overriddenTag: 'dérogation',
 
     attributionHeading: 'Attribution',
-    attributionAdvisory: "L'attribution explique un dépassement, elle n'en décide aucun.",
+    attributionAdvisory: 'L’attribution explique un dépassement, elle n’en décide aucun.',
     sourceGrowthLine: 'Fichiers du dépôt que le build candidat alourdit :',
     sourceGrowthItem: '`{path}`, lignes {first} à {last} : {bytes}',
     sourceGrowthCaveat:
-      "Les lignes sont celles que le build candidat reprend du fichier. Aucune position n'est comparée entre deux versions d'un fichier.",
+      'Les lignes sont celles que le build candidat reprend du fichier. Aucune position n’est comparée entre deux versions d’un fichier.',
 
     provenanceHeading: 'Provenance',
     provenanceMethodology: 'Méthodologie {version}',
@@ -440,7 +441,7 @@ export const fr: Catalog = {
     provenanceLedger: 'Registre {hash} : {url}',
     provenanceConfig: 'Budgets lus dans {file}',
     overrideHowTo:
-      "Déroger à ce contrôle demande un motif, qui est enregistré au registre et apparaît dans le rapport d'exécution.",
+      'Déroger à ce contrôle demande un motif, qui est enregistré au registre et apparaît dans le rapport d’exécution.',
 
     annotationWorstOn: '(pire sur {scenario})',
     annotationBreachTitle: 'Budget dépassé',
@@ -478,7 +479,7 @@ export const fr: Catalog = {
     signOff: {
       title: 'Répartition par niveau non validée',
       body:
-        'Le référentiel {pack} propose {automated} automatisés, {assisted} assistés et {declarative} déclaratifs. Tant que cette répartition n\'est pas validée, aucun critère n\'est répondu par la mesure, et {withEvaluation} critère sur {criteria} porte une règle d\'évaluation que ce moteur sait exécuter.',
+        'Le référentiel {pack} propose {automated} automatisés, {assisted} assistés et {declarative} déclaratifs. Tant que cette répartition n’est pas validée, aucun critère n’est répondu par la mesure, et {withEvaluation} critère sur {criteria} porte une règle d’évaluation que ce moteur sait exécuter.',
       sourceMeasured: '{count} répondus par la mesure',
       sourceAttested: '{count} attestés par une personne nommée',
       sourceUnevaluated: '{count} non examinés',
@@ -508,7 +509,7 @@ export const fr: Catalog = {
       nonApplicable: 'Non applicable',
     },
     footnote:
-      "Tous les critères du référentiel, dans son ordre. Tout ce qui n'est pas conforme exige un texte de justification avant publication de la déclaration.",
+      'Tous les critères du référentiel, dans son ordre. Tout ce qui n’est pas conforme exige un texte de justification avant publication de la déclaration.',
     attestedOn: '{who} · {date}',
     notLookedAt: 'non examiné',
   },
@@ -526,7 +527,7 @@ export const fr: Catalog = {
     blockingTitle: 'BLOQUANT · {count}',
     knownGapsTitle: 'ÉCARTS CONNUS · SECTION REQUISE',
     knownGapsNote:
-      "Le gabarit interdit de publier une section d'écarts vide. Une déclaration affichant 100% de conformité se lit comme non vérifiée.",
+      'Le gabarit interdit de publier une section d’écarts vide. Une déclaration affichant 100% de conformité se lit comme non vérifiée.',
     versionHistoryTitle: 'HISTORIQUE DES VERSIONS',
     draftTag: 'BROUILLON',
     conformeCount: '{count} conforme',
@@ -534,14 +535,14 @@ export const fr: Catalog = {
     livePreviewTitle: 'APERÇU EN DIRECT · PAGE PUBLIÉE',
     footerBadge: 'BADGE DE PIED DE PAGE · accessible depuis chaque page',
     preview: {
-      heading: "Déclaration d'écoconception",
+      heading: 'Déclaration d’écoconception',
       meta: '{service} · établie le {date} · référentiel {referential}',
       taux: 'TAUX DE CONFORMITÉ',
       conformes: 'CRITÈRES CONFORMES',
       nonConformes: 'NON CONFORMES',
       familyTitle: 'CONFORMITÉ PAR FAMILLE',
       hosting:
-        "Hébergement : {host} · électricité d'origine renouvelable vérifiée le {date}. Mesures produites par la méthodologie Balise {version}, vérifiables à l'adresse",
+        'Hébergement : {host} · électricité d’origine renouvelable vérifiée le {date}. Mesures produites par la méthodologie Balise {version}, vérifiables à l’adresse',
       badgeName: 'Écoconception',
     },
   },
@@ -562,14 +563,14 @@ export const fr: Catalog = {
     trendPeriods: '{count} agrégations',
     noHistory: 'aucun historique',
     signedNote:
-      "Le tableau ne porte que les engagements signés. Un engagement proposé et non retenu n'est pas une obligation, et n'est jamais reporté comme non tenu.",
+      'Le tableau ne porte que les engagements signés. Un engagement proposé et non retenu n’est pas une obligation, et n’est jamais reporté comme non tenu.',
   },
   tender: {
     remiseDesOffres: 'REMISE DES OFFRES',
     // the first column is the checkbox saying whether the commitment is in the
     // offer. the mark is decorative, so the column and the cell are named.
-    inOffer: 'Retenu dans l\'offre',
-    notInOffer: 'Non retenu dans l\'offre',
+    inOffer: 'Retenu dans l’offre',
+    notInOffer: 'Non retenu dans l’offre',
     daysVia: '{days} jours · via {platform}',
     stepDone: 'FAIT',
     stepCurrent: 'EN COURS',
@@ -598,7 +599,7 @@ export const fr: Catalog = {
     },
     warningStrong: 'Part des tiers laissée sans engagement.',
     warningBody:
-      "Vous êtes à {points} points du seuil aujourd'hui. S'y engager mettrait le marché en risque dès le premier mois ; le mémoire énonce plutôt un plan de remédiation avec un jalon daté.",
+      'Vous êtes à {points} points du seuil aujourd’hui. S’y engager mettrait le marché en risque dès le premier mois ; le mémoire énonce plutôt un plan de remédiation avec un jalon daté.',
     historyTitle: 'HISTORIQUE MESURÉ · LA PART QUE PERSONNE NE PEUT SIMULER',
     historySince: 'Mesure continue depuis le',
     historyCounts: '{days} jours, {runs} relevés, {versions} versions de déclaration publiées.',
@@ -618,19 +619,19 @@ export const fr: Catalog = {
     outputFormat: 'PDF/A-3 · Typst · {pages} pages',
     outputFigures: '{count} bandes de tolérance, sûres en niveaux de gris',
     outputEditable: 'oui · avant export',
-    openAnnex: "Ouvrir l'annexe",
+    openAnnex: 'Ouvrir l’annexe',
   },
   contract: {
     deliveredOf: '{delivered} remis sur {total} attendus',
-    noHistory: 'pas d\'historique',
+    noHistory: 'pas d’historique',
     earlyWarning: {
       rate: 'La conformité est à {current}%, pour une cible de {target}% à la revue des {months} mois.',
       ceiling:
-        'Répondre aux {unanswered} critères que personne n\'a examinés, tous conformes, mène à {ceiling}%.',
+        'Répondre aux {unanswered} critères que personne n’a examinés, tous conformes, mène à {ceiling}%.',
       short:
         'La cible demande {needed} conformes sur {applicable}, soit {short} de plus que ce que peut donner la réponse aux critères ouverts. Cet écart se trouve dans les critères répondus et non conformes.',
       reached: 'La cible reste atteignable en répondant aux critères ouverts.',
-      noExtrapolation: "Aucune tendance n'en est tirée : une évolution de la conformité demande un historique que le registre ne porte pas encore.",
+      noExtrapolation: 'Aucune tendance n’en est tirée : une évolution de la conformité demande un historique que le registre ne porte pas encore.',
     },
     subtitle: 'Marché {ref} · notifié {date} · {months} mois · clause environnementale art. {article}',
     generateReport: 'Générer le rapport {quarter}',
@@ -654,7 +655,7 @@ export const fr: Catalog = {
     daysShort: '{days} j',
     quarterShort: 'T{n}',
     calendar: {
-      report: "Rapport d'exécution {quarter}",
+      report: 'Rapport d’exécution {quarter}',
       declarationReview: 'Revue annuelle · déclaration',
       contractReview: 'Revue contractuelle {months} mois',
       termEnd: 'Fin du marché · reconduction',
@@ -662,7 +663,7 @@ export const fr: Catalog = {
   },
   fleet: {
     subtitle:
-      "{agency} · {services} services sous mesure · {contracts} contrats actifs · {tenders} appel d'offres ouvert",
+      '{agency} · {services} services sous mesure · {contracts} contrats actifs · {tenders} appel d’offres ouvert',
     summary: {
       breaches: 'DÉPASSEMENTS',
       staleDecl: 'DÉCL. PÉRIMÉES',
@@ -678,7 +679,7 @@ export const fr: Catalog = {
       alert: 'ALERTE',
     },
     measuredNote:
-      "Une page d'accueil par service, cache froid, profil {profile}, médiane de cinq exécutions. Mesurer les lignes à l'identique est ce qui rend l'échelle partagée lisible.",
+      'Une page d’accueil par service, cache froid, profil {profile}, médiane de cinq exécutions. Mesurer les lignes à l’identique est ce qui rend l’échelle partagée lisible.',
     rgesnSource: {
       assessed: 'évalué par le moteur sur les 78 critères du référentiel',
       recorded: 'taux communiqué par le client, non évalué ici',
@@ -710,18 +711,18 @@ export const fr: Catalog = {
   docs: {
     register: 'Registre des documents',
     publishedPage: 'page publiée',
-    backToEditor: "Retour à l'éditeur",
-    backToWorkspace: "Retour à l'espace",
+    backToEditor: 'Retour à l’éditeur',
+    backToWorkspace: 'Retour à l’espace',
     backToTracker: 'Retour au suivi',
     exportPdf: 'Exporter en PDF/A-3',
     anchorSend: 'Ancrer & envoyer',
     draft: 'brouillon {version}',
   },
   docDeclaration: {
-    justificationMissing: "Aucun texte de justification. La déclaration ne peut pas être publiée en l'état.",
-    intro1: "Cette déclaration s'applique au",
+    justificationMissing: 'Aucun texte de justification. La déclaration ne peut pas être publiée en l’état.',
+    intro1: 'Cette déclaration s’applique au',
     intro2:
-      "({domain}). Elle est établie au regard du référentiel général d'écoconception de services numériques, version 2 (2024), et sera revue au plus tard le {reviewDate}.",
+      '({domain}). Elle est établie au regard du référentiel général d’écoconception de services numériques, version 2 (2024), et sera revue au plus tard le {reviewDate}.',
     stats: {
       taux: 'TAUX DE CONFORMITÉ',
       tauxSub: '{conformes} conformes / {applicables} applicables',
@@ -734,7 +735,7 @@ export const fr: Catalog = {
     headers: { id: 'N°', criterion: 'CRITÈRE', justification: 'JUSTIFICATION' },
     hostingTitle: 'Hébergement et mesure',
     hostingBody:
-      "Hébergement Scaleway, centre de données DC5 (Paris). Électricité d'origine renouvelable vérifiée auprès du jeu de données Green Web Foundation le {verifiedDate}. Les indicateurs sont mesurés en continu depuis le {since} selon la méthodologie Balise {methodology}, publiée et versionnée. Chaque relevé est horodaté et chaîné : l'ensemble est vérifiable sans compte à l'adresse ci-dessous.",
+      'Hébergement Scaleway, centre de données DC5 (Paris). Électricité d’origine renouvelable vérifiée auprès du jeu de données Green Web Foundation le {verifiedDate}. Les indicateurs sont mesurés en continu depuis le {since} selon la méthodologie Balise {methodology}, publiée et versionnée. Chaque relevé est horodaté et chaîné : l’ensemble est vérifiable sans compte à l’adresse ci-dessous.',
     hashLabel: 'EMPREINTE DE CETTE VERSION',
     verificationLabel: 'VÉRIFICATION PUBLIQUE',
     footer:
@@ -746,7 +747,7 @@ export const fr: Catalog = {
     consultation: 'CONSULTATION {ref}',
     title: 'Performance environnementale du service',
     lede:
-      "{title} · {organisation}. Mesures continues, méthodologie publiée, engagements chiffrés et vérifiables par l'acheteur.",
+      '{title} · {organisation}. Mesures continues, méthodologie publiée, engagements chiffrés et vérifiables par l’acheteur.',
     stats: {
       since: 'MESURE CONTINUE DEPUIS',
       runs: 'RELEVÉS HORODATÉS',
@@ -757,14 +758,14 @@ export const fr: Catalog = {
     runningRight: 'ANNEXE 4 · {page}/{pages}',
     section2Title: '2. État mesuré du service existant',
     section2Body:
-      "Les valeurs ci-dessous sont les médianes de cinq exécutions par scénario, réalisées sur un navigateur épinglé et un profil de bridage documenté. Chaque estimation carbone est présentée sous forme d'étendue inter-modèles, le modèle de référence étant indiqué. Aucune valeur n'est lissée.",
-    figLabel: "FIG. 3 · EMPREINTE ESTIMÉE PAR VISITE · PAGE D'ACCUEIL",
+      'Les valeurs ci-dessous sont les médianes de cinq exécutions par scénario, réalisées sur un navigateur épinglé et un profil de bridage documenté. Chaque estimation carbone est présentée sous forme d’étendue inter-modèles, le modèle de référence étant indiqué. Aucune valeur n’est lissée.',
+    figLabel: 'FIG. 3 · EMPREINTE ESTIMÉE PAR VISITE · PAGE D’ACCUEIL',
     // filled from the models that actually ran. a caption naming a model the
     // build does not carry is the kind of thing an auditor checks first.
     figCaption:
-      'Hachures : étendue inter-modèles ({band}). Pointillé : plancher de bruit du scénario, ±{floor} d\'octets transférés, porté dans le modèle. Trait plein : médiane, modèle de référence {reference}.',
+      'Hachures : étendue inter-modèles ({band}). Pointillé : plancher de bruit du scénario, ±{floor} d’octets transférés, porté dans le modèle. Trait plein : médiane, modèle de référence {reference}.',
     figCaptionAside:
-      "Hors bande, {model} publie {headline} et {value} gCO2e pour la même page : sa valeur est lue sur une note et non calculée à partir de l'énergie du transfert.",
+      'Hors bande, {model} publie {headline} et {value} gCO2e pour la même page : sa valeur est lue sur une note et non calculée à partir de l’énergie du transfert.',
     headers: { indicator: 'INDICATEUR', median: 'MÉDIANE', mad: 'MAD', confidence: 'CONFIANCE' },
     confHigh: 'Élevée',
     confMedium: 'Moyenne △',
@@ -774,7 +775,7 @@ export const fr: Catalog = {
   docRapport: {
     marcheRef: 'marché {ref}',
     holder: 'titulaire du marché {ref}',
-    headRight1: "RAPPORT D'EXÉCUTION · {quarter}",
+    headRight1: 'RAPPORT D’EXÉCUTION · {quarter}',
     headRight2: 'PÉRIODE {period}',
     headRight3: 'CLAUSE ENVIRONNEMENTALE ART. {article}',
     title: 'Suivi des engagements environnementaux',
@@ -800,19 +801,19 @@ export const fr: Catalog = {
   // neither a format decision, nor a rendered size, nor what another format
   // would have weighed.
   findings: {
-    title: '{count} points d\'attention',
-    titleOne: '1 point d\'attention',
-    none: 'Aucun point d\'attention au-dessus des seuils publiés.',
-    note: 'Chaque ligne est une quantité relevée sur cette page. Aucune économie n\'est projetée.',
+    title: '{count} points d’attention',
+    titleOne: '1 point d’attention',
+    none: 'Aucun point d’attention au-dessus des seuils publiés.',
+    note: 'Chaque ligne est une quantité relevée sur cette page. Aucune économie n’est projetée.',
     sentences: {
       'image-weight': 'Images : {count} requêtes, {share} du poids de la page.',
       'font-weight': 'Polices : {count} fichiers, {share} du poids de la page.',
       'third-party-weight': 'Tiers : {count} origines distinctes, {share} du poids de la page.',
       'heaviest-resource': 'Une seule réponse pèse {share} du poids de la page.',
       'unused-script-bytes':
-        'Scripts : {share} des octets décodés mesurés n\'ont pas été exécutés pendant le chargement.',
+        'Scripts : {share} des octets décodés mesurés n’ont pas été exécutés pendant le chargement.',
       'unused-stylesheet-bytes':
-        'Feuilles de style : {share} des octets décodés mesurés n\'ont pas été appliqués pendant le chargement.',
+        'Feuilles de style : {share} des octets décodés mesurés n’ont pas été appliqués pendant le chargement.',
       'reference-dom-node-count':
         'Nœuds DOM : au-delà de {percentile} des pages de la distribution de référence publiée par EcoIndex.',
       'reference-request-count':
@@ -824,7 +825,7 @@ export const fr: Catalog = {
     withheldTitle: 'Non mesuré sur ce relevé',
     withheld: {
       'unused-script-bytes':
-        'Octets de script non exécutés : couverture non instrumentée, {count} fichiers. Elle déplace le temps d\'exécution et n\'est pas active par défaut.',
+        'Octets de script non exécutés : couverture non instrumentée, {count} fichiers. Elle déplace le temps d’exécution et n’est pas active par défaut.',
       'unused-stylesheet-bytes':
         'Octets de style non appliqués : couverture non instrumentée, {count} fichiers.',
       'image-weight': 'Images : non mesurées sur ce relevé.',
@@ -845,7 +846,7 @@ export const fr: Catalog = {
     // cold pass, so it does not promise five, and the model count is filled
     // from the models that ran rather than typed.
     lede:
-      "Un relevé à froid, {count} modèles d'estimation, méthodologie publiée. Le résultat indique aussi si le service publie une déclaration d'écoconception.",
+      'Un relevé à froid, {count} modèles d’estimation, méthodologie publiée. Le résultat indique aussi si le service publie une déclaration d’écoconception.',
     fieldLabel: 'Adresse du service à mesurer',
     submit: 'Mesurer',
     gradeLabel: 'ECOINDEX',
@@ -859,17 +860,17 @@ export const fr: Catalog = {
     // the public surfaces are french in both locales.
     provenance: 'médiane {model} · étendue sur {count} modèles · réseau {grid} gCO2e/kWh ({zone})',
     provenanceNoFloor: 'un seul relevé à froid : aucun plancher de bruit établi, aucune tendance affichée',
-    declarationTitle: "Déclaration d'écoconception",
+    declarationTitle: 'Déclaration d’écoconception',
     declarationNone: 'Aucune déclaration trouvée',
     declarationBody:
-      "Ce service relève d'un EPCI de plus de 50 000 habitants : la publication d'une déclaration est attendue. Nous avons cherché aux emplacements usuels et dans le pied de page.",
+      'Ce service relève d’un EPCI de plus de 50 000 habitants : la publication d’une déclaration est attendue. Nous avons cherché aux emplacements usuels et dans le pied de page.',
     follow: 'Suivre ce service en continu',
     captionBefore: 'Mesure unique, cache froid, profil ',
     captionAfter:
-      ", une seule page. Un suivi continu produit des médianes sur cinq exécutions, un plancher de bruit propre au service et un historique horodaté : ce qu'une mesure ponctuelle ne peut pas fournir.",
+      ', une seule page. Un suivi continu produit des médianes sur cinq exécutions, un plancher de bruit propre au service et un historique horodaté : ce qu’une mesure ponctuelle ne peut pas fournir.',
     noRecordTitle: 'Aucune mesure prise pour ce domaine',
     noRecordBody:
-      "Cette page affiche les relevés déjà enregistrés. Elle ne déclenche pas de mesure en direct et n'estime rien à partir d'un nom de domaine.",
+      'Cette page affiche les relevés déjà enregistrés. Elle ne déclenche pas de mesure en direct et n’estime rien à partir d’un nom de domaine.',
     noRecordAction: 'Voir un service mesuré',
   },
   observatory: {
@@ -878,7 +879,7 @@ export const fr: Catalog = {
     navMethodology: 'Méthodologie',
     title: 'Observatoire des services numériques publics',
     introBefore:
-      "{count} services mesurés · une page d'accueil par service · relevés du {date} · registre public. Les valeurs sont des médianes de cinq exécutions sur profil ",
+      '{count} services mesurés · une page d’accueil par service · relevés du {date} · registre public. Les valeurs sont des médianes de cinq exécutions sur profil ',
     introAfter: ", cache froid. Méthodologie identique pour tous, et le corpus est celui qui a été mesuré : aucun rang ci-dessous ne compte contre autre chose.",
     filtersLabel: 'FILTRES',
     sectors: {
@@ -916,9 +917,9 @@ export const fr: Catalog = {
     footerModel:
       'Bandes : étendue inter-modèles sur {models} modèles, médiane au modèle de référence {model}. Méthodologie {methodology}.',
     footerHosting:
-      "Hébergement vérifié auprès de la Green Web Foundation pour {verified} services sur {total} ; {unchecked} n'ont jamais été vérifiés et leur estimation ne porte aucun crédit d'hébergement.",
+      'Hébergement vérifié auprès de la Green Web Foundation pour {verified} services sur {total} ; {unchecked} n’ont jamais été vérifiés et leur estimation ne porte aucun crédit d’hébergement.',
     footerTrend:
-      "La tendance compare deux mesures à {days} jours d'écart, lues contre le plancher de bruit du scénario. Sous le plancher, aucun mouvement n'est une évolution.",
+      'La tendance compare deux mesures à {days} jours d’écart, lues contre le plancher de bruit du scénario. Sous le plancher, aucun mouvement n’est une évolution.',
     filteredFooter: '{shown} services sur {total} correspondent au filtre.',
     emptyTitle: 'Aucun service ne correspond',
     emptyBody:
@@ -929,7 +930,7 @@ export const fr: Catalog = {
     chrome: '/v/{hash} · vérification publique · aucun compte requis',
     eyebrow: 'ENREGISTREMENT VÉRIFIÉ',
     intact: 'Chaîne intacte',
-    checkedNow: "contrôlé à l'instant",
+    checkedNow: 'contrôlé à l’instant',
     checkedCount: '{count} entrées vérifiées',
     positionValue: 'entrée {position}',
     merkleValue: 'racine {root} sur {leaves} entrées · ancrée le 15/08/2026 04:00 UTC',
@@ -957,7 +958,7 @@ export const fr: Catalog = {
   },
   placeholder: {
     eyebrow: 'PRÉVU',
-    body: "Prévu pour la {version}. Rien ne s'affiche ici tant que ce ne peut pas être mesuré ; des chiffres inventés ruineraient l'exercice.",
+    body: 'Prévu pour la {version}. Rien ne s’affiche ici tant que ce ne peut pas être mesuré ; des chiffres inventés ruineraient l’exercice.',
     reference: 'La référence de design de cette surface est finale.',
   },
 };

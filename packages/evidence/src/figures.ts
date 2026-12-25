@@ -17,6 +17,7 @@ import {
   gradeConfidence,
   isAuditable,
   MINIMUM_RUNS,
+  NOT_REPRODUCIBLE,
 } from '@balise/measure-core';
 import type { Recorded, Register } from './register.js';
 import type { Scenario, Session } from './session.js';
@@ -31,7 +32,8 @@ export interface Figure {
   max: number;
   runs: number;
   floor: NoiseFloor;
-  confidence: Confidence;
+  /** null where the metric does not reproduce: five runs that agree say nothing about the next session. */
+  confidence: Confidence | null;
 }
 
 export type Reading =
@@ -114,7 +116,9 @@ function read(session: Session, earlier: readonly ReadSession[]): Reading {
           max: metric.max,
           runs: metric.sampleCount,
           floor,
-          confidence: gradeConfidence(metric, { fingerprintStable: true, noiseFloor: floor }),
+          confidence: NOT_REPRODUCIBLE.includes(metric.metricId)
+            ? null
+            : gradeConfidence(metric, { fingerprintStable: true, noiseFloor: floor }),
         },
       ];
     }),
@@ -128,19 +132,20 @@ export type Comparison =
   | { status: 'different-scenarios' }
   | { status: 'different-environments'; fields: FingerprintField[] };
 
-/** what changed between two sessions, against the floor of the later one. */
+/**
+ * what changed between two sessions, against the floor of the later one. a
+ * metric that does not reproduce is compared and never judged.
+ */
 export function compareSessions(before: MeasuredSession, after: MeasuredSession): Comparison {
   if (seriesKey(before.value.scenario) !== seriesKey(after.value.scenario)) return { status: 'different-scenarios' };
   const fields = fingerprintDifferences(before.value.fingerprint!, after.value.fingerprint!);
   if (fields.length > 0) return { status: 'different-environments', fields };
   return {
     status: 'compared',
-    deltas: after.reading.aggregate.metrics.map((metric) =>
-      classifyDelta(
-        getAggregatedMetric(before.reading.aggregate, metric.metricId)!,
-        metric,
-        after.reading.figures[metric.metricId].floor,
-      ),
-    ),
+    deltas: after.reading.aggregate.metrics.map((metric): Delta => {
+      const { floor, confidence } = after.reading.figures[metric.metricId];
+      const delta = classifyDelta(getAggregatedMetric(before.reading.aggregate, metric.metricId)!, metric, floor);
+      return confidence === null ? { ...delta, classification: 'indeterminate' } : delta;
+    }),
   };
 }

@@ -133,6 +133,8 @@ export const BudgetSkipReason = z.enum([
   // budgets activate once the floor is established (operating manual, statistics).
   'no-noise-floor',
   'metric-not-measured',
+  // an unchanged page gets different figures: METHODOLOGY.md 11.1.
+  'not-reproducible',
   'no-baseline',
   'no-threshold',
 ]);

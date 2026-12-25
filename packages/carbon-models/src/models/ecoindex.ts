@@ -85,14 +85,14 @@ export const ecoindexModel: CarbonModel = {
     {
       id: 'ecoindex-published-method',
       textFr:
-        "Tables de quantiles et formule issues de la méthode EcoIndex publiée (ecoindex.fr), conformes à l'implémentation de référence du CNUMR.",
+        'Tables de quantiles et formule issues de la méthode EcoIndex publiée (ecoindex.fr), conformes à l’implémentation de référence du CNUMR.',
       textEn:
         'Quantile tables and formula from the published EcoIndex method (ecoindex.fr), matching the CNUMR reference implementation.',
     },
     {
       id: 'ecoindex-ges-from-score',
       textFr:
-        "Le GES (gCO2e par page) dérive du seul score : 2 + 2 x (50 - score) / 100. Ni l'intensité du réseau électrique ni l'hébergement ne sont pris en compte.",
+        'Le GES (gCO2e par page) dérive du seul score : 2 + 2 x (50 - score) / 100. Ni l’intensité du réseau électrique ni l’hébergement ne sont pris en compte.',
       textEn:
         'GES (gCO2e per page) derives from the score alone: 2 + 2 x (50 - score) / 100. Grid intensity and hosting are not taken into account.',
     },

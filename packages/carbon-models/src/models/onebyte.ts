@@ -30,27 +30,27 @@ export const onebyteModel: CarbonModel = {
     {
       id: 'onebyte-fixed-intensity',
       textFr:
-        "Intensités fixes issues de l'implémentation de référence : 519 gCO2e/kWh (centre de données, mix américain) et 475 gCO2e/kWh (réseau, moyenne mondiale AIE 2018). L'intensité réelle du réseau du visiteur n'est pas appliquée.",
+        'Intensités fixes issues de l’implémentation de référence : 519 gCO2e/kWh (centre de données, mix américain) et 475 gCO2e/kWh (réseau, moyenne mondiale AIE 2018). L’intensité réelle du réseau du visiteur n’est pas appliquée.',
       textEn:
         'Fixed intensities from the reference implementation: 519 gCO2e/kWh (data centre, US mix) and 475 gCO2e/kWh (network, IEA 2018 global average). The visitor grid intensity is not applied.',
     },
     {
       id: 'onebyte-no-device',
       textFr:
-        "L'énergie des terminaux est exclue du total calculé, comme dans l'implémentation de référence.",
+        'L’énergie des terminaux est exclue du total calculé, comme dans l’implémentation de référence.',
       textEn:
         'Device energy is excluded from the computed total, as in the reference implementation.',
     },
     {
       id: 'onebyte-binary-green',
       textFr:
-        "Le modèle ne connaît qu'un hébergement vert binaire : il est considéré vert uniquement si le facteur d'hébergement vert vaut exactement 1.",
+        'Le modèle ne connaît qu’un hébergement vert binaire : il est considéré vert uniquement si le facteur d’hébergement vert vaut exactement 1.',
       textEn:
         'The model only knows binary green hosting: it is treated as green only when the green hosting factor is exactly 1.',
     },
     {
       id: 'onebyte-no-embodied',
-      textFr: "Aucune émission intrinsèque (fabrication) n'est incluse dans la valeur calculée.",
+      textFr: 'Aucune émission intrinsèque (fabrication) n’est incluse dans la valeur calculée.',
       textEn: 'No embodied (manufacturing) emissions are included in the computed value.',
     },
     {

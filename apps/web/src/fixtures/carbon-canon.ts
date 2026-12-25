@@ -27,12 +27,12 @@ export const carbonCanon = {
     "assumptions": [
       {
         "id": "ecoindex-published-method",
-        "textFr": "Tables de quantiles et formule issues de la méthode EcoIndex publiée (ecoindex.fr), conformes à l'implémentation de référence du CNUMR.",
+        "textFr": "Tables de quantiles et formule issues de la méthode EcoIndex publiée (ecoindex.fr), conformes à l’implémentation de référence du CNUMR.",
         "textEn": "Quantile tables and formula from the published EcoIndex method (ecoindex.fr), matching the CNUMR reference implementation."
       },
       {
         "id": "ecoindex-ges-from-score",
-        "textFr": "Le GES (gCO2e par page) dérive du seul score : 2 + 2 x (50 - score) / 100. Ni l'intensité du réseau électrique ni l'hébergement ne sont pris en compte.",
+        "textFr": "Le GES (gCO2e par page) dérive du seul score : 2 + 2 x (50 - score) / 100. Ni l’intensité du réseau électrique ni l’hébergement ne sont pris en compte.",
         "textEn": "GES (gCO2e per page) derives from the score alone: 2 + 2 x (50 - score) / 100. Grid intensity and hosting are not taken into account."
       },
       {
@@ -64,7 +64,7 @@ export const carbonCanon = {
       },
       {
         "id": "swd-embodied-global",
-        "textFr": "Les émissions intrinsèques sont calculées à l'intensité moyenne mondiale (494 gCO2e/kWh), conformément au modèle v4. Elles sont incluses dans la valeur.",
+        "textFr": "Les émissions intrinsèques sont calculées à l’intensité moyenne mondiale (494 gCO2e/kWh), conformément au modèle v4. Elles sont incluses dans la valeur.",
         "textEn": "Embodied emissions are computed at the global average intensity (494 gCO2e/kWh) per the v4 model, and are included in the value."
       },
       {
@@ -74,7 +74,7 @@ export const carbonCanon = {
       },
       {
         "id": "swd-green-hosting",
-        "textFr": "Le facteur d'hébergement vert (0 à 1) réduit uniquement les émissions opérationnelles du centre de données.",
+        "textFr": "Le facteur d’hébergement vert (0 à 1) réduit uniquement les émissions opérationnelles du centre de données.",
         "textEn": "The green hosting factor (0 to 1) reduces operational data centre emissions only."
       }
     ]
@@ -86,22 +86,22 @@ export const carbonCanon = {
     "assumptions": [
       {
         "id": "onebyte-fixed-intensity",
-        "textFr": "Intensités fixes issues de l'implémentation de référence : 519 gCO2e/kWh (centre de données, mix américain) et 475 gCO2e/kWh (réseau, moyenne mondiale AIE 2018). L'intensité réelle du réseau du visiteur n'est pas appliquée.",
+        "textFr": "Intensités fixes issues de l’implémentation de référence : 519 gCO2e/kWh (centre de données, mix américain) et 475 gCO2e/kWh (réseau, moyenne mondiale AIE 2018). L’intensité réelle du réseau du visiteur n’est pas appliquée.",
         "textEn": "Fixed intensities from the reference implementation: 519 gCO2e/kWh (data centre, US mix) and 475 gCO2e/kWh (network, IEA 2018 global average). The visitor grid intensity is not applied."
       },
       {
         "id": "onebyte-no-device",
-        "textFr": "L'énergie des terminaux est exclue du total calculé, comme dans l'implémentation de référence.",
+        "textFr": "L’énergie des terminaux est exclue du total calculé, comme dans l’implémentation de référence.",
         "textEn": "Device energy is excluded from the computed total, as in the reference implementation."
       },
       {
         "id": "onebyte-binary-green",
-        "textFr": "Le modèle ne connaît qu'un hébergement vert binaire : il est considéré vert uniquement si le facteur d'hébergement vert vaut exactement 1.",
+        "textFr": "Le modèle ne connaît qu’un hébergement vert binaire : il est considéré vert uniquement si le facteur d’hébergement vert vaut exactement 1.",
         "textEn": "The model only knows binary green hosting: it is treated as green only when the green hosting factor is exactly 1."
       },
       {
         "id": "onebyte-no-embodied",
-        "textFr": "Aucune émission intrinsèque (fabrication) n'est incluse dans la valeur calculée.",
+        "textFr": "Aucune émission intrinsèque (fabrication) n’est incluse dans la valeur calculée.",
         "textEn": "No embodied (manufacturing) emissions are included in the computed value."
       },
       {

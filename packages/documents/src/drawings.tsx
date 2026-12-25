@@ -26,10 +26,11 @@ export function Fills() {
  * the runs of one figure on an axis that starts at zero: spread, floor, median,
  * and the limit it is held to. everything it shows is written beside it, so it
  * is not read out: chromium leaves a drawing without text out of a pdf's tags.
+ * a figure without a grade gets no floor, and the dashes of a low one.
  */
 export function Runs({ figure, limit }: { figure: Figure; limit?: number | undefined }) {
   const { median, min, max, floor, confidence } = figure;
-  const noise = floor.status === 'established' ? floor.value : null;
+  const noise = confidence !== null && floor.status === 'established' ? floor.value : null;
   const [width, height] = [150, 16];
   const top = Math.max(max, median + (noise ?? 0), limit ?? 0) * 1.04 || 1;
   const x = (at: number) => xPosition({ domainMin: 0, domainMax: top, rangeMin: 0.5, rangeMax: width - 1 }, at);
@@ -48,7 +49,7 @@ export function Runs({ figure, limit }: { figure: Figure; limit?: number | undef
         y2="15"
         stroke={ink}
         strokeWidth="1.8"
-        strokeDasharray={medianDashArray(confidence, 'compact')}
+        strokeDasharray={medianDashArray(confidence ?? 'low', 'compact')}
       />
       {limit === undefined ? null : <line x1={x(limit)} x2={x(limit)} y1="0" y2="16" stroke={bandBreach} strokeWidth="1.4" />}
     </svg>
@@ -86,7 +87,7 @@ export function Estimate({ estimate, session, words }: { estimate: CarbonEstimat
         isReference: model.id === reference.id,
       }))}
       referenceModel={{ id: reference.id, version: reference.specVersion }}
-      confidence={session.reading.figures.transferred_bytes.confidence}
+      confidence={session.reading.figures.transferred_bytes.confidence ?? 'low'}
       unitLabel="gCO2e"
       formatTick={(value) => number(value, decimals)}
       label={fill(t.estimate.drawing, {
@@ -105,7 +106,7 @@ export function Estimate({ estimate, session, words }: { estimate: CarbonEstimat
  */
 export function History({ commitment, sessions, words }: { commitment: Commitment; sessions: MeasuredSession[]; words: Words }) {
   const { t, value } = words;
-  const { metricId, threshold, unit } = commitment;
+  const { metricId, threshold, unit, state } = commitment;
   const [width, height, left, right, top, bottom] = [640, 156, 74, 632, 12, 126];
   const points = sessions.map((session) => {
     const { median, min, max } = session.reading.figures[metricId];
@@ -122,6 +123,7 @@ export function History({ commitment, sessions, words }: { commitment: Commitmen
   }
   const [lowest, highest] = [Math.min(...points.map((point) => point.low)), Math.max(...points.map((point) => point.high))];
   const marks = [lowest, highest].filter((mark) => Math.abs(y(mark) - y(threshold)) > 11);
+  const exceeds = (median: number) => state !== 'unsettled' && median > threshold;
   const ends = [sessions[0]!.at, sessions.at(-1)!.at] as const;
   const [from, to] = words.day(ends[0]) === words.day(ends[1]) ? ends.map(words.moment) : ends.map(words.day);
 
@@ -155,8 +157,8 @@ export function History({ commitment, sessions, words }: { commitment: Commitmen
             cx={x(point.at)}
             cy={y(point.median)}
             r="2.6"
-            fill={point.median > threshold ? bandBreach : '#fff'}
-            stroke={point.median > threshold ? bandBreach : ink}
+            fill={exceeds(point.median) ? bandBreach : '#fff'}
+            stroke={exceeds(point.median) ? bandBreach : ink}
             strokeWidth="1.2"
           />
         </g>

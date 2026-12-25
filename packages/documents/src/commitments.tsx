@@ -1,4 +1,3 @@
-import { NOT_REPRODUCIBLE } from '@balise/measure-core';
 import { decidingThreshold, scopeLabel } from '@balise/budgets';
 import { fill } from '@balise/i18n';
 import type { Commitment, LimitReading, readLimits } from './contents.js';
@@ -11,12 +10,11 @@ const verdictClass = { conforme: 'met', warn: 'uncertain', breach: 'exceeded', n
 export function Limits({ contents, words, limits }: Drawn & { limits: ReturnType<typeof readLimits> }) {
   const { t, metric, value, percent, day } = words;
   const { headers, verdicts, reasons } = t.limits;
-  const verdictOf = ({ assessment, figure }: LimitReading) => {
+  const verdictOf = ({ assessment }: LimitReading) => {
     const { status, reason, withinNoise, override } = assessment;
     const notes = [
       ...(reason === undefined ? [] : [reasons[reason]]),
       ...(withinNoise ? [t.limits.withinNoise] : []),
-      ...(NOT_REPRODUCIBLE.includes(figure.metricId) ? [t.measured.notReproducible] : []),
       ...(override === null || status !== 'breach'
         ? []
         : [
@@ -80,7 +78,9 @@ export function Limits({ contents, words, limits }: Drawn & { limits: ReturnType
                   )}
                 </>,
                 <Measured figure={figure} words={words} />,
-                <span className="nowrap">{percent((threshold - figure.median) / threshold)}</span>,
+                figure.confidence === null ? null : (
+                  <span className="nowrap">{percent((threshold - figure.median) / threshold)}</span>
+                ),
                 verdictOf(reading),
               ],
             };
@@ -138,7 +138,7 @@ export function CommitmentTable({ words, commitments }: Pick<Drawn, 'words'> & {
             <>
               <span className={state === 'met' ? 'met' : state === 'exceeded' ? 'exceeded' : 'uncertain'}>{states[state]}</span>
               {commitment.withinNoise ? <p className="mono soft">{t.commitments.withinNoise}</p> : null}
-              {NOT_REPRODUCIBLE.includes(metricId) ? <p className="mono uncertain">{t.commitments.scriptTime}</p> : null}
+              {state === 'unsettled' ? <p className="mono soft">{t.limits.reasons['not-reproducible']}</p> : null}
             </>,
           ],
         };

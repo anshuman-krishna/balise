@@ -23,8 +23,8 @@ export function figuresTable(session: Session, measuredSession: MeasuredSession)
         t.metrics[metricId],
         measured(figure.median, figure.unit, locale),
         `± ${measured(figure.mad, figure.unit, locale)}`,
-        t.cli.figures.confidence[figure.confidence],
-        floorText(session, figure),
+        figure.confidence === null ? '' : t.cli.figures.confidence[figure.confidence],
+        figure.confidence === null ? t.cli.figures.notReproducible : floorText(session, figure),
       ];
     }),
     ' >>',

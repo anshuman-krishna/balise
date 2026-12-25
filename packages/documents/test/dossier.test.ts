@@ -72,7 +72,7 @@ describe('readDossier', () => {
   });
 
   it('says it in french to who asks in french', () => {
-    expect(issues('page: acte-naissance', 'page: acte', 'fr')[0]!.message).toBe("`acte` n'est pas une page de balise.yml");
+    expect(issues('page: acte-naissance', 'page: acte', 'fr')[0]!.message).toBe('`acte` n’est pas une page de balise.yml');
   });
 });
 

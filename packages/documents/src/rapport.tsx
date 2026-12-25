@@ -10,9 +10,10 @@ import { CoverPage, Measured, Section, Table, type Drawn } from './parts.js';
 import { dayOf } from './words.js';
 
 /** what the sessions of a period say about one commitment, in the words of the delta kernel. */
-function verdictOf({ measuredOn, metricId, unit }: Commitment, { words }: Drawn): string {
+function verdictOf({ measuredOn, metricId, unit, state }: Commitment, { words }: Drawn): string {
   const { t, value } = words;
   const { verdicts } = t.history;
+  if (state === 'unsettled') return verdicts.unsettled;
   const comparison = acrossPeriod(measuredOn)!;
   if (comparison.status !== 'compared') return verdicts.environments;
   const { classification } = comparison.deltas.find((delta) => delta.metricId === metricId)!;
@@ -48,7 +49,8 @@ function CommitmentHistory({ commitment, ...drawn }: Drawn & { commitment: Commi
 function AboveThreshold({ contents, words, signed }: Drawn & { signed: readonly Commitment[] }) {
   const { t, moment, value } = words;
   const { aboveHeaders: headers } = t.history;
-  const above = signed.flatMap((commitment) =>
+  const judged = signed.filter(({ state }) => state !== 'unsettled');
+  const above = judged.flatMap((commitment) =>
     commitment.measuredOn.covered
       .filter(isMeasured)
       .filter(
@@ -59,7 +61,8 @@ function AboveThreshold({ contents, words, signed }: Drawn & { signed: readonly 
   );
   return (
     <Section title={t.history.aboveTitle}>
-      {above.length === 0 ? (
+      {judged.length === signed.length ? null : <p className="uncertain">{t.history.aboveUnsettled}</p>}
+      {judged.length === 0 ? null : above.length === 0 ? (
         <p>{t.history.aboveNone}</p>
       ) : (
         <Table
@@ -125,12 +128,15 @@ export function Rapport({ contents, words }: Drawn) {
   const signed = commitments.filter((commitment) => commitment.signed);
   const proposals = commitments.filter((commitment) => !commitment.signed);
   const events = readEvents(contents);
-  const states = ([['met', facts.kept], ['exceeded', facts.missed], ['unmeasured', facts.unmeasured]] as const).flatMap(
-    ([state, forms]) => {
-      const some = signed.filter((commitment) => commitment.state === state).length;
-      return some === 0 ? [] : [count(forms, some)];
-    },
-  );
+  const states = (
+    [
+      ...([['met', facts.kept], ['exceeded', facts.missed]] as const),
+      ...([['unsettled', facts.unsettled], ['unmeasured', facts.unmeasured]] as const),
+    ]
+  ).flatMap(([state, forms]) => {
+    const some = signed.filter((commitment) => commitment.state === state).length;
+    return some === 0 ? [] : [count(forms, some)];
+  });
 
   return (
     <>

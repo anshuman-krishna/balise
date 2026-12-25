@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { SealedEntry } from '@balise/schemas';
 import { TestRegister } from '@balise/evidence/testing';
-import type { DocumentEvidence } from '../src/evidence.js';
+import { TEMPLATE, type DocumentEvidence } from '../src/evidence.js';
 import { renderDocument } from '../src/render.js';
 import { checkHtml, continues, holds, NotADocument } from '../src/verify.js';
 import { quotedSessions, readContents } from '../src/contents.js';
@@ -120,9 +120,9 @@ describe('a document someone altered', () => {
 
   it('checks the evidence of another version, and says it cannot draw its page', async () => {
     const result = await redraw((copy) => {
-      copy.template = 2;
+      copy.template = TEMPLATE + 1;
     });
-    expect(result.page).toEqual({ status: 'other-template', template: 2 });
+    expect(result.page).toEqual({ status: 'other-template', template: TEMPLATE + 1 });
     expect(result.register.findings).toEqual([]);
     expect(holds(result)).toBe(false);
   });
