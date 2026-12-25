@@ -1,5 +1,5 @@
 import type { EnvironmentFingerprint, RawCapture } from '@balise/schemas';
-import { launchBrowser } from './browser.js';
+import { launchBrowser, type BrowserOptions } from './browser.js';
 import { captureRun, type CaptureOptions } from './capture.js';
 import { resolveRunCount } from './policy.js';
 import { recordedUrl } from './recorded-url.js';
@@ -8,6 +8,9 @@ export interface MeasureOptions extends CaptureOptions {
   /** five by default, never below three. */
   runs?: number;
   onRun?: (finished: number, requested: number) => void;
+  browser?: BrowserOptions;
+  /** ends the browser, and with it the run it is in. the runs that are left count as failed. */
+  signal?: AbortSignal;
 }
 
 export interface Measurement {
@@ -21,7 +24,7 @@ export interface Measurement {
 
 /** loads one address several times, each in a fresh context of one browser. */
 export async function measure(options: MeasureOptions): Promise<Measurement> {
-  const { runs: requested, onRun, ...capture } = options;
+  const { runs: requested, onRun, browser: confined, signal, ...capture } = options;
   const requestedRuns = resolveRunCount(requested);
   const measurement: Omit<Measurement, 'finishedAt'> = {
     startedAt: new Date().toISOString(),
@@ -29,17 +32,21 @@ export async function measure(options: MeasureOptions): Promise<Measurement> {
     runs: [],
     failures: [],
   };
-  const browser = await launchBrowser();
+  const browser = await launchBrowser(confined);
+  const stop = () => void browser.close();
+  signal?.addEventListener('abort', stop, { once: true });
+  if (signal?.aborted) stop();
   try {
     for (let run = 1; run <= requestedRuns; run += 1) {
       try {
         measurement.runs.push(await captureRun(browser, capture));
       } catch (error) {
-        measurement.failures.push({ run, message: failureMessage(error) });
+        measurement.failures.push({ run, message: signal?.aborted ? 'there was no time left' : failureMessage(error) });
       }
       onRun?.(run, requestedRuns);
     }
   } finally {
+    signal?.removeEventListener('abort', stop);
     await browser.close();
   }
   return { ...measurement, finishedAt: new Date().toISOString() };

@@ -1,0 +1,111 @@
+import { once } from 'node:events';
+import { createServer, type RequestListener, type Server } from 'node:http';
+import { connect, type AddressInfo } from 'node:net';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Refusal } from '../src/guard.js';
+import { sandboxed } from '../src/browser.js';
+import { readAddress, scan, type ScanOptions } from '../src/scan.js';
+import { browserInstalled } from './browser.js';
+
+describe('readAddress', () => {
+  it.each([
+    ['www.mairie.example', 'https://www.mairie.example/'],
+    [' mairie.example/page?q=1#haut ', 'https://mairie.example/page?q=1'],
+    ['HTTP://MAIRIE.example:80/', 'http://mairie.example/'],
+    ['https://mairie-été.example', 'https://xn--mairie-t-h1ab.example/'],
+  ])('opens %s', (typed, address) => {
+    expect(readAddress(typed)?.href).toBe(address);
+  });
+
+  it.each([
+    ...['', ' ', 'mairie', 'localhost', 'localhost:3000', '127.0.0.1', 'http://127.1/', 'http://2130706433/'],
+    ...['http://0x7f.1/', 'http://[::1]/', 'http://[::ffff:127.0.0.1]/', 'http://93.184.216.34/'],
+    ...['https://mairie.example:8080/', 'https://mairie.example:22/', 'https://qui:quoi@mairie.example/'],
+    ...['file:///etc/passwd', 'ftp://mairie.example/', 'javascript:alert(1)', 'chrome://settings', 'data:text/html,<p>'],
+    `https://mairie.example/${'a'.repeat(2_000)}`,
+  ])('opens nothing for %s', (typed) => {
+    expect(readAddress(typed)).toBeNull();
+  });
+});
+
+const PUBLIC = '93.184.216.34';
+
+describe.skipIf(!(await browserInstalled()))('scan', () => {
+  let site: Server;
+  let respond: RequestListener;
+  beforeAll(async () => {
+    site = createServer((request, response) => respond(request, response)).listen(0, '127.0.0.1');
+    await once(site, 'listening');
+  });
+  afterAll(() => {
+    site.closeAllConnections();
+    site.close();
+  });
+
+  const html = (body: string): RequestListener => (_, response) => {
+    response.setHeader('content-type', 'text/html; charset=utf-8');
+    response.end(`<!doctype html><title>une page</title><link rel="icon" href="data:,">${body}`);
+  };
+
+  /** the made-up internet of these tests has one public machine, the site, and one name that points inside. */
+  const visit = (options: ScanOptions = {}) =>
+    scan(new URL('http://site.example/'), {
+      ...{ runTimeoutMs: 15_000, sandbox: sandboxed() },
+      ...options,
+      guard: {
+        resolve: async (host) => {
+          if (host === 'site.example') return [PUBLIC];
+          if (host === 'intranet.example') return ['10.0.0.7'];
+          throw new Error('no such name');
+        },
+        dial: () => connect((site.address() as AddressInfo).port, '127.0.0.1'),
+        ...options.guard,
+      },
+    });
+
+  it('measures the page three times, and says the same of a name that points inside and of one nobody has', async () => {
+    respond = html('<img src="http://intranet.example/" alt=""><img src="http://nobody.example/" alt=""><p>du texte</p>');
+    let noted: readonly Refusal[] = [];
+    const { measurement, refusals } = await visit({ onRefusals: (all) => (noted = all) });
+    expect(measurement.failures).toEqual([]);
+    expect(measurement.runs.map(({ capture }) => capture.resources.map(({ url }) => url))).toEqual(
+      [1, 2, 3].map(() => ['http://site.example/']),
+    );
+    const named = (hosts: readonly { host: string; reason: string }[]) =>
+      hosts.map(({ host, reason }) => `${host} ${reason}`).sort();
+    expect(named(refusals)).toEqual(['intranet.example unreachable', 'nobody.example unreachable']);
+    expect(named(noted)).toEqual(['intranet.example private-address', 'nobody.example unknown-name']);
+  });
+
+  it('says no more of an address that points inside than of one that does not exist', async () => {
+    const ofName = async (address: string) => {
+      const { measurement, refusals } = await visit({ guard: { resolve: async () => (address === '' ? [] : [address]) } });
+      return { runs: measurement.runs, failures: measurement.failures, refusals };
+    };
+    const inside = await ofName('10.0.0.7');
+    expect(inside.failures).toHaveLength(3);
+    expect(inside).toEqual(await ofName(''));
+  });
+
+  it('ends on time when no name server answers', async () => {
+    respond = html(Array.from({ length: 60 }, (_, index) => `<img src="http://slow-${index}.example/" alt="">`).join(''));
+    const started = performance.now();
+    const { measurement } = await visit({
+      timeLimitMs: 6_000,
+      guard: { resolve: (host) => (host === 'site.example' ? Promise.resolve([PUBLIC]) : new Promise(() => {})) },
+    });
+    expect(measurement.runs).toEqual([]);
+    expect(measurement.failures.at(-1)).toEqual({ run: 3, message: 'there was no time left' });
+    // the start and the end of a browser take their time on a busy machine, a lookup without a limit takes for ever.
+    expect(performance.now() - started).toBeLessThan(40_000);
+  });
+
+  it('ends when whoever started it says so', async () => {
+    respond = html('<script>addEventListener("load", () => setTimeout(() => { for (;;); }, 50));</script>');
+    const stop = new AbortController();
+    setTimeout(() => stop.abort(), 3_000);
+    const { measurement } = await visit({ signal: stop.signal });
+    expect(measurement.runs).toEqual([]);
+    expect(measurement.failures).toHaveLength(3);
+  });
+});
