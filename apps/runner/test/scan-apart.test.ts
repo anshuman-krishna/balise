@@ -106,6 +106,30 @@ describe('a scan in a process of its own', () => {
     expect(String(found)).toMatch(/ended with 1: Error: no such module$/);
   });
 
+  it('takes its folder along when the browser it left behind makes it again', async () => {
+    const [browser, written] = [join(temporary, 'browser.mjs'), join(temporary, 'written')];
+    await writeFile(
+      browser,
+      `import { mkdirSync, writeFileSync } from 'node:fs';
+process.once('disconnect', () => setTimeout(() => {
+  mkdirSync(process.env.TMPDIR + '/profile', { recursive: true });
+  writeFileSync(process.env.TMPDIR + '/profile/state', 'closed');
+  writeFileSync(${JSON.stringify(written)}, '');
+  process.exit();
+}, 300));
+process.send('open');`,
+    );
+    const { found } = await apart(
+      `const { fork } = await import('node:child_process');
+      const browser = fork(${JSON.stringify(browser)}, [], { detached: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+      browser.once('message', () => process.exit(3));`,
+      { graceMs: 20_000 },
+    );
+    expect(String(found)).toContain('ended with 3');
+    await vi.waitFor(() => readFile(written), 20_000);
+    expect(await leftovers()).toEqual([]);
+  });
+
   it('runs out of memory on its own', async () => {
     const { found, pid } = await apart(`${HELLO} const all = []; for (;;) all.push(new Array(100_000).fill(0).map(String));`, { memoryMb: 64 });
     expect(String(found)).toMatch(/the process of the scan ended with .*heap/);

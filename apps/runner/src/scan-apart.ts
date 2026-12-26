@@ -1,8 +1,10 @@
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
+import { existsSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as pause } from 'node:timers/promises';
 import { failureMessage } from './measure.js';
 import { DEFAULT_TIME_LIMIT_MS, scan, type Scan, type ScanOptions, type ScanRefusal } from './scan.js';
 
@@ -54,11 +56,33 @@ function surroundings(folder: string): NodeJS.ProcessEnv {
   };
 }
 
+/** five looks a second. */
+const QUIET_LOOKS = 15;
+
+/**
+ * a browser that lost the process it belonged to closes by itself, once it gets
+ * to notice, and makes its folder again to write its profile. so the folder has
+ * to stay away for three seconds.
+ */
+async function remove(folder: string, orphaned: boolean, patienceMs: number): Promise<void> {
+  const away = () => rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  await away();
+  const end = performance.now() + patienceMs;
+  for (let quiet = orphaned ? 0 : QUIET_LOOKS; quiet < QUIET_LOOKS; quiet += 1) {
+    await pause(200);
+    if (!existsSync(folder)) continue;
+    if (performance.now() > end) throw new Error('something keeps writing into it');
+    await away();
+    quiet = -1;
+  }
+}
+
 export async function scanApart(url: URL, options: ApartOptions): Promise<Scan> {
   const { scanner, memoryMb = 512, graceMs = 10_000, onRun, onRefusals, onLeftover, signal, ...limits } = options;
   signal?.throwIfAborted();
   // a browser that is not given the time to clean up leaves its profile behind. it goes with this folder.
   const folder = await mkdtemp(join(tmpdir(), 'balise-scan-'));
+  let orphaned = false;
   try {
     const child = fork(scanner.module, [], {
       execArgv: [...(scanner.execArgv ?? []), `--max-old-space-size=${memoryMb}`],
@@ -94,6 +118,8 @@ export async function scanApart(url: URL, options: ApartOptions): Promise<Scan> 
     else child.send({ url: url.href, ...limits } satisfies Order, () => {});
     try {
       const [code, killed] = (await once(child, 'exit')) as [number | null, string | null];
+      // one that ends in order has closed its browser before.
+      orphaned = code !== 0;
       signal?.throwIfAborted();
       if (outcome?.kind === 'done') return outcome.scan;
       if (outcome?.kind === 'failed') throw new Error(outcome.message);
@@ -106,7 +132,7 @@ export async function scanApart(url: URL, options: ApartOptions): Promise<Scan> 
       signal?.removeEventListener('abort', stop);
     }
   } finally {
-    await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch((error: Error) => onLeftover?.(folder, error));
+    await remove(folder, orphaned, graceMs).catch((error: Error) => onLeftover?.(folder, error));
   }
 }
 
