@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { run } from './run.js';
 
 const { stderr } = process;
@@ -12,6 +13,11 @@ process.exitCode = await run(process.argv.slice(2), {
   },
   now: () => new Date(),
   systemLocale: process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale,
+  app: join(import.meta.dirname, 'web'),
+  stopped: () =>
+    new Promise((resolve) => {
+      for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => resolve());
+    }),
 }).catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : error);
   return 2;

@@ -10,6 +10,8 @@ export const STILL: Io = {
   progress: () => {},
   now: () => new Date('2026-09-01T08:00:00.000Z'),
   systemLocale: 'en-GB',
+  app: '.',
+  stopped: () => Promise.resolve(),
 };
 
 /** the tool as a command line runs it, and what it said. */

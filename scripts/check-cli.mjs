@@ -1,6 +1,7 @@
 // takes the built tool through the whole job, in an empty folder and on the
 // site in examples/: measure a page, draw the annex, check it, change one digit
-// in it and check it again. nothing else runs what `pnpm build` puts in dist/.
+// in it and check it again, then hand the register to a server. nothing else
+// runs what `pnpm build` puts in dist/.
 //
 //   node scripts/check-cli.mjs [--port 3231]
 
@@ -14,13 +15,13 @@ import { parseArgs } from 'node:util';
 
 const { values } = parseArgs({ options: { port: { type: 'string', default: '3231' } } });
 const root = join(import.meta.dirname, '..');
+const tool = join(root, 'apps/cli/dist/balise.mjs');
 const folder = await mkdtemp(join(tmpdir(), 'balise-built-'));
+const env = { ...process.env };
+let server;
 
 function balise(expected, ...argv) {
-  const { status, stdout, stderr } = spawnSync(process.execPath, [join(root, 'apps/cli/dist/balise.mjs'), ...argv, '--lang', 'en'], {
-    cwd: folder,
-    encoding: 'utf8',
-  });
+  const { status, stdout, stderr } = spawnSync(process.execPath, [tool, ...argv, '--lang', 'en'], { cwd: folder, env, encoding: 'utf8' });
   console.log(`$ balise ${argv.join(' ')}\n${stdout}${stderr}`);
   assert.equal(status, expected, `balise ${argv[0]} ended with ${status}`);
   return stdout;
@@ -44,8 +45,17 @@ try {
   assert.notEqual(altered, page);
   await writeFile(join(folder, 'altered.html'), altered);
   assert.match(balise(1, 'verify', 'altered.html'), /does not hold/);
+
+  const port = String(Number(values.port) + 2);
+  const [token] = balise(0, 'token', 'create', '--data', 'data', '--org', 'demarches', '--name', 'check').split('\n');
+  server = spawn(process.execPath, [tool, 'serve', '--data', 'data', '--port', port], { cwd: folder, stdio: ['ignore', 'pipe', 'inherit'] });
+  await once(server.stdout, 'data');
+  Object.assign(env, { BALISE_SERVER: `http://127.0.0.1:${port}`, BALISE_TOKEN: token });
+  assert.match(balise(0, 'push'), /which checked/);
+  balise(0, 'runs');
   console.log('the built tool does the whole job');
 } finally {
-  site.kill();
+  // windows keeps the folder of a program until the program is gone.
+  for (const one of [site, server]) if (one?.kill()) await once(one, 'exit');
   await rm(folder, { recursive: true, force: true });
 }

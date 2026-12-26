@@ -3,14 +3,10 @@
 Operational procedures. Written for the person on the other end of an alert, or
 for the same person six months later.
 
-**Scope, honestly.** There is no deployed system yet: no API, no database, no
-queue, no object storage, no hosted runner. Procedures for those cannot be
-written truthfully, and inventing them would produce a document that reads like
-preparation and functions as fiction. What follows is what exists and can be
-executed today. Section 9 lists what is missing and what each missing procedure
-depends on, so the gaps are visible rather than implied.
+Nobody runs this for others yet. What is here can be done today, on a laptop, a
+build machine or one server. Section 10 lists what has no procedure.
 
-Last revised: 2026-08-21.
+Last revised: 2026-12-26.
 
 ---
 
@@ -236,36 +232,44 @@ Before regenerating a document that a customer has already received:
 
 ---
 
-## 9. Procedures that do not exist yet
+## 9. Keeping registers for others
 
-Listed so the gaps are visible. Each depends on something that has not been
-built.
+`balise serve` in a folder shows that folder to this machine. With `--data` it
+keeps the registers of several organisations, and shows each one its own:
 
-| Procedure | Depends on |
-| --- | --- |
-| Deploy, roll back, staging promotion | Scaleway infrastructure as code |
-| Database migration in production, and its rollback | `apps/api`, Postgres |
-| Backup and a restore that has actually been performed once | Postgres |
-| Queue drained, stuck job, dead letter handling | pg-boss |
-| Runner container digest rotation | the digest-locked container |
-| Object storage retention and deletion requests | S3-compatible storage, and a retention decision |
-| Merkle anchoring schedule and publication | the ledger in Postgres |
-| Incident comms and a status page | a deployed system |
-| Rotating a customer integration token | `apps/api`, auth |
-| On-call rotation and escalation | more than one person |
+```bash
+balise token create --data /srv/balise --org metropole --name "build" --scope ingest
+balise token create --data /srv/balise --org metropole --name "c. morel" --scope read
+balise serve --data /srv/balise --public-url https://balise.example.fr --proxy 127.0.0.1
+```
+
+`--org` is the name the register already has, which `balise verify` prints.
+
+- **It speaks http, on this machine.** A web server in front of it answers https
+  under the public address, passes on the `Host` header, lets bodies of 32 MB
+  through, and ends `X-Forwarded-For` with the address the visitor came from.
+  `--proxy` is the address that web server asks from, and the only one whose
+  header is believed. Without it all visitors count as one and share one set of
+  limits.
+- **Everything it keeps is in the folder.** `tokens.json` holds the hashes of the
+  tokens, `registers/<organisation>/` what `balise` keeps in any folder. To back
+  up, copy it. To see that a copy is good:
+  `balise verify --dir registers/metropole`.
+- **A token got out.** `balise token list --data /srv/balise` gives its number,
+  `balise token revoke <number> --data /srv/balise` ends it and every page that
+  was opened with it, without a restart. What was sent with it stays: look at the
+  register from the day it got out.
+- **The disk can fill up.** There is a limit to what is taken at once, and none to
+  what an organisation adds over the months.
+- **The log** goes to the terminal, one line for each request: method, path,
+  status, duration. No query, no token, no address of a visitor.
 
 ---
 
-## 10. Alerts that must exist before launch
+## 10. What has no procedure yet
 
-Not yet wired. Recorded here so that "we never set up the alert" is a visible
-gap rather than a discovery.
-
-- **Ledger chain verification failure.** Immediately, at any hour. Section 5.
-- **Noise floor drift** on any scenario. Section 4. Invisible without it.
-- Run success rate falling.
-- Run duration p50 and p95 moving.
-- Attribution resolution rate falling, which usually means source maps stopped
-  being published rather than that anything broke.
-- Document generation time.
-- Queue depth.
+- Rotating the digest of the pinned container. There is no such container, which
+  is why every session made so far is marked as not being audit evidence.
+- An alert when a chain does not hold (section 5) or a floor drifts (section 4).
+  `balise verify` ends with 1, so a job that runs it every night is a start.
+- Deleting old captures. How long they are kept is not decided.

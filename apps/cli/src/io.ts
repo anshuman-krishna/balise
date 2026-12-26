@@ -10,6 +10,10 @@ export interface Io {
   progress: (text: string | null) => void;
   now: () => Date;
   systemLocale: string;
+  /** the folder the built app is in. */
+  app: string;
+  /** waits until someone asks the tool to stop. only a command that would run for ever does. */
+  stopped: () => Promise<void>;
 }
 
 /** a page or a document may come from anyone: nothing it says steers the terminal, or changes the direction of its text. */

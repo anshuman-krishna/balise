@@ -6,6 +6,7 @@ import { CONFIG_FILE, readConfig, type FileIssue } from '@balise/budgets';
 import { openFileRegister, REGISTER_FOLDER, type FileRegister } from '@balise/ledger/file';
 import { readRegister, readSeries, type Register, type Series } from '@balise/evidence';
 import { UsageError, type Session } from './io.js';
+import { openRemoteRegister, remoteOf } from './remote.js';
 
 export interface Workspace {
   folder: string;
@@ -21,7 +22,9 @@ export async function openWorkspace(session: Session, dir: string | undefined): 
     if (error.code === 'ENOENT') return null;
     throw error;
   });
-  const register = openFileRegister(join(folder, REGISTER_FOLDER));
+  const remote = remoteOf(session);
+  const here = openFileRegister(join(folder, REGISTER_FOLDER));
+  const register = remote === null ? here : openRemoteRegister(session, remote, here);
   if (text === null) return { folder, register, config: null };
 
   const result = readConfig(text, locale);
@@ -57,10 +60,10 @@ export function requireConfig(session: Session, workspace: Workspace): BudgetCon
   throw new UsageError(fill(session.t.cli.errors.noConfig, { dir: workspace.folder }));
 }
 
-/** whose register this is: the owner of its first entry, and before there is one, the service. */
+/** whose register this is: the owner of its first entry, and before there is one, the service. a server names a folder after it. */
 export async function organizationOf(workspace: Workspace): Promise<OrganizationId> {
   const owner = await workspace.register.owner();
-  return owner ?? (slug(workspace.config?.service ?? 'local') as OrganizationId);
+  return owner ?? (slug(workspace.config?.service ?? 'local').slice(0, 63) as OrganizationId);
 }
 
 export interface Recorded {
@@ -71,8 +74,10 @@ export interface Recorded {
 
 export async function readRecorded(session: Session, workspace: Workspace): Promise<Recorded> {
   const owner = await workspace.register.owner();
-  if (owner === undefined) throw new UsageError(fill(session.t.cli.errors.emptyRegister, { dir: workspace.folder }));
-  const register = readRegister(await workspace.register.read(owner));
+  // a register on a server has an owner before it has an entry.
+  const entries = owner === undefined ? [] : await workspace.register.read(owner);
+  if (owner === undefined || entries.length === 0) throw new UsageError(fill(session.t.cli.errors.emptyRegister, { dir: workspace.folder }));
+  const register = readRegister(entries);
   return { owner, register, series: readSeries(register) };
 }
 

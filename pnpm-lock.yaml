@@ -87,9 +87,15 @@ importers:
       '@balise/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
+      '@balise/server':
+        specifier: workspace:*
+        version: link:../server
       playwright-core:
         specifier: 1.56.1
         version: 1.56.1
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

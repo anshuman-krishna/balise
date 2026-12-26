@@ -26,7 +26,9 @@
     "@balise/rule-packs": "workspace:*",
     "@balise/runner": "workspace:*",
     "@balise/schemas": "workspace:*",
-    "playwright-core": "1.56.1"
+    "@balise/server": "workspace:*",
+    "playwright-core": "1.56.1",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
