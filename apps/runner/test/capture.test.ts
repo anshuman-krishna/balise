@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Browser } from 'playwright-core';
 import type { MetricId, RawCapture } from '@balise/schemas';
 import { extractMetrics } from '@balise/measure-core';
@@ -171,6 +171,16 @@ describe.skipIf(!installed)('captureRun', () => {
     expect(capture.resources.map(({ url }) => new URL(url).pathname)).toEqual(['/windows', '/style.css']);
     expect(capture.requestCount).toBe(2);
     expect(capture.domNodeCountAtNetworkIdle).toBe(9);
+  });
+
+  it('lets whoever sets a limit hear of what a service worker asks for, which is in no figure', async () => {
+    vi.stubEnv('PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS', '1');
+    let heard = 0;
+    const { capture } = await run('/registers', { onRequest: () => (heard += 1) });
+    vi.unstubAllEnvs();
+    expect(capture.requestCount).toBe(2);
+    // the page, its stylesheet, the worker and its three files.
+    expect(heard).toBeGreaterThanOrEqual(5);
   });
 
   it('takes the origin a page moved to for its own, and the redirect for the only thing from elsewhere', async () => {

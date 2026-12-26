@@ -100,6 +100,30 @@ describe.skipIf(!(await browserInstalled()))('scan', () => {
     expect(performance.now() - started).toBeLessThan(40_000);
   });
 
+  it('ends when the page asks for more than a scan opens', async () => {
+    let opened = 0;
+    respond = (request, response) => {
+      if (request.url === '/') opened += 1;
+      html('<script>for (let index = 0; index < 500; index += 1) fetch("/?" + index)</script>')(request, response);
+    };
+    const { measurement, refusals } = await visit({ maxRequests: 100 });
+    expect(measurement.runs).toEqual([]);
+    expect(measurement.failures[0]).toEqual({ run: 1, message: 'the page asked for more than a scan opens' });
+    expect(refusals).toContainEqual({ host: '', port: 0, reason: 'too-many-requests' });
+    // a page like that is not opened a second time.
+    expect(opened).toBe(1);
+  });
+
+  it('gives the page no shared worker, which could ask for anything unheard', async () => {
+    const asked: string[] = [];
+    respond = (request, response) => {
+      asked.push(request.url!);
+      html('<script>new SharedWorker("/shared.js")</script>')(request, response);
+    };
+    expect((await visit()).measurement.failures).toEqual([]);
+    expect(asked).toEqual(['/', '/', '/']);
+  });
+
   it('ends when whoever started it says so', async () => {
     respond = html('<script>addEventListener("load", () => setTimeout(() => { for (;;); }, 50));</script>');
     const stop = new AbortController();

@@ -25,6 +25,8 @@ export interface CaptureOptions {
    * it, which moves `js_execution_ms`, so it is part of the fingerprint.
    */
   coverage?: boolean;
+  /** hears of each request of anything the page set going, for whoever sets a limit to them. */
+  onRequest?: () => void;
 }
 
 export interface CaptureResult {
@@ -182,6 +184,8 @@ export async function captureRun(browser: Browser, options: CaptureOptions): Pro
   const profile = profileFor(options.profile);
   const timeout = options.runTimeoutMs ?? DEFAULT_RUN_TIMEOUT_MS;
   const context = await newContext(browser, profile);
+
+  if (options.onRequest !== undefined) context.on('request', options.onRequest);
 
   try {
     if (options.pass === 'warm') await prime(context, options, profile, timeout);

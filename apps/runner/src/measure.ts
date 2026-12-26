@@ -9,7 +9,7 @@ export interface MeasureOptions extends CaptureOptions {
   runs?: number;
   onRun?: (finished: number, requested: number) => void;
   browser?: BrowserOptions;
-  /** ends the browser, and with it the run it is in. the runs that are left count as failed. */
+  /** ends the browser, and with it the run it is in. the runs that are left failed for the reason it gives. */
   signal?: AbortSignal;
 }
 
@@ -41,7 +41,7 @@ export async function measure(options: MeasureOptions): Promise<Measurement> {
       try {
         measurement.runs.push(await captureRun(browser, capture));
       } catch (error) {
-        measurement.failures.push({ run, message: signal?.aborted ? 'there was no time left' : failureMessage(error) });
+        measurement.failures.push({ run, message: failureMessage(signal?.aborted ? signal.reason : error) });
       }
       onRun?.(run, requestedRuns);
     }
