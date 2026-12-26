@@ -1,7 +1,8 @@
 import { once } from 'node:events';
 import { createServer, type RequestListener, type Server } from 'node:http';
 import { connect, type AddressInfo } from 'node:net';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { chromium } from 'playwright-core';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { sandboxed } from '../src/browser.js';
 import { readAddress, scan, type ScanOptions, type ScanRefusal } from '../src/scan.js';
 import { browserInstalled } from './browser.js';
@@ -25,6 +26,15 @@ describe('readAddress', () => {
   ])('opens nothing for %s', (typed) => {
     expect(readAddress(typed)).toBeNull();
   });
+});
+
+it('asks for the sandbox of the browser, whatever the environment says of it', async () => {
+  vi.stubEnv('BALISE_CHROMIUM_SANDBOX', 'off');
+  const launch = vi.spyOn(chromium, 'launch').mockRejectedValue(new Error('no usable sandbox'));
+  await expect(scan(new URL('https://site.example/'))).rejects.toThrow('no usable sandbox');
+  expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ chromiumSandbox: true }));
+  launch.mockRestore();
+  vi.unstubAllEnvs();
 });
 
 const PUBLIC = '93.184.216.34';
@@ -84,6 +94,20 @@ describe.skipIf(!(await browserInstalled()))('scan', () => {
     const inside = await ofName('10.0.0.7');
     expect(inside.failures).toHaveLength(3);
     expect(inside).toEqual(await ofName(''));
+  });
+
+  it('is over with the first run that fails, since a figure takes all three', async () => {
+    let opened = 0;
+    respond = (request) => {
+      opened += 1;
+      request.socket.destroy();
+    };
+    const { measurement } = await visit();
+    expect(measurement.failures).toEqual([
+      { run: 1, message: expect.stringContaining('net::ERR_') },
+      ...[2, 3].map((run) => ({ run, message: 'a run before it failed, and a figure takes all three' })),
+    ]);
+    expect(opened).toBe(1);
   });
 
   it('ends on time when no name server answers', async () => {

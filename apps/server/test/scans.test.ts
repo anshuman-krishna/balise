@@ -116,9 +116,9 @@ describe('scans', () => {
     open(visit);
     expect(ask('un.example')).toMatch(ID);
     await vi.waitFor(() => expect(seen).toHaveLength(1));
-    for (const site of ['deux', 'trois', 'quatre', 'cinq', 'six']) expect(ask(`${site}.example`)).toMatch(ID);
-    expect(ask('sept.example', 'late')).toBe('too-many-waiting');
-    expect(() => scans.ask('sept.example', 'late')).toThrow(expect.objectContaining({ status: 503, detail: { wait: 60 } }));
+    for (const site of ['deux', 'trois', 'quatre', 'cinq']) expect(ask(`${site}.example`)).toMatch(ID);
+    expect(ask('six.example', 'late')).toBe('too-many-waiting');
+    expect(() => scans.ask('six.example', 'late')).toThrow(expect.objectContaining({ status: 503, detail: { wait: 60 } }));
   });
 
   it('are three for one address, then one every ten minutes, and cost nothing when they cannot be', async () => {

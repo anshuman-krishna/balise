@@ -7,7 +7,7 @@ import { recordedUrl } from './recorded-url.js';
 export interface MeasureOptions extends CaptureOptions {
   /** five by default, never below three. */
   runs?: number;
-  onRun?: (finished: number, requested: number) => void;
+  onRun?: (finished: number, requested: number, failed: boolean) => void;
   browser?: BrowserOptions;
   /** ends the browser, and with it the run it is in. the runs that are left failed for the reason it gives. */
   signal?: AbortSignal;
@@ -43,7 +43,7 @@ export async function measure(options: MeasureOptions): Promise<Measurement> {
       } catch (error) {
         measurement.failures.push({ run, message: failureMessage(signal?.aborted ? signal.reason : error) });
       }
-      onRun?.(run, requestedRuns);
+      onRun?.(run, requestedRuns, measurement.failures.at(-1)?.run === run);
     }
   } finally {
     signal?.removeEventListener('abort', stop);

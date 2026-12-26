@@ -14,7 +14,7 @@ type Limits = Pick<ScanOptions, 'profile' | 'runTimeoutMs' | 'timeLimitMs' | 'ma
 type Order = Limits & { url: string };
 
 type Said =
-  | { kind: 'run'; finished: number; of: number }
+  | { kind: 'run'; finished: number; of: number; failed: boolean }
   | { kind: 'refusals'; refusals: ScanRefusal[] }
   | { kind: 'done'; scan: Scan }
   | { kind: 'failed'; message: string };
@@ -83,7 +83,7 @@ export async function scanApart(url: URL, options: ApartOptions): Promise<Scan> 
     // the reason comes first, and pages of addresses after it.
     child.stderr!.setEncoding('utf8').on('data', (text: string) => (complaint = (complaint + text).slice(0, 4_000)));
     child.on('message', (said: Said) => {
-      if (said.kind === 'run') return onRun?.(said.finished, said.of);
+      if (said.kind === 'run') return onRun?.(said.finished, said.of, said.failed);
       if (said.kind === 'refusals') return onRefusals?.(said.refusals);
       outcome = said;
       hurry();
@@ -126,7 +126,7 @@ export function answerOne(confined: ScanOptions = {}): void {
         ...limits,
         ...confined,
         signal: alone.signal,
-        onRun: (finished, of) => void say({ kind: 'run', finished, of }),
+        onRun: (finished, of, failed) => void say({ kind: 'run', finished, of, failed }),
         onRefusals: (refusals) => void say({ kind: 'refusals', refusals: [...refusals] }),
       });
       const { length } = JSON.stringify(found);

@@ -54,8 +54,8 @@ interface Job {
 
 const KEPT_MINUTES = 15;
 const MOST_KEPT = 50;
-/** a scan takes a minute and a half at most, so whoever is last waits less than ten minutes. */
-const MOST_WAITING = 5;
+/** a scan takes two and a half minutes at most, so whoever is last waits about ten. */
+const MOST_WAITING = 4;
 const DAY_MS = 86_400_000;
 
 /** one queue for everybody and one scan at a time: two measurements side by side measure each other. */

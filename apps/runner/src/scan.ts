@@ -63,11 +63,14 @@ export interface Scan {
   refusals: ToldRefusal[];
 }
 
-export const DEFAULT_TIME_LIMIT_MS = 90_000;
+export const DEFAULT_TIME_LIMIT_MS = 150_000;
 
-/** three runs, on their own: enough to say how far they lie apart, and as short as a measurement can be. */
+/**
+ * three runs, on their own: enough to say how far they lie apart, and as short as
+ * a measurement can be. what a run may take is 8 MB on the line of mobile-4g.
+ */
 export async function scan(url: URL, options: ScanOptions = {}): Promise<Scan> {
-  const { profile = 'mobile-4g', runTimeoutMs = 20_000, timeLimitMs = DEFAULT_TIME_LIMIT_MS, maxRequests = 3_000, sandbox = true } = options;
+  const { profile = 'mobile-4g', runTimeoutMs = 45_000, timeLimitMs = DEFAULT_TIME_LIMIT_MS, maxRequests = 3_000, sandbox = true } = options;
   const { onRun, onRefusals } = options;
   const guard = await startGuard(options.guard);
   const over = new AbortController();
@@ -88,7 +91,10 @@ export async function scan(url: URL, options: ScanOptions = {}): Promise<Scan> {
       onRequest: () => {
         if ((asked += 1) > maxRequests) end('too-many-requests');
       },
-      ...(onRun === undefined ? {} : { onRun }),
+      onRun: (finished, of, failed) => {
+        onRun?.(finished, of, failed);
+        if (failed) over.abort(new Error('a run before it failed, and a figure takes all three'));
+      },
     });
     const refusals = [...guard.refusals, ...ended];
     onRefusals?.(refusals);
