@@ -146,9 +146,15 @@ importers:
       '@balise/ledger':
         specifier: workspace:*
         version: link:../../packages/ledger
+      '@balise/measure-core':
+        specifier: workspace:*
+        version: link:../../packages/measure-core
       '@balise/rule-packs':
         specifier: workspace:*
         version: link:../../packages/rule-packs
+      '@balise/runner':
+        specifier: workspace:*
+        version: link:../runner
       '@balise/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas

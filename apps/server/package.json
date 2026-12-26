@@ -16,7 +16,9 @@
     "@balise/documents": "workspace:*",
     "@balise/evidence": "workspace:*",
     "@balise/ledger": "workspace:*",
+    "@balise/measure-core": "workspace:*",
     "@balise/rule-packs": "workspace:*",
+    "@balise/runner": "workspace:*",
     "@balise/schemas": "workspace:*",
     "zod": "catalog:"
   },

@@ -1,6 +1,6 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from 'node:http';
 import { promisify } from 'node:util';
-import { gzip } from 'node:zlib';
+import { gzip, gzipSync } from 'node:zlib';
 
 /** what a request is refused with. the code is for programs: whoever shows it words it in the reader's language. */
 export class Problem extends Error {
@@ -27,6 +27,28 @@ export const json = (value: unknown, answer: Omit<Answer, 'body'> = {}): Answer 
   headers: { 'content-type': 'application/json; charset=utf-8', ...answer.headers },
   body: JSON.stringify(value),
 });
+
+/** an answer that is given more than once. however many are reading it, it is in memory once. */
+export interface Stored {
+  type: string;
+  plain: Buffer;
+  /** null for what does not get smaller. */
+  packed: Buffer | null;
+}
+
+export function store(type: string, plain: Buffer): Stored {
+  return { type, plain, packed: type === 'font/woff2' ? null : gzipSync(plain) };
+}
+
+export function stored({ type, plain, packed }: Stored, { headers }: IncomingMessage): Answer {
+  const packs = packed !== null && takesGzip(headers);
+  return {
+    headers: { 'content-type': type, vary: 'accept-encoding', ...(packs ? { 'content-encoding': 'gzip' } : {}) },
+    body: packs ? packed : plain,
+  };
+}
+
+const takesGzip = (headers: IncomingHttpHeaders) => /\bgzip\b/.test(String(headers['accept-encoding'] ?? ''));
 
 const HEADERS = {
   'content-security-policy':
@@ -61,8 +83,7 @@ export async function send(request: IncomingMessage, response: ServerResponse, a
     return;
   }
   let bytes = typeof body === 'string' ? Buffer.from(body) : body;
-  const packs = /\bgzip\b/.test(String(request.headers['accept-encoding'] ?? ''));
-  if (packs && all['content-encoding'] === undefined && bytes.length > WORTH_COMPRESSING && /json|html/.test(all['content-type'] ?? '')) {
+  if (takesGzip(request.headers) && all['content-encoding'] === undefined && bytes.length > WORTH_COMPRESSING && /json|html/.test(all['content-type'] ?? '')) {
     bytes = await compress(bytes);
     all['content-encoding'] = 'gzip';
     all.vary = 'accept-encoding';

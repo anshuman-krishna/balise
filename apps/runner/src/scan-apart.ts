@@ -3,9 +3,8 @@ import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Refusal } from './guard.js';
 import { failureMessage } from './measure.js';
-import { DEFAULT_TIME_LIMIT_MS, scan, type Scan, type ScanOptions } from './scan.js';
+import { DEFAULT_TIME_LIMIT_MS, scan, type Scan, type ScanOptions, type ScanRefusal } from './scan.js';
 
 // whoever drives a browser holds in memory what the page makes it say, and a
 // page can print without end. here that is a process of its own, which can run
@@ -16,7 +15,7 @@ type Order = Limits & { url: string };
 
 type Said =
   | { kind: 'run'; finished: number; of: number }
-  | { kind: 'refusals'; refusals: Refusal[] }
+  | { kind: 'refusals'; refusals: ScanRefusal[] }
   | { kind: 'done'; scan: Scan }
   | { kind: 'failed'; message: string };
 

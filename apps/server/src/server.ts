@@ -24,9 +24,10 @@ import { adopt, verifyEntries, type Position } from '@balise/ledger';
 import { rgesn2024v2 } from '@balise/rule-packs';
 import { GENESIS_PREV_HASH, LedgerEntry, Sha256, type OrganizationId } from '@balise/schemas';
 import type { Holding } from './data.js';
-import { bodyOf, cookieOf, DOCUMENT_POLICY, json, jsonOf, Problem, send, type Answer } from './http.js';
+import { bodyOf, cookieOf, DOCUMENT_POLICY, json, jsonOf, Problem, send, stored, type Answer } from './http.js';
 import { askerOf, limiter, line, plainAddress, room } from './limits.js';
 import { logError, plainLog, type Log } from './log.js';
+import type { Scans } from './scans.js';
 import type { Site } from './site.js';
 import type { Holder, Scope, Tokens } from './tokens.js';
 
@@ -35,6 +36,8 @@ export interface ServerOptions {
   /** asked with the organisation of the token, and never with anything a request says. */
   holdingOf: (organization: OrganizationId) => Holding;
   site?: Site;
+  /** opens addresses for people nobody knows. without it, none is opened. */
+  scans?: Scans;
   fonts: Fonts;
   /** what documents are signed with. */
   tool: string;
@@ -85,7 +88,7 @@ type Route = { method: string; path: RegExp } & (
 );
 
 export async function startServer(options: ServerOptions, listen: { host: string; port: number }): Promise<RunningServer> {
-  const { tokens, holdingOf, site, publicUrl, fonts, tool, now = () => new Date() } = options;
+  const { tokens, holdingOf, site, scans, publicUrl, fonts, tool, now = () => new Date() } = options;
   const log = plainLog(options.log ?? (() => {}));
   const secure = publicUrl?.protocol === 'https:';
   const sessions = new Map<string, { holder: Holder; until: number }>();
@@ -128,7 +131,7 @@ export async function startServer(options: ServerOptions, listen: { host: string
           if (error instanceof Problem) return null;
           throw error;
         });
-        return json({ organization: holder?.organization ?? null });
+        return json({ organization: holder?.organization ?? null, scans: scans === undefined ? null : { keptMinutes: scans.keptMinutes } });
       },
     },
     {
@@ -260,6 +263,7 @@ export async function startServer(options: ServerOptions, listen: { host: string
     },
   ];
 
+  if (scans !== undefined) routes.push(...scanRoutes(scans));
   const hosts = new Set<string>(publicUrl === undefined ? [] : [publicUrl.host]);
   const proxy = options.proxy === undefined ? undefined : plainAddress(options.proxy);
 
@@ -271,7 +275,7 @@ export async function startServer(options: ServerOptions, listen: { host: string
     if (!url.pathname.startsWith('/api/')) {
       if (request.method !== 'GET' && request.method !== 'HEAD') throw new Problem(405, 'not-allowed');
       if (site === undefined) throw new Problem(404, 'no-such-page');
-      return site.answer(url.pathname, String(request.headers['accept-encoding'] ?? ''));
+      return site.answer(url.pathname, request);
     }
     if (isForeign(request)) throw new Problem(403, 'another-site');
     const asker = askerOf(addressOf(request, proxy));
@@ -314,7 +318,8 @@ export async function startServer(options: ServerOptions, listen: { host: string
     } catch (error) {
       response.destroy(error as Error);
     }
-    const path = (request.url ?? '/').split('?')[0];
+    // the number of a scan opens it, so the log has the beginning of a number only.
+    const path = (request.url ?? '/').split('?')[0]!.replace(/[0-9a-f]{32,}/g, (number) => `${number.slice(0, 8)}...`);
     log(`${request.method} ${path} ${answer.status ?? 200} ${Math.round(performance.now() - started)} ms`);
   });
   server.headersTimeout = 10_000;
@@ -332,9 +337,44 @@ export async function startServer(options: ServerOptions, listen: { host: string
     close: async () => {
       server.close();
       server.closeAllConnections();
-      await once(server, 'close');
+      await Promise.all([once(server, 'close'), scans?.close()]);
     },
   };
+}
+
+/** whoever has the number of a scan may read it and delete it, and nobody else learns that there is one. */
+function scanRoutes(scans: Scans): Route[] {
+  const noSuchScan = () => new Problem(404, 'no-such-scan');
+  return [
+    {
+      method: 'POST',
+      path: /^\/api\/scans$/,
+      scope: null,
+      handle: async ({ request, asker }) => {
+        const { address } = z.object({ address: z.string() }).catch({ address: '' }).parse(await jsonOf(request, 10_000));
+        return json(scans.ask(address, asker), { status: 202 });
+      },
+    },
+    {
+      method: 'GET',
+      path: /^\/api\/scans\/([0-9a-f]{32})$/,
+      scope: null,
+      handle: async ({ request, name }) => {
+        const found = scans.read(name);
+        if (found === null) throw noSuchScan();
+        return 'plain' in found ? stored(found, request) : json(found);
+      },
+    },
+    {
+      method: 'DELETE',
+      path: /^\/api\/scans\/([0-9a-f]{32})$/,
+      scope: null,
+      handle: async ({ name }) => {
+        if (!scans.forget(name)) throw noSuchScan();
+        return { status: 204 };
+      },
+    },
+  ];
 }
 
 const positionOf = ({ sequence, entryHash }: Position): Position => ({ sequence, entryHash });

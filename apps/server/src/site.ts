@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, relative, sep } from 'node:path';
-import { gzipSync } from 'node:zlib';
-import { DOCUMENT_POLICY, type Answer } from './http.js';
+import type { IncomingMessage } from 'node:http';
+import { DOCUMENT_POLICY, store, stored, type Answer, type Stored } from './http.js';
 
 const TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
@@ -16,7 +16,7 @@ const TYPES: Record<string, string> = {
 
 export interface Site {
   /** a file by its path, and the app itself for any other: it has pages of its own. */
-  answer(path: string, accepts: string): Answer;
+  answer(path: string, request: IncomingMessage): Answer;
 }
 
 /**
@@ -24,32 +24,29 @@ export interface Site {
  * were at the start, so no path of its making ever reaches the disk.
  */
 export async function loadSite(folder: string): Promise<Site> {
-  const files = new Map<string, { type: string; plain: Buffer; gzip: Buffer | null }>();
+  const files = new Map<string, Stored>();
   for (const entry of await readdir(folder, { recursive: true, withFileTypes: true })) {
     const type = TYPES[extname(entry.name)];
     if (!entry.isFile() || type === undefined) continue;
     const path = join(entry.parentPath, entry.name);
-    const plain = await readFile(path);
-    files.set(`/${relative(folder, path).split(sep).join('/')}`, { type, plain, gzip: type === 'font/woff2' ? null : gzipSync(plain) });
+    files.set(`/${relative(folder, path).split(sep).join('/')}`, store(type, await readFile(path)));
   }
   if (!files.has('/index.html')) throw new Error(`there is no index.html in ${folder}`);
 
   return {
-    answer: (path, accepts) => {
+    answer: (path, request) => {
       const name = files.has(path) ? path : '/index.html';
-      const { type, plain, gzip } = files.get(name)!;
-      const packed = /\bgzip\b/.test(accepts) ? gzip : null;
+      const file = files.get(name)!;
+      const answer = stored(file, request);
       return {
+        ...answer,
         headers: {
-          'content-type': type,
+          ...answer.headers,
           // the names of these files carry a digest of what is in them.
           'cache-control': name.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
-          vary: 'accept-encoding',
-          ...(packed === null ? {} : { 'content-encoding': 'gzip' }),
           // the only other pages there are the documents of the sample.
-          ...(type.startsWith('text/html') && name !== '/index.html' ? { 'content-security-policy': DOCUMENT_POLICY } : {}),
+          ...(file.type.startsWith('text/html') && name !== '/index.html' ? { 'content-security-policy': DOCUMENT_POLICY } : {}),
         },
-        body: packed ?? plain,
       };
     },
   };

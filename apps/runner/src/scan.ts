@@ -24,16 +24,21 @@ const ENDED: Record<Limit, string> = {
   'too-many-requests': 'the page asked for more than a scan opens',
 };
 
+/** what the page asked for and was not given, or what ended all of it, which has no host. */
+export interface ScanRefusal extends Omit<Refusal, 'reason'> {
+  reason: RefusalReason | Limit;
+}
+
 /**
  * a refusal as a visitor is told it. whoever typed the address may have written
  * the page as well, and put any name in it: told apart, "nobody has that name"
  * and "that name points inside" would say which names exist in this network.
  */
-export interface ToldRefusal extends Omit<Refusal, 'reason'> {
-  reason: Exclude<RefusalReason, 'private-address' | 'unknown-name'> | Limit;
+export interface ToldRefusal extends ScanRefusal {
+  reason: Exclude<ScanRefusal['reason'], 'private-address' | 'unknown-name'>;
 }
 
-const told = ({ host, port, reason }: Refusal): ToldRefusal => ({
+const told = ({ host, port, reason }: ScanRefusal): ToldRefusal => ({
   ...{ host, port },
   reason: reason === 'private-address' || reason === 'unknown-name' ? 'unreachable' : reason,
 });
@@ -49,7 +54,7 @@ export interface ScanOptions extends Pick<MeasureOptions, 'onRun' | 'signal'> {
   /** the browser runs in its sandbox, whatever the environment says. only a test on a machine without one asks for less. */
   sandbox?: boolean;
   /** the refusals with their true reasons. for the log of whoever runs this, never for the visitor. */
-  onRefusals?: (refusals: readonly Refusal[]) => void;
+  onRefusals?: (refusals: readonly ScanRefusal[]) => void;
 }
 
 export interface Scan {
@@ -66,10 +71,10 @@ export async function scan(url: URL, options: ScanOptions = {}): Promise<Scan> {
   const { onRun, onRefusals } = options;
   const guard = await startGuard(options.guard);
   const over = new AbortController();
-  const reached: ToldRefusal[] = [];
+  const ended: ScanRefusal[] = [];
   const end = (reason: Limit) => {
     if (over.signal.aborted) return;
-    reached.push({ host: '', port: 0, reason });
+    ended.push({ host: '', port: 0, reason });
     over.abort(new Error(ENDED[reason]));
   };
   const clock = setTimeout(() => end('too-slow'), timeLimitMs);
@@ -85,8 +90,9 @@ export async function scan(url: URL, options: ScanOptions = {}): Promise<Scan> {
       },
       ...(onRun === undefined ? {} : { onRun }),
     });
-    onRefusals?.(guard.refusals);
-    return { measurement, refusals: [...guard.refusals.map(told), ...reached] };
+    const refusals = [...guard.refusals, ...ended];
+    onRefusals?.(refusals);
+    return { measurement, refusals: refusals.map(told) };
   } finally {
     clearTimeout(clock);
     await guard.close();

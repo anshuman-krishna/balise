@@ -2,9 +2,8 @@ import { once } from 'node:events';
 import { createServer, type RequestListener, type Server } from 'node:http';
 import { connect, type AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Refusal } from '../src/guard.js';
 import { sandboxed } from '../src/browser.js';
-import { readAddress, scan, type ScanOptions } from '../src/scan.js';
+import { readAddress, scan, type ScanOptions, type ScanRefusal } from '../src/scan.js';
 import { browserInstalled } from './browser.js';
 
 describe('readAddress', () => {
@@ -65,7 +64,7 @@ describe.skipIf(!(await browserInstalled()))('scan', () => {
 
   it('measures the page three times, and says the same of a name that points inside and of one nobody has', async () => {
     respond = html('<img src="http://intranet.example/" alt=""><img src="http://nobody.example/" alt=""><p>du texte</p>');
-    let noted: readonly Refusal[] = [];
+    let noted: readonly ScanRefusal[] = [];
     const { measurement, refusals } = await visit({ onRefusals: (all) => (noted = all) });
     expect(measurement.failures).toEqual([]);
     expect(measurement.runs.map(({ capture }) => capture.resources.map(({ url }) => url))).toEqual(
