@@ -73,8 +73,8 @@ system forces every caller to have an answer for.
 - No `any`. No `as` outside a genuine IO boundary, and those carry a comment
   saying why the cast is safe.
 - Every schema exports both the schema and its inferred type under one name.
-- Enums are Zod unions here and check constraints in the database, never
-  Postgres enum types.
+- A closed list of names is a `z.enum`, and its options are the only copy of
+  that list.
 
 ## License
 

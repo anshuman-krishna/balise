@@ -296,13 +296,16 @@ Early build, and honest about which parts are real.
 Real and tested: the measurement kernel, the carbon models with golden fixtures pinned to
 published reference implementations, the RGESN 2024 v2 pack with all 78 statements
 verbatim from the official evaluation spreadsheet, the criteria engine, the attribution
-package, the budget and check engine, the ledger, and the application screens, which read
-generated fixtures rather than typed numbers.
+package, the budget and check engine, and the ledger. The command line tool in `apps/cli`
+measures a page, keeps a register in a folder, holds it to `balise.yml`, draws the three
+documents as html and pdf, and verifies them. The server in `apps/server` keeps the registers
+of several organisations, each apart from the others.
 
-Not yet real: the API and its database, document rendering, multi-tenancy and billing. The
-runner exists but has never executed its reproducibility suite in anger, and says so rather
-than implying otherwise. The five publishable packages are packaged, verified standalone and
-not published: `0.1.0` is the shape of a first release rather than a release.
+Not yet real: the application screens, which show generated figures and no register. There is
+no pinned container, so no session made so far is audit evidence. The reproducibility suite
+runs on every push, and script time does not reproduce (`docs/METHODOLOGY.md`, 11.1). The five
+publishable packages are packaged, verified standalone and not published: `0.1.0` is the shape
+of a first release rather than a release.
 
 Waiting on a decision rather than on code: `docs/METHODOLOGY.md` is a v1.0 draft and not in
 force, the RGESN tier split ships as a proposal that nothing is answered automatically

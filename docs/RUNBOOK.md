@@ -161,9 +161,19 @@ and only one of them is fixable.
    customer. A compliance product that quietly fixes its own evidence has no
    product.
 
-Database enforcement is the backstop: the application role has INSERT and SELECT
-on `ledger_entry` and nothing else, by migration rather than by convention. If
-an UPDATE succeeded, the grants are wrong and that is a second incident.
+**What stands behind the chain is not a lock.** An entry that was changed fits
+neither its own hash nor the entry after it, and `balise verify` names it. A
+server recomputes every entry, capture and figure it is sent before it writes
+anything, and adds only what goes on from its last entry. And others hold
+copies: each document carries the chain up to the day it was made, and a folder
+that pushed to a server still has its own.
+
+**What this does not stop.** Whoever can write in the folder can rewrite the
+whole chain, hashes included, and `balise verify` finds nothing wrong with the
+result. Only something kept elsewhere shows it: an older document
+(`balise verify new.pdf --after old.pdf`), a hash somebody noted
+(`balise verify new.pdf --expect <hash>`), or the folder that pushed, where every
+command says that the two registers are not the same.
 
 ---
 
