@@ -12,6 +12,9 @@ export interface Arrival {
 
 /** one answer as the protocol tells it, from its headers to its end. */
 class Answer {
+  readonly method: string;
+  /** the status and the headers as they came over the wire. */
+  readonly wire: () => { status: number; headers: Record<string, string> };
   headBytes = 0;
   bodyBytes = 0;
   decodedBytes = 0;
@@ -21,11 +24,10 @@ class Answer {
   });
   #finishedBytes = 0;
 
-  constructor(
-    readonly method: string,
-    /** the status and the headers as they came over the wire. */
-    readonly wire: () => { status: number; headers: Record<string, string> },
-  ) {}
+  constructor(method: Answer['method'], wire: Answer['wire']) {
+    this.method = method;
+    this.wire = wire;
+  }
 
   finish(bytes: number): void {
     this.#finishedBytes = bytes;
