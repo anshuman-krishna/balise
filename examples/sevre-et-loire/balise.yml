@@ -1,0 +1,34 @@
+# what balise measures on the site of this folder, and the limits its pages have to hold
+version: 1
+service: Métropole de Sèvre-et-Loire
+base_url: http://localhost:3201
+
+scenarios:
+  - { id: accueil, path: /, label: Accueil }
+  - { id: acte-naissance, path: /demarches/acte-naissance, label: Demander un acte de naissance }
+  - { id: actualites, path: /actualites, label: Actualités }
+
+runs: 5
+profiles: [mobile-4g]
+reference_model: swd@4.0
+noise_floor: auto
+
+budgets:
+  - scope: /
+    bytes: { fail: 1MB }
+
+  - scope: /demarches/*
+    bytes: { warn: 1MB, fail: 1100KB }
+    requests: { fail: 20 }
+    dom_nodes: { fail: 800 }
+
+  - scope: /actualites
+    bytes: { fail: 1MB }
+
+  - scope: service
+    third_party_share: { warn: 10%, fail: 20% }
+    relative_to_baseline: { warn: +3%, fail: +10% }
+
+check:
+  block_merge_on: fail
+  annotate_files: true

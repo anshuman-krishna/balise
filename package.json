@@ -17,6 +17,7 @@
     "balise": "node apps/cli/dist/balise.mjs",
     "test:repro": "pnpm --filter @balise/runner test:repro",
     "study:floor": "node --experimental-strip-types --no-warnings --import ./scripts/ts-loader.mjs packages/evidence/study/noise-floor.ts",
+    "example": "node scripts/record-example.mjs",
     "gen:measurement-canon": "node --experimental-strip-types --import ./scripts/ts-loader.mjs apps/web/scripts/generate-measurement-canon.ts",
     "gen:ledger-canon": "node --experimental-strip-types --import ./scripts/ts-loader.mjs apps/web/scripts/generate-ledger-canon.ts",
     "gen:attribution-canon": "node --experimental-strip-types --import ./scripts/ts-loader.mjs apps/web/scripts/generate-attribution-canon.ts",

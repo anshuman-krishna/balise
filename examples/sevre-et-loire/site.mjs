@@ -1,10 +1,11 @@
 // the site of a metropolis that does not exist, to measure without bothering
-// anyone. three pages, one of which gets heavier in its second version.
+// anyone. three pages: one that is always the same, one that gets heavier in the
+// second version, and the news, which open with one of three pictures by chance.
 //
 //   node examples/sevre-et-loire/site.mjs [--port 3201] [--version 1]
 //
-// everything it serves is generated from fixed seeds, so the same version sends
-// the same bytes every time.
+// everything else is generated from fixed seeds, so the same version sends the
+// same bytes every time.
 
 import { createServer } from 'node:http';
 import { parseArgs } from 'node:util';
@@ -110,6 +111,8 @@ document.querySelector('footer').dataset.lignes = lignes.length;`;
 const text = (type, body) => [`text/${type}; charset=utf-8`, body];
 const html = (title, body) => text('html', page(title, body));
 
+const FRONT_PICTURES = [picture(10, 640, 360), picture(13, 610, 343), picture(14, 660, 371)];
+
 const pages = {
   '/': html('Accueil', `<img src="/img/bandeau.png" alt="Les quais de Sèvre">\n${list(1, 90)}`),
   '/demarches/acte-naissance': html(
@@ -126,7 +129,7 @@ ${list(2, 60)}
   '/actualites': html(
     'Actualités',
     `<p>Le nouveau pont ouvre le 14 septembre.</p>
-<img src="/img/pont.png" alt="Le pont vu du quai nord">
+<img src="/img/a-la-une.png" alt="Le pont vu du quai nord">
 ${list(3, 140)}
 <iframe src="${elsewhere}/carte" title="Carte du chantier" width="600" height="300"></iframe>
 <script src="${elsewhere}/mesure-audience.js"></script>`,
@@ -137,7 +140,7 @@ ${list(3, 140)}
   '/js/dates-toutes-langues.js': text('javascript', script(7, 184_000)),
   '/img/bandeau.png': ['image/png', picture(8, 520, 240)],
   '/img/exemple-acte.png': ['image/png', picture(9, 480, 300)],
-  '/img/pont.png': ['image/png', picture(10, 640, 360)],
+  '/img/a-la-une.png': () => ['image/png', FRONT_PICTURES[Math.floor(Math.random() * FRONT_PICTURES.length)]],
 };
 
 const thirdParty = {
@@ -152,7 +155,7 @@ const serve = (routes) => (request, response) => {
     response.writeHead(404, { 'content-type': 'text/plain' });
     return response.end('404');
   }
-  const [type, body] = route;
+  const [type, body] = typeof route === 'function' ? route() : route;
   response.writeHead(200, {
     'content-type': type,
     'content-length': Buffer.byteLength(body),

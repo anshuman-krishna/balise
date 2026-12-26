@@ -1,0 +1,34 @@
+# who says it, to whom, and what was promised. the documents take it from here
+version: 1
+# nobody here exists, and every document says so on its first page
+example: true
+supplier: Atelier Sextant
+buyer: Métropole de Sèvre-et-Loire
+tender: 2026-DSI-014
+contract: { reference: 2025-DSI-007, clause: 12.3 }
+hosting: { provider: Hébergeur de l'Ouest }
+
+commitments:
+  - id: accueil-poids
+    text: La page d'accueil ne dépasse pas 850 ko transférés.
+    page: accueil
+    metric: bytes
+    at_most: 850KB
+    signed_on: 2026-07-01
+  - id: acte-poids
+    text: La demande d'acte de naissance ne dépasse pas 1 Mo transféré.
+    page: acte-naissance
+    metric: bytes
+    at_most: 1MB
+    signed_on: 2026-07-01
+  # script time does not reproduce from one session to the next, so nothing settles this one
+  - id: acte-script
+    text: Les scripts de la demande d'acte de naissance s'exécutent en moins de 100 ms.
+    page: acte-naissance
+    metric: js_time_ms
+    at_most: 100ms
+    signed_on: 2026-07-01
+
+declaration:
+  entity: Métropole de Sèvre-et-Loire
+  contact: numerique@sevre-et-loire.example

@@ -15,6 +15,10 @@
       ],
       "env": [
         "BALISE_REQUIRE_BROWSER"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/examples/**"
       ]
     },
     "typecheck": {

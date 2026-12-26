@@ -1,0 +1,29 @@
+# the answers that site.mjs lets anyone check for themselves. the other criteria
+# have none, and the declaration lists them as not evaluated
+version: 1
+referential: rgesn@2024.2
+answers:
+  4.1: conforme
+  4.2: conforme
+  4.6: { status: non_applicable, justification: "Le site n'a ni vidéo, ni son, ni animation." }
+  4.8: conforme
+  4.13: { status: non_applicable, justification: "Le site n'envoie pas de notification." }
+
+  5.1: { status: non_conforme, justification: "Les photographies sont servies en PNG." }
+  5.3: { status: non_applicable, justification: "Le site n'a pas de vidéo." }
+  5.4: { status: non_applicable, justification: "Le site n'a pas de vidéo." }
+  5.5: { status: non_applicable, justification: "Le site n'a pas de vidéo." }
+  5.6: { status: non_applicable, justification: "Le site n'a pas de son." }
+
+  6.1: { status: partiellement_conforme, justification: "Chaque page a un poids maximum dans balise.yml. Seules les démarches ont une limite de requêtes." }
+  6.2: { status: partiellement_conforme, justification: "Feuilles de style, scripts et images sont gardés une heure, les pages non." }
+  6.3: { status: non_conforme, justification: "Le serveur ne compresse rien." }
+  6.6: { status: non_applicable, justification: "Le site ne demande aucun capteur." }
+
+  9.1: { status: non_applicable, justification: "Le service n'utilise aucun modèle." }
+  9.2: { status: non_applicable, justification: "Le service n'utilise aucun modèle." }
+  9.3: { status: non_applicable, justification: "Le service n'utilise aucun modèle." }
+  9.4: { status: non_applicable, justification: "Le service n'utilise aucun modèle." }
+  9.5: { status: non_applicable, justification: "Le service n'utilise aucun modèle." }
+  9.6: { status: non_applicable, justification: "Le service n'utilise aucun modèle." }
+  9.7: { status: non_applicable, justification: "Le service n'utilise aucun modèle." }

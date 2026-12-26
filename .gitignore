@@ -35,5 +35,6 @@ test-results/
 # notes and scratch work
 testing/
 
-# the register `balise` keeps when it runs in this repository
+# the register `balise` keeps when it runs in this repository. the example has one to show.
 .balise/
+!examples/sevre-et-loire/.balise/
