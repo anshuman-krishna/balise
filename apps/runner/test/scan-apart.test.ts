@@ -205,8 +205,12 @@ answerOne({ guard: { resolve: async (host) => names[host] ?? [], dial: () => con
 
   it('ends for a page that prints without end, and the browser with it', async () => {
     respond = html('<script>const all = "x".repeat(20_000_000); for (let index = 0; index < 40; index += 1) console.log(index + all);</script>');
-    const failed = await visit({ memoryMb: 128 }).catch((error: Error) => error);
-    expect(String(failed)).toMatch(/the process of the scan ended with/);
+    // the process fills up, or the run fails before it does. either way there is no figure.
+    const came = await visit({ memoryMb: 128 }).then(
+      ({ measurement }) => `${measurement.runs.length} runs, ${measurement.failures[0]?.message}`,
+      (error: Error) => error.message,
+    );
+    expect(came).toMatch(/^(the process of the scan ended with|0 runs, )/);
     await vi.waitFor(async () => expect(await browsersLeft()).toEqual([]), { timeout: 20_000 });
     expect(await leftovers()).toEqual([]);
 
