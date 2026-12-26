@@ -66,15 +66,16 @@ export function openFileRegister(folder: string): FileRegister {
       const appended = turn.then(async () => {
         await mkdir(folder, { recursive: true });
         return withLock(`${path}.lock`, async () => {
-          const entry = next(belongsTo(organizationId, await last()));
+          const entries = next(belongsTo(organizationId, await last()));
+          if (entries.length === 0) return entries;
           const file = await open(path, 'a');
           try {
-            await file.appendFile(`${JSON.stringify(entry)}\n`);
+            await file.appendFile(entries.map((entry) => `${JSON.stringify(entry)}\n`).join(''));
             await file.sync();
           } finally {
             await file.close();
           }
-          return entry;
+          return entries;
         });
       });
       turn = appended.catch(() => undefined);

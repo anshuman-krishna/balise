@@ -6,8 +6,8 @@ export type Position = Pick<LedgerEntry, 'sequence' | 'entryHash'>;
 /**
  * where a chain is kept. there is no update and no delete here to call.
  *
- * `extend` hands over the current head and stores what comes back, as one step:
- * two appends that both read the same head would fork the chain.
+ * `extend` hands over the place the chain ends at and stores what comes back, all
+ * of it, as one step: two appends that both read the same place would fork the chain.
  */
 export interface LedgerStore {
   head(organizationId: OrganizationId): Promise<LedgerEntry | undefined>;
@@ -15,8 +15,8 @@ export interface LedgerStore {
   read(organizationId: OrganizationId, fromSequence?: number): Promise<readonly LedgerEntry[]>;
   extend(
     organizationId: OrganizationId,
-    next: (head: Position | undefined) => LedgerEntry,
-  ): Promise<LedgerEntry>;
+    next: (head: Position | undefined) => readonly LedgerEntry[],
+  ): Promise<readonly LedgerEntry[]>;
 }
 
 export function createMemoryStore(): LedgerStore {
@@ -28,9 +28,9 @@ export function createMemoryStore(): LedgerStore {
     read: async (organizationId, fromSequence = 0) =>
       chain(organizationId).filter((entry) => entry.sequence >= fromSequence),
     extend: async (organizationId, next) => {
-      const entry = next(chain(organizationId).at(-1));
-      chains.set(organizationId, [...chain(organizationId), entry]);
-      return entry;
+      const entries = next(chain(organizationId).at(-1));
+      chains.set(organizationId, [...chain(organizationId), ...entries]);
+      return entries;
     },
   };
 }

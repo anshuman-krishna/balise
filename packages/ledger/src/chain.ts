@@ -8,7 +8,7 @@ import {
   type VerificationResult,
 } from '@balise/schemas';
 import { entryHashOf, payloadHashOf } from './hash.js';
-import type { LedgerStore } from './store.js';
+import type { LedgerStore, Position } from './store.js';
 
 export interface AppendOptions {
   /** injected so a record is reproducible in tests and in a rebuild. */
@@ -16,9 +16,9 @@ export interface AppendOptions {
 }
 
 /**
- * the only write. there is no update, no delete, no admin override and no
- * utility that repairs a chain: if the chain is broken, that fact is the
- * finding, and it is surfaced rather than fixed.
+ * the only way an entry is made. there is no update, no delete, no admin
+ * override and no utility that repairs a chain: if the chain is broken, that
+ * fact is the finding, and it is surfaced rather than fixed.
  */
 export async function append(
   store: LedgerStore,
@@ -28,7 +28,7 @@ export async function append(
   const now = options.now ?? (() => new Date());
   const payloadHash = payloadHashOf(input.payload);
 
-  return store.extend(input.organizationId, (head) => {
+  const [entry] = await store.extend(input.organizationId, (head) => {
     const withoutHash = {
       ...input,
       sequence: head === undefined ? 0 : head.sequence + 1,
@@ -36,8 +36,33 @@ export async function append(
       payloadHash,
       prevHash: head?.entryHash ?? GENESIS_PREV_HASH,
     };
-    return { ...withoutHash, entryHash: entryHashOf(withoutHash) };
+    return [{ ...withoutHash, entryHash: entryHashOf(withoutHash) }];
   });
+  return entry!;
+}
+
+export type Adoption = { status: 'added' } | { status: 'ends-elsewhere'; head: Position | undefined };
+
+/**
+ * takes over entries that were made in another copy of the chain, as they are:
+ * all of them, or none when this copy does not end where they go on.
+ */
+export async function adopt(
+  store: LedgerStore,
+  organizationId: OrganizationId,
+  entries: readonly LedgerEntry[],
+): Promise<Adoption> {
+  if (verifyEntries(entries, organizationId).status === 'broken') throw new Error('these entries are not a chain');
+  const [first] = entries;
+  if (first === undefined) return { status: 'added' };
+  let adoption: Adoption = { status: 'added' };
+  await store.extend(organizationId, (head) => {
+    const follows = first.prevHash === (head?.entryHash ?? GENESIS_PREV_HASH) && first.sequence === (head?.sequence ?? -1) + 1;
+    if (follows) return entries;
+    adoption = { status: 'ends-elsewhere', head };
+    return [];
+  });
+  return adoption;
 }
 
 /**

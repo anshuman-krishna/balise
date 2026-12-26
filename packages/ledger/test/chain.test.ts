@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GENESIS_PREV_HASH, type LedgerEntry, type OrganizationId } from '@balise/schemas';
-import { append, findByHash, verify, verifyEntries } from '../src/chain.js';
+import { adopt, append, findByHash, verify, verifyEntries } from '../src/chain.js';
 import { createMemoryStore, type LedgerStore } from '../src/store.js';
 
 const ORG = 'org_sextant' as OrganizationId;
@@ -84,6 +84,40 @@ describe('append', () => {
     const entries = await store.read(ORG);
     expect(entries[0]).toEqual(original);
     expect((await verify(store, ORG)).status).toBe('intact');
+  });
+});
+
+describe('adopt', () => {
+  it('takes over what another copy recorded since, entry for entry', async () => {
+    const [there, here] = [createMemoryStore(), createMemoryStore()];
+    const entries = await chainOf(there, 5);
+    expect(await adopt(here, ORG, entries.slice(0, 2))).toEqual({ status: 'added' });
+    expect(await adopt(here, ORG, entries.slice(2))).toEqual({ status: 'added' });
+    expect(await adopt(here, ORG, [])).toEqual({ status: 'added' });
+    expect(await here.read(ORG)).toEqual(entries);
+  });
+
+  it('takes none of them when they do not go on from where this copy ends, and says where that is', async () => {
+    const [there, here, other] = [createMemoryStore(), createMemoryStore(), createMemoryStore()];
+    const entries = await chainOf(there, 4);
+    const others = await chainOf(other, 4);
+    expect(await adopt(here, ORG, entries.slice(1))).toEqual({ status: 'ends-elsewhere', head: undefined });
+    await adopt(here, ORG, entries.slice(0, 2));
+    for (const some of [entries, entries.slice(1), entries.slice(3), others, others.slice(2)]) {
+      expect(await adopt(here, ORG, some)).toEqual({ status: 'ends-elsewhere', head: entries[1] });
+    }
+    expect(await here.read(ORG)).toEqual(entries.slice(0, 2));
+  });
+
+  it('refuses entries that do not verify among themselves', async () => {
+    const [there, here] = [createMemoryStore(), createMemoryStore()];
+    const entries = await chainOf(there, 3);
+    const altered = { ...entries[1]!, payload: { transferredBytes: 612_000 } };
+    for (const some of [[entries[0]!, altered, entries[2]!], [entries[0]!, entries[2]!]]) {
+      await expect(adopt(here, ORG, some)).rejects.toThrow('not a chain');
+    }
+    await expect(adopt(here, OTHER, entries)).rejects.toThrow('not a chain');
+    expect(await here.read(ORG)).toEqual([]);
   });
 });
 

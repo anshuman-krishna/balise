@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OrganizationId } from '@balise/schemas';
-import { append, verify } from '../src/chain.js';
+import { adopt, append, verify } from '../src/chain.js';
 import { openFileRegister, RegisterDamaged } from '../src/file-store.js';
 import { sha256 } from '../src/hash.js';
 
@@ -50,6 +50,20 @@ describe('openFileRegister', () => {
     );
     expect(await verify(one, ORG)).toMatchObject({ status: 'intact', checkedCount: 40 });
     expect(await readdir(folder)).toEqual(['register.ndjson']);
+  });
+
+  it('takes over all the entries of one copy, or all those of the other', async () => {
+    const copies = await Promise.all(
+      ['a', 'b'].map(async (name) => {
+        const copy = openFileRegister(join(folder, name));
+        for (let index = 0; index < 20; index += 1) await append(copy, run(`${name}_${index}`));
+        return copy.read(ORG);
+      }),
+    );
+    const adopted = await Promise.all(copies.map((entries) => adopt(openFileRegister(folder), ORG, entries)));
+    const first = adopted.findIndex(({ status }) => status === 'added');
+    expect(adopted[1 - first]).toEqual({ status: 'ends-elsewhere', head: copies[first]!.at(-1) });
+    expect(await openFileRegister(folder).read(ORG)).toEqual(copies[first]);
   });
 
   it('waits while the register is busy, and gives up on a lock nobody lets go of', async () => {
