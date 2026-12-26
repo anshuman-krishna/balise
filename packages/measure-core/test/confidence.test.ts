@@ -2,97 +2,55 @@ import { describe, expect, it } from 'vitest';
 import type { AggregatedMetric, NoiseFloor } from '@balise/schemas';
 import { gradeConfidence } from '../src/confidence.js';
 
-function established(): NoiseFloor {
-  return {
-    metricId: 'transferred_bytes',
-    unit: 'bytes',
-    status: 'established',
-    value: 7_200,
-    sampleCount: 24,
-    scalingFactor: 1.2,
-  };
-}
+const floor = (value: number): NoiseFloor => ({
+  ...{ status: 'established', metricId: 'transferred_bytes', unit: 'bytes' },
+  ...{ value, sampleCount: 20 },
+});
+const NO_FLOOR: NoiseFloor = { status: 'insufficient-history', metricId: 'transferred_bytes', sampleCount: 9, requiredCount: 10 };
 
-function unestablished(sampleCount = 11): NoiseFloor {
-  return {
-    metricId: 'transferred_bytes',
-    status: 'insufficient-history',
-    sampleCount,
-    requiredCount: 20,
-  };
-}
+/** a thousand kilobytes, and runs that lie this many apart. */
+const metric = (spread: number, more: Partial<AggregatedMetric> = {}): AggregatedMetric => ({
+  ...{ metricId: 'transferred_bytes', unit: 'bytes', median: 1_000_000, mad: 0 },
+  ...{ min: 1_000_000, max: 1_000_000 + spread * 1_000, sampleCount: 5 },
+  ...more,
+});
 
-function metric(overrides: Partial<AggregatedMetric> = {}): AggregatedMetric {
-  return {
-    metricId: 'transferred_bytes',
-    unit: 'bytes',
-    median: 1_258_000,
-    mad: 6_000,
-    min: 1_250_000,
-    max: 1_266_000,
-    sampleCount: 5,
-    ...overrides,
-  };
-}
+const grade = (one: AggregatedMetric, noiseFloor: NoiseFloor | null, fingerprintStable = true) =>
+  gradeConfidence(one, { fingerprintStable, noiseFloor });
 
 describe('gradeConfidence', () => {
-  // METHODOLOGY.md section 7: below the minimum history there is no floor, and
-  // everything on that scenario is low confidence. the version of this that
-  // graded on dispersion alone called eleven weeks of a hospital's home page
-  // high confidence while the same scenario could not say whether anything on
-  // it had changed.
-  it('is low on a scenario whose floor is not established, however tight the runs', () => {
-    expect(gradeConfidence(metric({ mad: 0 }), { fingerprintStable: true, noiseFloor: unestablished() })).toBe(
-      'low',
-    );
+  it('says how far another session could lie: within 5% is high, within 15% medium', () => {
+    expect(grade(metric(50), floor(0))).toBe('high');
+    expect(grade(metric(51), floor(0))).toBe('medium');
+    expect(grade(metric(150), floor(0))).toBe('medium');
+    expect(grade(metric(151), floor(0))).toBe('low');
   });
 
-  it('is low with no floor at all, which is a scenario with no history', () => {
-    expect(gradeConfidence(metric({ mad: 0 }), { fingerprintStable: true, noiseFloor: null })).toBe('low');
+  it('goes by the earlier sessions where they strayed further than this one', () => {
+    expect(grade(metric(0), floor(50_000))).toBe('high');
+    expect(grade(metric(0), floor(120_000))).toBe('medium');
+    expect(grade(metric(0), floor(400_000))).toBe('low');
   });
 
-  it('grades a tight five-run aggregate on a stable fingerprint as high', () => {
-    expect(gradeConfidence(metric(), { fingerprintStable: true, noiseFloor: established() })).toBe('high');
+  // runs that agree say nothing about another day. a page with a week of
+  // history was once graded high while nobody could tell whether it had changed.
+  it('is low without a floor, however well the runs agree', () => {
+    expect(grade(metric(0), NO_FLOOR)).toBe('low');
+    expect(grade(metric(0), null)).toBe('low');
   });
 
-  it('is never high on an unstable fingerprint, regardless of dispersion', () => {
-    expect(gradeConfidence(metric({ mad: 0 }), { fingerprintStable: false, noiseFloor: established() })).toBe('low');
+  it('is low when the environment moved between the runs', () => {
+    expect(grade(metric(0), floor(0), false)).toBe('low');
   });
 
-  it('is low below three runs', () => {
-    expect(gradeConfidence(metric({ sampleCount: 2, mad: 0 }), { fingerprintStable: true, noiseFloor: established() })).toBe(
-      'low',
-    );
+  it('takes three runs for any grade, and five for the best', () => {
+    expect(grade(metric(0, { sampleCount: 2 }), floor(0))).toBe('low');
+    expect(grade(metric(0, { sampleCount: 4 }), floor(0))).toBe('medium');
   });
 
-  it('caps at medium below five runs even when dispersion is tight', () => {
-    expect(gradeConfidence(metric({ sampleCount: 4, mad: 0 }), { fingerprintStable: true, noiseFloor: established() })).toBe(
-      'medium',
-    );
-  });
-
-  it('degrades to medium on moderate dispersion', () => {
-    // relative mad 0.10: above the high bar, inside the medium bar
-    expect(
-      gradeConfidence(metric({ median: 100, mad: 10 }), { fingerprintStable: true, noiseFloor: established() }),
-    ).toBe('medium');
-  });
-
-  it('degrades to low on wide dispersion', () => {
-    expect(
-      gradeConfidence(metric({ median: 100, mad: 20 }), { fingerprintStable: true, noiseFloor: established() }),
-    ).toBe('low');
-  });
-
-  it('treats a zero median with zero dispersion as perfectly stable', () => {
-    expect(
-      gradeConfidence(metric({ median: 0, mad: 0 }), { fingerprintStable: true, noiseFloor: established() }),
-    ).toBe('high');
-  });
-
-  it('treats a zero median with any dispersion as low', () => {
-    expect(
-      gradeConfidence(metric({ median: 0, mad: 1 }), { fingerprintStable: true, noiseFloor: established() }),
-    ).toBe('low');
+  it('takes nothing for certain only while it never moves', () => {
+    const nothing = { median: 0, min: 0, max: 0 };
+    expect(grade(metric(0, nothing), floor(0))).toBe('high');
+    expect(grade(metric(0, { ...nothing, max: 1 }), floor(0))).toBe('low');
   });
 });

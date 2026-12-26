@@ -1,6 +1,6 @@
 # Balise measurement methodology
 
-**Version 1.0-draft. Not yet in force.**
+**Version 1.0-draft.2. A draft: nobody outside has reviewed it yet.**
 
 This document is the public measurement contract. It states exactly how a figure
 produced by Balise was arrived at, so that a buyer can check the claim without
@@ -11,13 +11,11 @@ It is versioned. Every stored measurement records the methodology version it was
 taken under, and a historical report regenerated later says what it said at the
 time. Changing anything in this document is a breaking change: it requires a new
 version, an ADR, and a migration note explaining how existing data relates to the
-new method.
+new method. Section 13 lists the versions.
 
-**This draft is not signed off.** The parameters below are the ones the runner
-implements today. Section 12 lists every one that is a decision rather than a
-consequence, and none of them are settled until that section is empty. Until then
-no measurement taken by Balise should be presented as evidence under "methodology
-v1.0".
+What is written here is what the tool does today. Section 12 says why the numbers
+are what they are, and what is still open. While this is a draft, no measurement
+taken by Balise should be presented as evidence under "methodology 1.0".
 
 ---
 
@@ -126,7 +124,7 @@ maintains no corpus of its own and states no position against one.
 Three rules govern how findings degrade:
 
 **A finding coverage could not see is withheld, not zeroed.** Coverage is off by
-default on a measured run (open decision 14), so on most runs the unexecuted-byte
+default on a measured run (section 12), so on most runs the unexecuted-byte
 findings are reported as not measured, with the number of files they would have
 covered. Reporting zero unused bytes would be a claim; withholding is what
 happened.
@@ -140,7 +138,7 @@ than as the whole.
 of the page and saying so is arithmetic. The minimum is 50 KB.
 
 The thresholds that decide whether a share is raised at all, and whether it is
-raised as a caution or as a breach, are provisional: see open decision 15.
+raised as a caution or as a breach, are provisional: see section 12.
 
 ### 1.3 What earlier records got wrong
 
@@ -289,23 +287,38 @@ formatting applied at the point of display, never to the stored figure.
 
 ## 7. The noise floor
 
-The noise floor is the dispersion below which a difference is not a change. It
-is computed **per metric, per scenario**, from that scenario's own measurement
-history:
+The noise floor is how far a figure moves while nobody touches the page. A
+difference that stays within it is not a change. It is computed **per metric, per
+scenario**, from that scenario's own sessions:
 
 ```
-noise floor = scaling factor x median(historical MADs)
-scaling factor = 1.2
-minimum history = 20 prior aggregations
+spread of a session = its heaviest run - its lightest run
+noise floor         = the spread that three of the last sessions in four stayed within
+the last sessions   = the last 20 in the same environment, and 10 at least
 ```
 
-It is not a fixed percentage of the value, and it is not chosen by hand. It is
-derived from how much that scenario actually varies, measured.
+It is not a percentage, and there is nothing in it to set.
 
-**With fewer than 20 historical aggregations there is no floor.** Everything on
-that scenario is low confidence, no delta receives a verdict, and no budget can
-fail on it. Budgets activate once the floor is established. This is the honest
-degradation: without a floor there is nothing to say.
+The spread is used here and not the deviation of section 6, because a median
+absolute deviation does not see what fewer than half of the runs do. A page that
+shows one of three pictures, or a video to one visitor in four, has sessions whose
+runs nearly all agree, and the median still moves from one to the next by the size
+of the picture. Section 11.2 has what that does to a rule built on deviations.
+
+**With fewer than 10 sessions there is no floor.** Everything on that scenario is
+low confidence, no delta receives a verdict, and no budget can fail on it. Budgets
+activate once the floor is established. This is the honest degradation: without a
+floor there is nothing to say.
+
+**A floor can be zero.** A page that is served the same every time has nothing that
+could hide a change, so one byte is a change on it.
+
+**What moves between sessions is not in it.** A machine that is slower today makes
+every run of a session slower, and their spread does not show it. A floor made of
+the differences between sessions would, and it would count every real change as
+noise until the sessions before it have left the window. A metric that moves
+between sessions while nobody touches the page fails the test of section 11, and
+gets no verdict at all.
 
 ## 8. What counts as a change
 
@@ -323,28 +336,26 @@ A delta below the floor is reported as no significant change even when its sign
 looks favourable, and even when a nicer chart would result from saying
 otherwise.
 
-Comparing two runs with different environment fingerprints is not permitted
-without an explicit, user-acknowledged flag, which is recorded in the ledger.
+Two sessions with different environment fingerprints are not compared.
 
 ## 9. Confidence
 
-Every figure but script time (section 11.1) carries a confidence grade, derived
-from dispersion, sample count and fingerprint stability:
+Every figure but script time (section 11.1) carries a grade. It says how far from
+the figure another session could lie. That is taken from the wider of two spreads,
+the session's own and the noise floor, as a share of the median:
 
 | Grade | Condition |
 | --- | --- |
-| **Low** | Fingerprints differed between runs, or the scenario has no established noise floor, or fewer than 3 runs, or MAD above 15% of the median |
-| **Medium** | MAD at or below 15% of the median |
-| **High** | At least 5 runs and MAD at or below 5% of the median |
+| **High** | up to 5%, from at least 5 runs |
+| **Medium** | up to 15% |
+| **Low** | beyond 15%, or no established noise floor, or fewer than 3 runs, or fingerprints that differ between runs |
 
-A median of zero with any dispersion is unstable by definition and grades low; a
-median of zero with no dispersion is perfectly stable.
+A median of zero is graded high only while nothing moves: any spread around zero is
+infinitely wide.
 
-The floor condition is section 7's rule, stated here because it belongs in this
-table. Dispersion says how repeatable five runs were; the floor says whether a
-change on that scenario could be detected at all. Five tight runs on a scenario
-with eleven aggregations of history are repeatable and undetectable, and calling
-that high confidence would say we know something we do not.
+Without a floor nothing is known about another session. Five tight runs on a page
+with one week of history repeat well, and nobody can say what the page does next
+week. Calling that high confidence would say we know something we do not.
 
 Low confidence is shown wherever the figure is shown. It is never omitted to
 save space.
@@ -370,17 +381,15 @@ Rules:
   hosting.** See section 10.1. Every model still runs, and every model's output
   is still shown; what this rule governs is which outputs share one axis.
 - Each model declares its assumptions **as data**. Those assumptions are
-  rendered wherever that model's output appears, including in PDFs and in the
-  embeddable badge. An assumption that is not in that list is an assumption we
-  are hiding.
+  rendered wherever that model's output appears. An assumption that is not in that
+  list is an assumption we are hiding.
 - Grid intensity materially changes results, and France's grid is unusually low
-  carbon. Where real visitor geography exists it is used; otherwise a declared
-  default is used and the assumption is stated on the face of every report.
-  A default must never silently flatter a French customer or silently penalise
-  an international one.
-- Green hosting is checked against the Green Web Foundation dataset. The result
-  and the date of the check are both recorded: a hosting claim without a date is
-  worthless eight months later in an audit.
+  carbon. A supplier who knows where the visitors are names the grid in
+  `dossier.yml`, with its source. Otherwise 56 gCO2e/kWh is used, for France, and
+  the estimate says that this is the default. Section 12 has where it comes from.
+- Green hosting is credited only where the supplier declares it with a source and
+  the date it was checked on. A hosting claim without a date is worthless eight
+  months later in an audit.
 - Where a model includes embodied emissions, that is stated. Where it does not,
   that is stated too.
 
@@ -535,115 +544,128 @@ The laptop was shared with other work both times, and how much was not recorded.
 said it had, then seventeen. The five other metrics gave the same figures both
 times, on a page that serves the same bytes to every request.
 
-Until that is settled `js_execution_ms` is reported with the spread of its runs
-and nothing else: it gets no confidence grade and no verdict, and a limit or an
+The verdicts in this table come from the rule of version 1.0-draft (section 13).
+The test has yet to be run again under the one of section 7.
+
+Until script time reproduces, `js_execution_ms` is reported with the spread of its
+runs and nothing else: it gets no confidence grade and no verdict, and a limit or an
 engagement on it is shown as not settled, neither held nor exceeded.
 
-### 11.2 What the factor costs
+### 11.2 What the rule costs
 
 `pnpm study:floor` runs the rule of section 7 on pages nobody changed, with
-invented noise. It assumes that runs are independent, that nothing moves between
-two sessions, and that a page has the least history that gives it a floor. The
-rates depend on the shape of the noise and not on its size. Each is over 10,000
-comparisons.
+invented noise, next to rules that were in use or were considered. Runs are
+independent there and nothing moves between two sessions. The rates depend on how
+a page moves and not on how far, because every rule here grows with the noise.
+Each is over 5,000 comparisons, for a page with ten sessions behind it, the least
+that gives it a floor.
 
-| Factor | 1.2 | 1.5 | 2 | 2.5 | 3 | 4 | 5 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Called a change, 5 runs, normal noise | 42.3% | 32.0% | 18.9% | 10.9% | 5.9% | 1.5% | 0.4% |
-| Called a change, 9 runs, normal noise | 22.6% | 12.9% | 4.6% | 1.4% | 0.4% | 0.0% | 0.0% |
-| Called a change, 5 runs, one run in seven slowed | 41.5% | 31.2% | 19.0% | 11.3% | 6.8% | 2.8% | 1.2% |
-| Growth seen 8 times in 10, 5 runs straying by 3% | 3.8% | 4.2% | 5.0% | 5.8% | 6.6% | 8.2% | 9.8% |
+How often two sessions of an unchanged page are called a change:
 
-**At the factor in use, 1.2, the rule calls 42% of unchanged comparisons a
-change** for any metric that varies between runs. Byte counts escape it only when
-a page is served identically each time. A higher factor buys fewer false changes
-with real ones: the last row is the growth that starts to be seen.
+| What the page does | 1.2 x MAD, 5 runs | 5 x MAD, 5 runs | **in use, 3 runs** | **in use, 5 runs** | **in use, 9 runs** |
+| --- | --- | --- | --- | --- | --- |
+| normal noise | 43.3% | 0.7% | 3.0% | 0.1% | 0.0% |
+| one run in seven is slowed | 42.0% | 1.6% | 3.5% | 0.3% | 0.0% |
+| one picture of three | 52.7% | 41.2% | 1.6% | 0.0% | 0.0% |
+| more for one visit in four | 18.4% | 18.4% | 0.5% | 0.0% | 0.0% |
+| more for one visit in seven | 4.6% | 4.6% | 2.9% | 0.2% | 0.0% |
 
-The factor alone does not rescue script time. The same command on a register of
-three unchanged pages, 22 sessions each, taken on the laptop of section 11.1
-while other work ran on it, gives between 67% and 73% at 1.2 and still 30% to 38%
-at 5. A floor taken from the spread between sessions instead of the spread inside
-them gives 62% to 67%, and 24% to 37%. The medians themselves strayed from 25 to
-57 ms on one page. What a machine that does nothing else would give has not been
-measured.
+**With five runs, fewer than one unchanged comparison in a hundred is called a
+change. With three, fewer than one in twenty.** With twenty sessions behind the
+page the highest rates are 0.2% with five runs and 4.2% with three. A test holds
+the rule to the two limits.
 
-## 12. Open decisions
+The price is what goes unseen. Where the noise is 3% of the page, this is the
+growth that is called a regression 8 times in 10, with five runs:
 
-Every item here is a decision rather than a consequence, and none of them are
-settled. This section must be empty before version 1.0 is in force. Eighteen
-open.
+| What the page does | 1.2 x MAD | 5 x MAD | **in use** |
+| --- | --- | --- | --- |
+| normal noise | 3.8% | 10.1% | 10.7% |
+| one run in seven is slowed | 4.6% | 12.7% | 19.6% |
+| one picture of three | 3.0% | 7.5% | 9.0% |
+| more for one visit in four, or in seven | 0.0% | 0.0% | 3.0% |
 
-1. **Noise floor scaling factor**, currently 1.2. It sets how large a change has
-   to be before the product will call it one. Too low produces false regressions
-   and destroys trust in the check; too high hides real ones. Section 11.2 has
-   the figures for this decision, simulated and measured.
-2. **Minimum history for a floor**, currently 20 aggregations. This is how long
-   a new customer waits before budgets can fail.
-3. **Throttle profile parameters**, the whole table in section 4. Only the
-   `mobile-4g` line has any external basis. Once in force, changing a number
-   here invalidates every historical comparison.
-4. **Confidence thresholds**, currently 5% and 15% relative MAD.
-5. **Default run count**, currently 5, and the floor of 3.
-6. **`dom_node_count` reads at network idle**, not at load.
-7. **Transferred bytes counts response headers** alongside the encoded body.
-8. **An address without a readable host counts as first party.** The runner
-   records none, since what has no host never crossed the wire (section 1). A
-   capture from elsewhere may hold one.
-9. **The default grid intensity** used when no visitor geography exists.
-10. **The default reference model**, currently SWD v4, and whether a customer may
-    change it, and whether that change is written to the ledger.
-11. **Raw capture retention**, which must be at least the life of any contract
-    that references it.
-12. **Whether a floor has an absolute minimum per metric.** It does not today.
-    The floor is derived from measured dispersion, so a metric that barely
-    varies gets a floor near zero, and then any jitter clears it and is reported
-    as a change. `js_execution_ms` on a light page is the likely case. A minimum
-    per metric would fix it and would also be a number chosen by hand, which is
-    what section 7 exists to avoid. The reproducibility test of section 11.1
-    fails on this metric for this reason. The behaviour is pinned by a
-    characterisation test in `measure-core` so that a decision here is a
-    deliberate one.
-13. **Publication language.** This document is maintained in English in the
-    repository. The version published at `balise.fr/methodologie`, which is what
-    a public buyer reads, must be French.
-14. **Whether coverage is captured on a measured run.** V8's precise coverage
-    instruments execution, so it moves `js_execution_ms`; the size of that
-    movement has not been measured. The runner therefore leaves coverage off by
-    default and records `coverageEnabled` in the environment fingerprint, which
-    means a run with it and a run without it are never compared (invariant 3).
-    The decision is whether to turn it on for every run and accept an
-    instrumented script-execution figure, leave it off and lose the resource
-    inventory's coverage column, or take it on a separate pass that is not the
-    measured one. On the fixture page that runs scripts, 28 alternated pairs of
-    loads gave 22.9 ms (MAD 4.1) without coverage and 25.5 ms (MAD 5.9) with it:
-    a difference smaller than the spread. A heavier page has not been tried.
-15. **The finding thresholds.** A finding is raised as a caution at 40% of a
-    type's covered decoded bytes unexecuted, 20% of the page in third parties,
-    50% in images, 10% in fonts, 15% in one response, or the 50th percentile of
-    EcoIndex's published distribution; each rises to a breach at 60%, 35%, 65%,
-    20%, 25% and the 75th percentile respectively. Nothing is raised below 50 KB. These
-    decide what a public surface calls a problem on a service whose owner never
-    asked to be measured, which makes them a methodology decision rather than an
-    engineering one. They are held in one place, `PROVISIONAL_FINDING_THRESHOLDS`
-    in `measure-core`, and a caller may supply its own.
-16. **What a comparison surface is allowed to compare.** Section 10.2 sets the
-    rules; two of the numbers in them are ours. A declaration is treated as
-    expired past 365 days, which is the referential's annual republication rule
-    and not a choice, but the 270 days at which it is flagged as due is a choice.
-    And a rank is taken on transferred page weight, which is one metric standing
-    in for a page's cost. Ordering on the reference model's estimate, on the
-    EcoIndex score, or on nothing at all are the alternatives, and each says
-    something different about what an index is for.
-17. **The contractual thresholds themselves**, and the wording each engagement
-    carries into the annexe. Section 10.3 makes the arithmetic one computation;
-    the numbers it computes over are signed by a supplier. One of them is
-    flagged in the code: "Poids médian des 10 pages principales" binds the
-    service median over fourteen scenarios, so the wording says ten and the
-    basis is fourteen. Changing the wording of a commitment a buyer reads is a
-    decision for the maintainer, so the mismatch is carried and flagged rather
-    than quietly corrected.
-18. **Whether the floor also has to cover the spread between sessions.** It is
-    built from the spread inside one session, so it does not see a machine that
-    is slower today than yesterday. Section 11.2 measures both. Neither passes on
-    a machine shared with other work, so the decision goes together with what the
-    pinned environment is allowed to share.
+More runs do not lower it, because the spread of a session grows with its runs.
+What lowers it is a page that serves everybody the same.
+
+The rule does not rescue script time. The same command on a register of three
+unchanged pages, 22 sessions each, taken on the laptop of section 11.1 while other
+work ran on it, calls 67% to 73% of the pairs a change at 1.2 x MAD, 30% to 38% at
+5 x MAD, and 26% to 32% with the rule in use. The medians themselves strayed from
+25 to 57 ms on one page. The other five metrics were the same in every session.
+What a machine that does nothing else would give has not been measured.
+
+## 12. What is open, and what was decided
+
+### 12.1 Open
+
+- **Nobody outside has read this document** and said what is wrong with it. Until
+  someone has, it is a draft, and every document Balise prints says so.
+- **There is no pinned container yet.** No image is published, so every session is
+  taken outside one, is marked for it, and is not audit evidence (section 3).
+- **Script time does not reproduce** (section 11.1).
+- **There is no French text.** This document is kept in English in the repository.
+  What a public buyer reads has to be in French.
+- **The finding thresholds** (section 1.2). A finding is raised as a caution at 40%
+  of a type's covered decoded bytes unexecuted, 20% of the page in third parties,
+  50% in images, 10% in fonts, 15% in one response, or the 50th percentile of
+  EcoIndex's published distribution. Each rises to a breach at 60%, 35%, 65%, 20%,
+  25% and the 75th percentile respectively, and nothing is raised below 50 KB. They
+  decide what is called a problem on a service whose owner may never have asked to
+  be measured. They are held in `PROVISIONAL_FINDING_THRESHOLDS` in
+  `measure-core`, and a caller may supply its own.
+- **What a comparison between services may be made on** (section 10.2). A rank is
+  taken on transferred page weight, which is one metric standing in for a page's
+  cost. The reference model's estimate, the EcoIndex score, or no rank at all are
+  the alternatives.
+
+### 12.2 Decided
+
+The numbers are those the questions had while they were open.
+
+| | Question | Answer | Reasons |
+| --- | --- | --- | --- |
+| 1 | How large a noise floor is | The rule of section 7, without a factor | [0019](DECISIONS/0019-the-noise-floor-is-the-spread-of-the-last-sessions.md) |
+| 2 | How much history it takes | 10 sessions, of the last 20 | 0019 |
+| 12 | Whether it has a minimum | No. Zero is a floor | 0019 |
+| 18 | Whether it covers what moves between sessions | No. Such a metric gets no verdict | 0019 |
+| 4 | Where the grades change | At 5% and 15% of the median | [0020](DECISIONS/0020-a-grade-says-how-far-another-session-could-lie.md) |
+| 3 | The numbers of the profiles | Those of section 4. Other numbers are another profile, with a name of its own | [0021](DECISIONS/0021-the-parameters-of-the-method-stand.md) |
+| 5 | How many runs make a session | 5, and never fewer than 3 | 0021 |
+| 6 | When DOM nodes are counted | At network idle | 0021 |
+| 7 | Whether response headers are transferred bytes | Yes, they cross the wire | 0021 |
+| 8 | Whose an address without a readable host is | The service's own. The runner records none | 0021 |
+| 9 | The default grid intensity | 56 gCO2e/kWh for France, the average co2.js carried in 2024 | 0021 |
+| 10 | The default reference model | SWD 4.0. `balise.yml` can name another, and every document carries that file | 0021 |
+| 11 | How long captures are kept | The tool deletes none | 0021 |
+| 14 | Whether coverage is captured on a measured run | No. The fingerprint sets apart a session that has it | 0021 |
+| 17 | The thresholds and the wording of commitments | The supplier's, in `dossier.yml` | 0021 |
+
+On 14: V8's precise coverage instruments execution, so it can move script time. On
+the fixture page that runs scripts, 28 alternated pairs of loads gave 22.9 ms (MAD
+4.1) without coverage and 25.5 ms (MAD 5.9) with it, a difference smaller than the
+spread. A heavier page has not been tried.
+
+## 13. Versions
+
+**1.0-draft.2**, 26 December 2026.
+
+- Section 7: the noise floor is a spread, no longer 1.2 times the median of past
+  MADs, and takes 10 sessions instead of 20.
+- Section 9: grades go by the wider of a session's spread and the floor, no longer
+  by the MAD of its runs.
+- Section 1: what a page makes itself (`blob:`) is not counted.
+- Section 12: fifteen of the eighteen questions are answered. No number in use
+  changed by that.
+
+*Existing registers.* Runs and captures are what a register keeps, and they are as
+they were. Floors, grades and verdicts are worked out when it is read, so with this
+version they follow the new rules, also for sessions recorded under 1.0-draft.
+Verdicts can turn from a change into none, and grades can fall. A session whose
+page made files of its own counts them as requests, so on such a page the first
+session after the update can show fewer.
+
+*Existing documents.* They keep what they say. The tool checks their evidence as
+before, and names the template that drew them when it is no longer its own.
+
+**1.0-draft**, up to 25 December 2026. Section 1.3 lists what its records got wrong.

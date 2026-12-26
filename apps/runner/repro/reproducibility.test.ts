@@ -9,6 +9,7 @@ import {
   getAggregatedMetric,
   gradeConfidence,
   median,
+  NOISE_FLOOR_WINDOW,
   NOT_REPRODUCIBLE,
 } from '@balise/measure-core';
 import { measure } from '../src/measure.js';
@@ -25,8 +26,8 @@ import { startFixtureSite, type FixtureSite } from '../test/fixture-site.js';
  * assertions are not loosened.
  */
 
-// twenty aggregations establish the floor, and one more serves as the baseline.
-const SESSIONS = 21;
+// what a floor is made of at most, and one more to serve as the baseline.
+const SESSIONS = NOISE_FLOOR_WINDOW + 1;
 
 // what does not pass is expected to fail below, so the suite turns red the day
 // it does, and the list has to be corrected.

@@ -76,7 +76,7 @@ export const documents = {
     title: 'Before reading',
     example: 'This document is an example. {supplier}, {buyer} and the service it describes do not exist.',
     draft:
-      'The measurement methodology is a draft (version {version}) and is not in force. The decisions it leaves open that weigh on these figures are listed at the end of this document.',
+      'The measurement methodology is a draft (version {version}). Nobody outside has reviewed it yet, and it is not in force.',
     unpinned: {
       one: '{count} of the {all} sessions quoted here was made outside the pinned container. It is good to work with, and is not audit evidence (methodology, section 3).',
       other:
@@ -159,7 +159,7 @@ export const documents = {
     noNoise: 'No noise floor is established, so what noise moves here is not known.',
     aside: '{model} scores this page {score} out of 100, grade {grade}, on its own scale.',
     basis: 'Electricity at {grid} gCO2e/kWh ({zone}, {source}). {hosting}',
-    defaultGrid: 'default value, provisional',
+    defaultGrid: 'the default of this tool',
     declaredGrid: 'declared by {supplier}, source: {source}',
     hosted: 'Hosting at {provider}, declared renewable by {supplier}, source: {source}, checked on {date}.',
     unhosted: 'Hosting not checked: no credit given.',
@@ -285,11 +285,11 @@ export const documents = {
     points: {
       runs: 'Each page is loaded several times in a row, each time in a new browser context. The value kept is the median, and every run of a session is kept with it.',
       floor:
-        'The noise floor is {factor} times the median spread of the earlier sessions of the same page in the same environment, {history} at least. A difference within it is not reported as a change.',
+        'The noise floor is how far a figure moves while nobody touches the page: the spread, from the lightest run to the heaviest, that three of its last {window} sessions in four stayed within. It takes {history} sessions. A difference within it is not reported as a change.',
       confidence:
-        'Confidence is high from five runs with a spread of at most {high}, medium up to {medium}, low beyond, and low as long as there is no noise floor. A metric that does not reproduce gets no grade.',
-      icons:
-        'The transferred bytes are those that arrived, headers included. An icon whose address ends in /favicon.ico is not counted.',
+        'Confidence says how far from the figure another session could lie: the wider of the session’s own spread and the noise floor. It is high up to {high} and from five runs, medium up to {medium}, low beyond, and low as long as there is no noise floor. A metric that does not reproduce gets no grade.',
+      counted:
+        'The transferred bytes are those that arrived, headers included. An icon whose address ends in /favicon.ico is not counted. The DOM nodes are counted once the network is idle.',
     },
     environmentTitle: 'Environment',
     environment: {
@@ -315,27 +315,6 @@ export const documents = {
     },
     modelsTitle: 'Models behind the estimates',
     models: { inBand: 'in the range', reference: 'in the range, reference model', aside: 'reported apart' },
-  },
-  decisions: {
-    title: 'Decisions still open',
-    lede: 'The methodology leaves these questions open, under these numbers. An answer other than the provisional one would change figures, verdicts or grades in this document.',
-    items: {
-      '1': 'The factor of the noise floor, provisionally {factor}.',
-      '2': 'How many earlier sessions a floor takes, provisionally {history}.',
-      '3': 'The parameters of the measurement profiles.',
-      '4': 'The thresholds of the confidence grades, provisionally {high} and {medium}.',
-      '5': 'How many runs make a session, provisionally 5, and never fewer than 3.',
-      '6': 'When the DOM nodes are counted, provisionally once the network is idle.',
-      '7': 'Whether response headers count in the transferred bytes. Provisionally they do.',
-      '8': 'Whose bytes are those of an origin that cannot be read. Provisionally the service’s own.',
-      '9': 'The grid intensity used when nobody knows where visitors are, provisionally {grid} gCO2e/kWh.',
-      '10': 'The default reference model, provisionally {model}.',
-      '12': 'Whether the noise floor needs a minimum per metric. Today it has none.',
-      '14': 'Whether script coverage is taken during a measured run. Today it is not.',
-      '17': 'The wording and the thresholds of the contractual commitments.',
-      '18': 'Whether the floor must also cover the spread between sessions. Today it does not.',
-      tiers: 'The split of the framework’s criteria between automatic, assisted and declared.',
-    },
   },
   register: {
     title: 'The register behind this document',

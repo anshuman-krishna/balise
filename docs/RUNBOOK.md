@@ -130,16 +130,14 @@ did. Both matter, and both are invisible without noticing this.
    once points at us; one points at them.
 2. If it is us: compare the fingerprints on either side of the change. A browser
    build, an image digest, a throttle profile or a region moved.
-3. If it is them: the site became less deterministic. The answer is never to
-   average harder. It is, in order:
-   - raise the run count for that scenario
-   - surface the dispersion to the customer explicitly
-   - mark confidence low and disable budget failures until it stabilises
-   - offer scenario configuration to stub the non-deterministic parts (rotating
-     ads, A/B tests, personalised content), recorded in the fingerprint so it is
-     visible in any report
-4. **Never widen a floor to make regressions disappear.** The floor is derived
-   from measured dispersion; changing it by hand is falsifying the instrument.
+3. If it is them: the site became less deterministic. The floor follows by itself,
+   and the grades with it. What is left to do is on the site:
+   - find what differs between the runs. The captures of one session name every
+     file and its size: rotating pictures, advertising, an A/B test
+   - have the service serve one version to the measurement, if it can
+   - more runs do not help. The spread of a session grows with its runs
+4. The floor comes down once fifteen of the last twenty sessions are calm again.
+   There is nothing to set, and a register is never edited to get there.
 
 ---
 

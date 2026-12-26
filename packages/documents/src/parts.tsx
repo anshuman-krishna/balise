@@ -69,9 +69,9 @@ export function Measured({ figure, words }: { figure: Figure; words: Words }) {
 }
 
 /** terms and what they stand for, one to a line. */
-export function Pairs({ rows, numbered }: { rows: readonly (readonly [string, ReactNode])[]; numbered?: boolean }) {
+export function Pairs({ rows }: { rows: readonly (readonly [string, ReactNode])[] }) {
   return (
-    <dl className={numbered ? 'pairs numbered' : 'pairs'}>
+    <dl className="pairs">
       {rows.map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>

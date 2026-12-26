@@ -1,10 +1,9 @@
 import { z } from 'zod';
 import { MetricId, Unit } from './metrics.js';
 
-// the dispersion below which a delta is not a change. computed per metric per
-// scenario from a rolling window of historical aggregations, never guessed,
-// never a fixed percentage. when history is insufficient there is no floor,
-// and without a floor there are no verdicts.
+// the size below which a delta is not a change. computed per metric and per
+// scenario from its last sessions, never guessed and never a fixed percentage.
+// without enough of them there is no floor, and without a floor no verdict.
 export const NoiseFloor = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('established'),
@@ -12,7 +11,6 @@ export const NoiseFloor = z.discriminatedUnion('status', [
     unit: Unit,
     value: z.number().finite().nonnegative(),
     sampleCount: z.number().int().positive(),
-    scalingFactor: z.number().positive(),
   }),
   z.object({
     status: z.literal('insufficient-history'),

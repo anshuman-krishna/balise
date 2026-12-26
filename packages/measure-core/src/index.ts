@@ -41,10 +41,11 @@ export {
 export { aggregateRuns, getAggregatedMetric, medianRunIndex, MINIMUM_RUNS } from './aggregate.js';
 export {
   computeNoiseFloor,
-  NOT_REPRODUCIBLE,
-  PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR,
   NOISE_FLOOR_MIN_HISTORY,
-  type NoiseFloorOptions,
+  NOISE_FLOOR_SHARE,
+  NOISE_FLOOR_WINDOW,
+  NOT_REPRODUCIBLE,
+  spreadOf,
 } from './noise-floor.js';
 export { classifyDelta } from './classify-delta.js';
 export { gradeConfidence, CONFIDENCE_THRESHOLDS, type ConfidenceContext } from './confidence.js';

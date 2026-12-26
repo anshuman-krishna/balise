@@ -3,16 +3,14 @@
 // fails if this file and the generator ever disagree.
 //
 // every median, dispersion, noise floor and confidence grade below was computed
-// by @balise/measure-core from the runs recorded beside it. no statistic here
-// was chosen: the mad is the mad of those run values, the floor is the scaled
-// median of the historical mads, and the grade is what gradeConfidence
-// returned for that dispersion at that sample count.
+// from the runs recorded beside it. no statistic here was chosen: the mad is
+// the mad of those run values, and the floor and the grade are what the rules
+// in scripts/old-rule.ts give.
 
 import type { EnvironmentFingerprint, RawCapture } from '@balise/schemas';
 import type { CanonHistoryPoint, CanonMetric } from './measurement-types';
 
 export const measurementCanon = {
-  scalingFactor: 1.2,
   /** the gap the public index compares a service across. */
   corpusSweepDays: 90,
   minHistory: 20,
@@ -475,8 +473,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 7380,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high",
         "history": [
@@ -670,8 +667,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -695,8 +691,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 160.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "medium"
       },
@@ -720,8 +715,7 @@ export const measurementCanon = {
           "metricId": "js_execution_ms",
           "unit": "ms",
           "value": 20.910000000000014,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -745,8 +739,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 5535,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -770,8 +763,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.6434327575943157,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high",
         "history": [
@@ -976,8 +968,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 7380,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -1001,8 +992,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -1026,8 +1016,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 184.79999999999998,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "medium"
       },
@@ -1051,8 +1040,7 @@ export const measurementCanon = {
           "metricId": "js_execution_ms",
           "unit": "ms",
           "value": 14.760000000000012,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -1076,8 +1064,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 2460,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -1101,8 +1088,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.31874927871458564,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -1137,8 +1123,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 7380,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -1162,8 +1147,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -1187,8 +1171,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 184.79999999999998,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "medium"
       },
@@ -1212,8 +1195,7 @@ export const measurementCanon = {
           "metricId": "js_execution_ms",
           "unit": "ms",
           "value": 14.760000000000012,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -1237,8 +1219,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 2460,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -1262,8 +1243,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.31874927871458564,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -2064,8 +2044,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 3690,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -2089,8 +2068,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -2114,8 +2092,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 123,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "medium"
       },
@@ -2139,8 +2116,7 @@ export const measurementCanon = {
           "metricId": "js_execution_ms",
           "unit": "ms",
           "value": 12.299999999999999,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -2164,8 +2140,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 1230,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -2189,8 +2164,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.22551867960723226,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -2784,8 +2758,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 3690,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -2809,8 +2782,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -2834,8 +2806,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 123,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "medium"
       },
@@ -2859,8 +2830,7 @@ export const measurementCanon = {
           "metricId": "js_execution_ms",
           "unit": "ms",
           "value": 12.299999999999999,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -2884,8 +2854,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 1230,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -2909,8 +2878,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.22551867960723226,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -2945,8 +2913,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 13530,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -2970,8 +2937,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -2995,8 +2961,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 184.79999999999998,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "medium"
       },
@@ -3020,8 +2985,7 @@ export const measurementCanon = {
           "metricId": "js_execution_ms",
           "unit": "ms",
           "value": 18.45,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -3045,8 +3009,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 3690,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -3070,8 +3033,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.6754321885183217,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -3782,8 +3744,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 14760,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high",
         "history": [
@@ -3977,8 +3938,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 2.4,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -4002,8 +3962,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 196.79999999999998,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -4027,8 +3986,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 3690,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -4052,8 +4010,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.4814881464749618,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -4715,8 +4672,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 1808.1,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -4740,8 +4696,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "medium"
       },
@@ -4765,8 +4720,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 2.4,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -4790,8 +4744,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 103.32000000000043,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -4815,8 +4768,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.09408793663391198,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -4851,8 +4803,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 1808.1,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -4876,8 +4827,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "medium"
       },
@@ -4901,8 +4851,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 2.4,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -4926,8 +4875,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 103.32000000000043,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -4951,8 +4899,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.09408793663391198,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -4987,8 +4934,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 2737.9799999999927,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5012,8 +4958,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5037,8 +4982,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 4.8,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5062,8 +5006,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 103.32000000000043,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5087,8 +5030,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.06213354306013077,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -5123,8 +5065,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 2737.9799999999927,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5148,8 +5089,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5173,8 +5113,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 4.8,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5198,8 +5137,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 103.32000000000043,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5223,8 +5161,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.06213354306013077,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -5259,8 +5196,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 3461.220000000007,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5284,8 +5220,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5309,8 +5244,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 7.199999999999999,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5334,8 +5268,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 378.8400000000009,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5359,8 +5292,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.18021818708485426,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -5395,8 +5327,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 3461.220000000007,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5420,8 +5351,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5445,8 +5375,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 7.199999999999999,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5470,8 +5399,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 378.8400000000009,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5495,8 +5423,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.18021818708485426,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -5531,8 +5458,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 5200.440000000014,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5556,8 +5482,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5581,8 +5506,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 10.799999999999999,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5606,8 +5530,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 464.94000000000085,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5631,8 +5554,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.1472071194023943,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -5667,8 +5589,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 5200.440000000014,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5692,8 +5613,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5717,8 +5637,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 10.799999999999999,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5742,8 +5661,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 464.94000000000085,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5767,8 +5685,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.1472071194023943,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -5803,8 +5720,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 6130.3199999999715,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5828,8 +5744,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5853,8 +5768,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 13.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5878,8 +5792,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 309.9599999999991,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5903,8 +5816,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.08325196640360204,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -5939,8 +5851,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 6130.3199999999715,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5964,8 +5875,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -5989,8 +5899,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 13.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6014,8 +5923,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 309.9599999999991,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6039,8 +5947,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.08325196640360204,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -6075,8 +5982,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 7249.619999999972,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6100,8 +6006,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6125,8 +6030,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 14.399999999999999,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6150,8 +6054,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 1446.479999999993,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6175,8 +6078,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.3285255744699526,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -6211,8 +6113,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 7249.619999999972,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6236,8 +6137,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6261,8 +6161,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 14.399999999999999,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6286,8 +6185,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 1446.479999999993,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6311,8 +6209,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.3285255744699526,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -6347,8 +6244,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 8437.8,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6372,8 +6268,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6397,8 +6292,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 16.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6422,8 +6316,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 430.5,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6447,8 +6340,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.0840070862802781,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -6483,8 +6375,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 8437.8,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6508,8 +6399,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6533,8 +6423,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 16.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6558,8 +6447,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 430.5,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6583,8 +6471,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.0840070862802781,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -6619,8 +6506,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 10728.060000000056,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6644,8 +6530,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6669,8 +6554,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 12.6,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6694,8 +6578,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 4408.320000000007,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6719,8 +6602,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.6765874095022909,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -6755,8 +6637,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 10728.060000000056,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6780,8 +6661,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6805,8 +6685,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 12.6,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6830,8 +6709,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 4408.320000000007,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6855,8 +6733,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.6765874095022909,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -6891,8 +6768,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 13672.680000000028,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6916,8 +6792,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6941,8 +6816,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 19.8,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6966,8 +6840,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 723.2399999999965,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -6991,8 +6864,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.08709651564978031,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -7027,8 +6899,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 13672.680000000028,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7052,8 +6923,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7077,8 +6947,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 19.8,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7102,8 +6971,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 723.2399999999965,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7127,8 +6995,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.08709651564978031,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -7163,8 +7030,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 18804.239999999943,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7188,8 +7054,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7213,8 +7078,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 27,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7238,8 +7102,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 4270.559999999986,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7263,8 +7126,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.37393923533990686,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -7299,8 +7161,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 18804.239999999943,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7324,8 +7185,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7349,8 +7209,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 27,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7374,8 +7233,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 4270.559999999986,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7399,8 +7257,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.37393923533990686,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -7687,8 +7544,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 38038.97999999989,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7712,8 +7568,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7737,8 +7592,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 54,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7762,8 +7616,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 2824.079999999993,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7787,8 +7640,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.12224190952436728,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }
@@ -7823,8 +7675,7 @@ export const measurementCanon = {
           "metricId": "transferred_bytes",
           "unit": "bytes",
           "value": 38038.97999999989,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7848,8 +7699,7 @@ export const measurementCanon = {
           "metricId": "request_count",
           "unit": "count",
           "value": 1.2,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7873,8 +7723,7 @@ export const measurementCanon = {
           "metricId": "dom_node_count",
           "unit": "count",
           "value": 54,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7898,8 +7747,7 @@ export const measurementCanon = {
           "metricId": "third_party_bytes",
           "unit": "bytes",
           "value": 2824.079999999993,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       },
@@ -7923,8 +7771,7 @@ export const measurementCanon = {
           "metricId": "third_party_share_pct",
           "unit": "pct",
           "value": 0.12224190952436728,
-          "sampleCount": 24,
-          "scalingFactor": 1.2
+          "sampleCount": 24
         },
         "confidence": "high"
       }

@@ -17,7 +17,7 @@ First shape of the contracts every other package speaks.
 - Metrics, units, and `METRIC_DIRECTION`, which says per metric whether growth
   is harm so that no call site decides that locally.
 - `NoiseFloor` as a discriminated union, where the unestablished variant
-  carries no value field at all.
+  carries no value field at all. It had a `scalingFactor` and no longer does.
 - `Delta` with `indeterminate` alongside the three verdicts.
 - Capture, fingerprint, carbon, criteria, ledger, attribution and budget shapes.
 - `formatMeasured` and `formatMeasuredSigned`, so a screen, a pull request

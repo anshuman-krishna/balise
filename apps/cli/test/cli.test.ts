@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { openFileRegister } from '@balise/ledger/file';
 import { around, scenarioOf, TestRegister } from '@balise/evidence/testing';
+import { NOISE_FLOOR_MIN_HISTORY } from '@balise/measure-core';
 import { tool } from './bench.js';
 
 let folder: string;
@@ -33,13 +34,13 @@ const ACTE = scenarioOf('acte-naissance');
 
 const registerIn = (place: string) => openFileRegister(join(place, '.balise'));
 
-/** twenty calm sessions, which is what a floor takes. written once, because every one of them is synced to the disk. */
+/** calm sessions, as many as a floor takes. written once, because every one of them is synced to the disk. */
 let calm: string;
 beforeAll(async () => {
   calm = await mkdtemp(join(tmpdir(), 'balise-cli-calm-'));
   await writeFile(join(calm, 'balise.yml'), CONFIG);
   const register = new TestRegister(registerIn(calm));
-  for (let index = 0; index < 20; index += 1) await register.measured(ACTE, around(842_000));
+  for (let index = 0; index < NOISE_FLOOR_MIN_HISTORY; index += 1) await register.measured(ACTE, around(842_000));
 });
 afterAll(() => rm(calm, { recursive: true, force: true }));
 
@@ -186,7 +187,7 @@ describe('check', () => {
       code: 2,
       err: expect.stringContaining('no limit on dom_nodes'),
     });
-    expect(await register.entries()).toHaveLength(20);
+    expect(await register.entries()).toHaveLength(NOISE_FLOOR_MIN_HISTORY);
   });
 
   it('refuses an override with no reason', async () => {

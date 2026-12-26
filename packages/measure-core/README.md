@@ -56,15 +56,22 @@ const confidence = gradeConfidence(after.metrics[0], {
 
 ## The noise floor
 
-The floor for a metric on a scenario is the median of that scenario's
-historical MADs for that metric, scaled by a factor. It is not a fixed
-percentage and it is not guessed.
+The floor for a metric on a scenario is how far it moves while nobody touches the
+page: the spread, heaviest run minus lightest, that three of the scenario's last
+twenty sessions in four stayed within. It is not a percentage, it is not guessed,
+and it has no option.
 
 ```ts
-computeNoiseFloor(history, metricId, { scalingFactor, minHistory });
+computeNoiseFloor(history, metricId); // sessions before the one in question, oldest first
 ```
 
-Below the minimum history there is no floor. `computeNoiseFloor` returns
+A MAD is what this package reports for the runs of one session, and it is no use
+here. It does not see what fewer than half of the runs do, so a page that shows
+one of three pictures would be called changed every second time.
+`docs/METHODOLOGY.md` 11.2 in the Balise repository has the rates, for this rule
+and for the one it replaced.
+
+With fewer than ten sessions there is no floor. `computeNoiseFloor` returns
 `{ status: 'insufficient-history', sampleCount, requiredCount }`, which carries
 no value at all, so no caller can accidentally read a zero and compare against
 it. Three things follow from an unestablished floor, and all three are
@@ -79,12 +86,9 @@ That last one costs a new customer a waiting period before the check can block
 anything, and it is the honest way round: a check that fires before it knows
 what normal looks like is a check nobody keeps.
 
-The scaling factor and the minimum history are exported as
-`PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR` and `NOISE_FLOOR_MIN_HISTORY`, named
-that way because they are **provisional**. They are product decisions and they
-are explicit parameters on every call, so nothing can quietly depend on a
-default. See `docs/METHODOLOGY.md` in the Balise repository for the current
-values and their status.
+The three numbers are exported as `NOISE_FLOOR_SHARE`, `NOISE_FLOOR_WINDOW` and
+`NOISE_FLOOR_MIN_HISTORY`, for whoever has to say them. A floor can be zero: a page
+that is served the same every time has nothing that could hide a change.
 
 ## `classifyDelta`
 
@@ -104,15 +108,14 @@ in an API handler or a component, that is the bug.
 
 ## Confidence
 
-`gradeConfidence` returns `high`, `medium` or `low` from four inputs: run
-dispersion relative to the median, sample count, fingerprint stability, and
-whether the scenario has a floor at all.
+`gradeConfidence` says how far from the median another session could lie: the
+wider of the spread of these runs and the noise floor, as a share of the median.
+Up to 5% is `high`, from five runs on. Up to 15% is `medium`, anything else `low`.
 
-`ConfidenceContext.noiseFloor` is required rather than optional, deliberately.
-Dispersion says how repeatable five runs were. The floor says whether a change
-on that scenario could be detected at all, and a figure that is tight and
-undetectable is not a figure much is known about. Making the field optional
-once let eleven weeks of tight runs on a scenario with no history grade `high`.
+It is `low` as well without a floor, with fewer than three runs, and when the
+environment moved between the runs. `ConfidenceContext.noiseFloor` is required for
+that reason: five runs that agree say nothing about next week. While the field was
+optional, eleven weeks of tight runs on a scenario with no floor graded `high`.
 
 ## Findings
 

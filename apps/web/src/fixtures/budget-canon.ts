@@ -225,8 +225,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 3690,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -266,8 +265,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 7380,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -303,8 +301,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "request_count",
             "unit": "count",
             "value": 1.2,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -344,8 +341,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 13530,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": {
             "scope": {
@@ -393,8 +389,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 14760,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -429,8 +424,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "third_party_share_pct",
             "unit": "pct",
             "value": 0.22551867960723226,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -465,8 +459,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "third_party_share_pct",
             "unit": "pct",
             "value": 0.31874927871458564,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -501,8 +494,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "third_party_share_pct",
             "unit": "pct",
             "value": 0.6754321885183217,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "breach",
@@ -537,8 +529,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "third_party_share_pct",
             "unit": "pct",
             "value": 0.4814881464749618,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -573,8 +564,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 3690,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "non_evalue",
@@ -610,8 +600,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 7380,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "non_evalue",
@@ -647,8 +636,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 13530,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "non_evalue",
@@ -684,8 +672,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 14760,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "non_evalue",
@@ -731,8 +718,7 @@ export const budgetCanon: BudgetCanon = {
                 "metricId": "third_party_share_pct",
                 "unit": "pct",
                 "value": 0.6754321885183217,
-                "sampleCount": 24,
-                "scalingFactor": 1.2
+                "sampleCount": 24
             },
             "override": null,
             "status": "breach",
@@ -774,8 +760,7 @@ export const budgetCanon: BudgetCanon = {
                 "metricId": "transferred_bytes",
                 "unit": "bytes",
                 "value": 13530,
-                "sampleCount": 24,
-                "scalingFactor": 1.2
+                "sampleCount": 24
             },
             "override": {
                 "scope": {
@@ -832,8 +817,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 3690,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -873,8 +857,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 7380,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "warn",
@@ -910,8 +893,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "request_count",
             "unit": "count",
             "value": 1.2,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -947,8 +929,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 14760,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "breach",
@@ -983,8 +964,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "third_party_share_pct",
             "unit": "pct",
             "value": 0.22551867960723226,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -1019,8 +999,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "third_party_share_pct",
             "unit": "pct",
             "value": 0.31874927871458564,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -1055,8 +1034,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "third_party_share_pct",
             "unit": "pct",
             "value": 0.4814881464749618,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -1091,8 +1069,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 3690,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "conforme",
@@ -1110,8 +1087,7 @@ export const budgetCanon: BudgetCanon = {
                 "metricId": "transferred_bytes",
                 "unit": "bytes",
                 "value": 3690,
-                "sampleCount": 24,
-                "scalingFactor": 1.2
+                "sampleCount": 24
             },
             "classification": "no-significant-change"
         }
@@ -1142,8 +1118,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 7380,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "warn",
@@ -1161,8 +1136,7 @@ export const budgetCanon: BudgetCanon = {
                 "metricId": "transferred_bytes",
                 "unit": "bytes",
                 "value": 7380,
-                "sampleCount": 24,
-                "scalingFactor": 1.2
+                "sampleCount": 24
             },
             "classification": "regression"
         }
@@ -1193,8 +1167,7 @@ export const budgetCanon: BudgetCanon = {
             "metricId": "transferred_bytes",
             "unit": "bytes",
             "value": 14760,
-            "sampleCount": 24,
-            "scalingFactor": 1.2
+            "sampleCount": 24
         },
         "override": null,
         "status": "warn",
@@ -1212,8 +1185,7 @@ export const budgetCanon: BudgetCanon = {
                 "metricId": "transferred_bytes",
                 "unit": "bytes",
                 "value": 14760,
-                "sampleCount": 24,
-                "scalingFactor": 1.2
+                "sampleCount": 24
             },
             "classification": "regression"
         }
@@ -1255,8 +1227,7 @@ export const budgetCanon: BudgetCanon = {
                 "metricId": "transferred_bytes",
                 "unit": "bytes",
                 "value": 14760,
-                "sampleCount": 24,
-                "scalingFactor": 1.2
+                "sampleCount": 24
             },
             "override": null,
             "status": "breach",
@@ -1400,24 +1371,21 @@ export const budgetCanon: BudgetCanon = {
         "metricId": "transferred_bytes",
         "unit": "bytes",
         "value": 3690,
-        "sampleCount": 24,
-        "scalingFactor": 1.2
+        "sampleCount": 24
       },
       {
         "status": "established",
         "metricId": "request_count",
         "unit": "count",
         "value": 1.2,
-        "sampleCount": 24,
-        "scalingFactor": 1.2
+        "sampleCount": 24
       },
       {
         "status": "established",
         "metricId": "third_party_share_pct",
         "unit": "pct",
         "value": 0.22551867960723226,
-        "sampleCount": 24,
-        "scalingFactor": 1.2
+        "sampleCount": 24
       }
     ]
   },
@@ -1551,24 +1519,21 @@ export const budgetCanon: BudgetCanon = {
         "metricId": "transferred_bytes",
         "unit": "bytes",
         "value": 7380,
-        "sampleCount": 24,
-        "scalingFactor": 1.2
+        "sampleCount": 24
       },
       {
         "status": "established",
         "metricId": "request_count",
         "unit": "count",
         "value": 1.2,
-        "sampleCount": 24,
-        "scalingFactor": 1.2
+        "sampleCount": 24
       },
       {
         "status": "established",
         "metricId": "third_party_share_pct",
         "unit": "pct",
         "value": 0.31874927871458564,
-        "sampleCount": 24,
-        "scalingFactor": 1.2
+        "sampleCount": 24
       }
     ]
   },
@@ -1675,24 +1640,21 @@ export const budgetCanon: BudgetCanon = {
         "metricId": "transferred_bytes",
         "unit": "bytes",
         "value": 14760,
-        "sampleCount": 24,
-        "scalingFactor": 1.2
+        "sampleCount": 24
       },
       {
         "status": "established",
         "metricId": "request_count",
         "unit": "count",
         "value": 2.4,
-        "sampleCount": 24,
-        "scalingFactor": 1.2
+        "sampleCount": 24
       },
       {
         "status": "established",
         "metricId": "third_party_share_pct",
         "unit": "pct",
         "value": 0.4814881464749618,
-        "sampleCount": 24,
-        "scalingFactor": 1.2
+        "sampleCount": 24
       }
     ]
   }

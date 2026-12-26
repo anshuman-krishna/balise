@@ -56,7 +56,7 @@ export const cli = {
       header: 'what balise measures, and the limits it holds the pages to',
       runs: 'runs per session, never below 3. a figure is their median',
       floor: 'worked out from the history of each page, never written by hand',
-      budgets: 'a limit decides nothing until the page has 20 sessions behind it',
+      budgets: 'a limit decides nothing until the page has {history} sessions behind it',
     },
   },
   measure: {

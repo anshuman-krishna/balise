@@ -1,9 +1,5 @@
-import type { AggregatedMetrics, MetricId, NoiseFloor } from '@balise/schemas';
+import type { AggregatedMetric, AggregatedMetrics, MetricId, NoiseFloor } from '@balise/schemas';
 import { getAggregatedMetric } from './aggregate.js';
-import { median } from './statistics.js';
-
-/** provisional: METHODOLOGY.md section 12, decision 1. `pnpm study:floor` shows what it costs. */
-export const PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR = 1.2;
 
 /**
  * metrics that fail the reproducibility test of METHODOLOGY.md section 11: a
@@ -12,48 +8,34 @@ export const PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR = 1.2;
  */
 export const NOT_REPRODUCIBLE: readonly MetricId[] = ['js_execution_ms'];
 
-/** minimum historical aggregations before a floor exists (methodology rule 8). */
-export const NOISE_FLOOR_MIN_HISTORY = 20;
+/** fewer earlier sessions than this give no floor. ADR 0019 has the study behind the three numbers. */
+export const NOISE_FLOOR_MIN_HISTORY = 10;
+/** older sessions than these say how noisy the page used to be. */
+export const NOISE_FLOOR_WINDOW = 20;
+/** the part of the earlier sessions that stay within the floor. */
+export const NOISE_FLOOR_SHARE = 0.75;
 
-export interface NoiseFloorOptions {
-  scalingFactor?: number;
-  minHistory?: number;
-}
+/** from the lightest run of a session to the heaviest. */
+export const spreadOf = ({ min, max }: Pick<AggregatedMetric, 'min' | 'max'>): number => max - min;
 
 /**
- * the noise floor for a metric on a scenario: the median of historical mads,
- * scaled. not a fixed percentage, not guessed. with insufficient history the
- * floor is not established, everything on the scenario is low confidence, and
- * no verdict or budget failure can rest on it.
+ * how far a metric of a page moves while nobody changes it: the spread that
+ * three of its last sessions in four stay within. a median absolute deviation
+ * does not see what fewer than half of the runs do, and a page that picks one
+ * of three pictures would be called changed every second time.
+ *
+ * `history` holds the sessions before the one in question, oldest first.
  */
-export function computeNoiseFloor(
-  history: readonly AggregatedMetrics[],
-  metricId: MetricId,
-  options: NoiseFloorOptions = {},
-): NoiseFloor {
-  const scalingFactor = options.scalingFactor ?? PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR;
-  const minHistory = options.minHistory ?? NOISE_FLOOR_MIN_HISTORY;
-
+export function computeNoiseFloor(history: readonly AggregatedMetrics[], metricId: MetricId): NoiseFloor {
   const entries = history
     .map((aggregate) => getAggregatedMetric(aggregate, metricId))
-    .filter((metric) => metric !== undefined);
-
-  if (entries.length < minHistory) {
-    return {
-      status: 'insufficient-history',
-      metricId,
-      sampleCount: entries.length,
-      requiredCount: minHistory,
-    };
+    .filter((metric) => metric !== undefined)
+    .slice(-NOISE_FLOOR_WINDOW);
+  const sampleCount = entries.length;
+  if (sampleCount < NOISE_FLOOR_MIN_HISTORY) {
+    return { status: 'insufficient-history', metricId, sampleCount, requiredCount: NOISE_FLOOR_MIN_HISTORY };
   }
-
-  const historicalMads = entries.map((metric) => metric.mad);
-  return {
-    status: 'established',
-    metricId,
-    unit: entries[0]!.unit,
-    value: scalingFactor * median(historicalMads),
-    sampleCount: entries.length,
-    scalingFactor,
-  };
+  const spreads = entries.map(spreadOf).sort((one, other) => one - other);
+  const value = spreads[Math.ceil(NOISE_FLOOR_SHARE * sampleCount) - 1]!;
+  return { status: 'established', metricId, unit: entries[0]!.unit, value, sampleCount };
 }

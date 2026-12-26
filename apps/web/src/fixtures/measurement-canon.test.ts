@@ -3,13 +3,13 @@ import { AggregatedMetric, NoiseFloor } from '@balise/schemas';
 import {
   classifyDelta,
   extractMetrics,
-  gradeConfidence,
   median,
   medianAbsoluteDeviation,
   summariseResources,
 } from '@balise/measure-core';
 import { RawCapture } from '@balise/schemas';
 import { buildMeasurementCanon } from '../../scripts/measurement-canon-source';
+import { oldConfidence } from '../../scripts/old-rule';
 import { measurementCanon } from './measurement-canon';
 
 const rebuilt = buildMeasurementCanon();
@@ -22,11 +22,6 @@ describe('the checked-in measurement canon', () => {
     expect(JSON.parse(JSON.stringify(measurementCanon.scenarios))).toEqual(
       JSON.parse(JSON.stringify(rebuilt.scenarios)),
     );
-  });
-
-  it('records the scaling factor and history minimum the kernel used', () => {
-    expect(measurementCanon.scalingFactor).toBe(1.2);
-    expect(measurementCanon.minHistory).toBe(20);
   });
 
   it('parses every aggregate through the schema', () => {
@@ -76,10 +71,10 @@ describe('every statistic is the one its runs produce', () => {
     }
   });
 
-  it('grades confidence with the kernel rather than by hand', () => {
+  it('grades confidence by a rule rather than by hand', () => {
     for (const aggregation of measurementCanon.aggregations) {
       for (const metric of aggregation.metrics) {
-        const graded = gradeConfidence(
+        const graded = oldConfidence(
           {
             metricId: metric.metricId,
             unit: metric.unit,
@@ -123,7 +118,6 @@ describe('the noise floor', () => {
   it('is scaled from history, never equal to the run dispersion it sits beside', () => {
     const metric = metricOf('service', 'transferred_bytes');
     if (metric.floor.status !== 'established') throw new Error('expected an established floor');
-    expect(metric.floor.scalingFactor).toBe(1.2);
     expect(metric.floor.sampleCount).toBe(24);
     expect(metric.floor.value).toBeGreaterThan(metric.mad);
   });

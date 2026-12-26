@@ -47,13 +47,10 @@ ul { list-style: none }
 .facts .detail { margin-top: .6mm; color: var(--soft); font-size: 6.8pt; letter-spacing: 0 }
 .notices li { padding: 1.5mm 0; border-top: .2mm solid var(--line) }
 .command, p + .command { margin: 2.4mm 0; padding: 1.4mm 3mm; border-left: .6mm solid var(--ink); background: rgba(21, 24, 27, .04) }
-.pairs { margin-top: 3mm; border-top: .2mm solid var(--line) }
+.pairs { margin-top: 3mm; border-top: .2mm solid var(--line); break-inside: avoid }
 .pairs > div { display: grid; grid-template-columns: 54mm 1fr; padding: 1.4mm 0; border-bottom: .2mm solid var(--line); break-inside: avoid }
-.pairs:not(.numbered) { break-inside: avoid }
 .pairs + p { margin-top: 3mm }
-.numbered > div { grid-template-columns: 11mm 1fr }
 .pairs dt { color: var(--soft); font-size: 8.6pt }
-.numbered dt { font: 7.4pt/2 'Martian Mono', monospace }
 .pairs dd, .anywhere { overflow-wrap: anywhere }
 .scroll { margin-top: 3mm; overflow-x: auto }
 table { width: 100%; border-collapse: collapse; font-size: 8.6pt; line-height: 1.45 }
@@ -79,7 +76,7 @@ svg { display: block; max-width: 100%; overflow: visible }
   h1 { font-size: 34px } h2 { font-size: 21px } h3 { font-size: 16px }
   .lede { font-size: 16.5px } .note, table { font-size: 13.5px }
   .mono { font-size: 11.5px } thead th, .facts dt { font-size: 10.5px } tbody .figure, .facts .detail { font-size: 11.5px }
-  .facts dd { font-size: 17px } .pairs dt { font-size: 13.5px } .numbered dt { font-size: 11.5px } .tick text { font-size: 8px }
+  .facts dd { font-size: 17px } .pairs dt { font-size: 13.5px } .tick text { font-size: 8px }
   .scroll:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
 }
 @media screen and (max-width: 640px) {
@@ -87,7 +84,7 @@ svg { display: block; max-width: 100%; overflow: visible }
   h1 { font-size: 27px }
   .masthead { flex-direction: column; gap: 10px } .references { max-width: none; text-align: left }
   .facts { grid-template-columns: 1fr 1fr } .facts > div { padding-left: 0; border-left: 0 }
-  .pairs:not(.numbered) > div { grid-template-columns: 1fr } .tick text { font-size: 13px }
+  .pairs > div { grid-template-columns: 1fr } .tick text { font-size: 13px }
   .scroll table { min-width: 620px } .scroll svg { max-width: none }
 }`;
 

@@ -25,10 +25,10 @@ same answer every time.
 So it is shown with its spread and nothing is decided on it: no confidence grade, no verdict, and
 a limit on it is reported as not evaluated.
 
-**The noise floor factor is not settled.** At the provisional 1.2, the rule calls 42% of
-unchanged comparisons a change, for any metric that varies between runs. `pnpm study:floor`
-prints what each factor costs, and the choice is open: decisions 1, 12 and 18 of
-[docs/METHODOLOGY.md](docs/METHODOLOGY.md), with the figures in its section 11.2.
+**The method is a draft.** Nobody outside has read
+[docs/METHODOLOGY.md](docs/METHODOLOGY.md) yet, and there is no published container to measure
+in, so no session is audit evidence. Every document says so on its first page. Section 12 lists
+what is open.
 
 ## Why now
 

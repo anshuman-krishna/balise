@@ -1,104 +1,61 @@
 import { describe, expect, it } from 'vitest';
 import type { AggregatedMetrics } from '@balise/schemas';
 import { classifyDelta } from '../src/classify-delta.js';
-import {
-  computeNoiseFloor,
-  NOISE_FLOOR_MIN_HISTORY,
-  PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR,
-} from '../src/noise-floor.js';
+import { computeNoiseFloor, NOISE_FLOOR_MIN_HISTORY, NOISE_FLOOR_WINDOW } from '../src/noise-floor.js';
 
-function aggregation(mad: number, median = 1_258_000): AggregatedMetrics {
-  return {
-    pass: 'cold',
-    sampleCount: 5,
-    metrics: [
-      {
-        metricId: 'transferred_bytes',
-        unit: 'bytes',
-        median,
-        mad,
-        min: 1_250_000,
-        max: 1_266_000,
-        sampleCount: 5,
-      },
-    ],
-  };
-}
+/** a session whose runs lie this far apart. their deviation from the median is nothing, whatever the spread. */
+const session = (spread: number, median = 1_258_000): AggregatedMetrics => ({
+  pass: 'cold',
+  sampleCount: 5,
+  metrics: [
+    { metricId: 'transferred_bytes', unit: 'bytes', median, mad: 0, min: median, max: median + spread, sampleCount: 5 },
+  ],
+});
+const sessions = (count: number, spread: number) => Array.from({ length: count }, () => session(spread));
+const floorOf = (history: AggregatedMetrics[]) => computeNoiseFloor(history, 'transferred_bytes');
 
 describe('computeNoiseFloor', () => {
   it('is not established below the minimum history', () => {
-    const history = Array.from({ length: NOISE_FLOOR_MIN_HISTORY - 1 }, () => aggregation(6_000));
-    const floor = computeNoiseFloor(history, 'transferred_bytes');
-    expect(floor.status).toBe('insufficient-history');
-    if (floor.status === 'insufficient-history') {
-      expect(floor.sampleCount).toBe(NOISE_FLOOR_MIN_HISTORY - 1);
-      expect(floor.requiredCount).toBe(NOISE_FLOOR_MIN_HISTORY);
-    }
-  });
-
-  it('scales the median of historical MADs once history suffices', () => {
-    const history = Array.from({ length: 25 }, () => aggregation(6_000));
-    const floor = computeNoiseFloor(history, 'transferred_bytes');
-    expect(floor.status).toBe('established');
-    if (floor.status === 'established') {
-      expect(floor.value).toBeCloseTo(PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR * 6_000, 10);
-      expect(floor.sampleCount).toBe(25);
-      expect(floor.scalingFactor).toBe(PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR);
-    }
-  });
-
-  it('uses the median of MADs, so one noisy day does not widen the floor', () => {
-    const history = [
-      ...Array.from({ length: 24 }, () => aggregation(6_000)),
-      aggregation(500_000),
-    ];
-    const floor = computeNoiseFloor(history, 'transferred_bytes');
-    if (floor.status !== 'established') throw new Error('expected established floor');
-    expect(floor.value).toBeCloseTo(PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR * 6_000, 10);
-  });
-
-  it('ignores history entries that lack the metric', () => {
-    const missing: AggregatedMetrics = { pass: 'cold', sampleCount: 5, metrics: [] };
-    const history = [...Array.from({ length: 10 }, () => aggregation(6_000)), missing];
-    const floor = computeNoiseFloor(history, 'transferred_bytes');
-    expect(floor.status).toBe('insufficient-history');
-    if (floor.status === 'insufficient-history') {
-      expect(floor.sampleCount).toBe(10);
-    }
-  });
-
-  it('honours an explicit scaling factor and minimum history', () => {
-    const history = Array.from({ length: 5 }, () => aggregation(10_000));
-    const floor = computeNoiseFloor(history, 'transferred_bytes', {
-      scalingFactor: 2,
-      minHistory: 5,
+    expect(floorOf(sessions(NOISE_FLOOR_MIN_HISTORY - 1, 6_000))).toEqual({
+      ...{ status: 'insufficient-history', metricId: 'transferred_bytes' },
+      ...{ sampleCount: NOISE_FLOOR_MIN_HISTORY - 1, requiredCount: NOISE_FLOOR_MIN_HISTORY },
     });
-    if (floor.status !== 'established') throw new Error('expected established floor');
-    expect(floor.value).toBe(20_000);
-    expect(floor.scalingFactor).toBe(2);
   });
 
-  // characterisation, not endorsement. the floor is derived from measured
-  // dispersion, so a metric that barely varies gets a floor near zero and then
-  // any jitter at all clears it. on a real page js_execution_ms is the metric
-  // most likely to land here. whether a floor should have an absolute minimum
-  // per metric is open in METHODOLOGY.md section 12 and is not decided here.
-  it('collapses toward zero when a metric barely varies', () => {
-    const history = Array.from({ length: 25 }, () => aggregation(0.05, 0.4));
-    const floor = computeNoiseFloor(history, 'transferred_bytes');
-    if (floor.status !== 'established') throw new Error('expected established floor');
-    expect(floor.value).toBeCloseTo(0.06, 10);
-
-    const before = aggregation(0.05, 0.4).metrics[0]!;
-    const after = aggregation(0.05, 0.5).metrics[0]!;
-    // a tenth of a unit is a regression against a floor this narrow
-    expect(classifyDelta(before, after, floor).classification).toBe('regression');
+  it('is the spread that three sessions in four stay within', () => {
+    const history = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((thousand) => session(thousand * 1_000));
+    expect(floorOf(history)).toEqual({
+      ...{ status: 'established', metricId: 'transferred_bytes', unit: 'bytes' },
+      ...{ value: 9_000, sampleCount: 12 },
+    });
   });
 
-  it('is exactly zero when a metric does not vary at all', () => {
-    const history = Array.from({ length: 25 }, () => aggregation(0, 84));
-    const floor = computeNoiseFloor(history, 'transferred_bytes');
-    if (floor.status !== 'established') throw new Error('expected established floor');
-    expect(floor.value).toBe(0);
+  it('sees what fewer than half of the runs do', () => {
+    // one visitor in four gets a video. the median, and any deviation from it, never notice.
+    const history = [...sessions(4, 0), ...sessions(8, 300_000)];
+    expect(floorOf(history)).toMatchObject({ value: 300_000 });
+  });
+
+  it('is not moved by a bad day', () => {
+    expect(floorOf([...sessions(18, 6_000), ...sessions(2, 500_000)])).toMatchObject({ value: 6_000 });
+  });
+
+  it('forgets how noisy a page was before its last sessions', () => {
+    const calm = sessions(NOISE_FLOOR_WINDOW, 1_000);
+    expect(floorOf([...sessions(100, 90_000), ...calm])).toMatchObject({ value: 1_000, sampleCount: NOISE_FLOOR_WINDOW });
+  });
+
+  it('ignores sessions that lack the metric', () => {
+    const missing: AggregatedMetrics = { pass: 'cold', sampleCount: 5, metrics: [] };
+    expect(floorOf([...sessions(7, 6_000), missing])).toMatchObject({ status: 'insufficient-history', sampleCount: 7 });
+  });
+
+  // a page that is served the same every time has nothing that could hide a
+  // change, so one byte is one. there is no minimum: ADR 0019.
+  it('is zero for a page that is the same every time, and one byte is a change on it', () => {
+    const floor = floorOf(sessions(NOISE_FLOOR_MIN_HISTORY, 0));
+    expect(floor).toMatchObject({ value: 0 });
+    const [before, after] = [session(0), session(0, 1_258_001)].map(({ metrics }) => metrics[0]!);
+    expect(classifyDelta(before!, after!, floor).classification).toBe('regression');
   });
 });

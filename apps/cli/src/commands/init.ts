@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { CONFIG_FILE } from '@balise/budgets';
 import { ANSWERS_FILE, answersTemplate, DOSSIER_FILE, dossierTemplate, packReference } from '@balise/documents';
 import { fill, type Catalog } from '@balise/i18n';
+import { NOISE_FLOOR_MIN_HISTORY } from '@balise/measure-core';
 import { rgesn2024v2 as pack } from '@balise/rule-packs';
 import { UsageError, type Session } from '../io.js';
 import { slug, writeNew } from '../workspace.js';
@@ -55,7 +56,7 @@ reference_model: swd@4.0
 # ${notes.floor}
 noise_floor: auto
 
-# ${notes.budgets}
+# ${fill(notes.budgets, { history: NOISE_FLOOR_MIN_HISTORY })}
 budgets:
   - scope: ${address.pathname}
     bytes: { warn: 900KB, fail: 1MB }

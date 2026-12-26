@@ -24,13 +24,12 @@ export function floor(metricId: MetricId, value: number): NoiseFloor {
     metricId,
     unit: METRIC_UNIT[metricId],
     value,
-    sampleCount: 24,
-    scalingFactor: 1.2,
+    sampleCount: 20,
   };
 }
 
 export function noFloor(metricId: MetricId): NoiseFloor {
-  return { status: 'insufficient-history', metricId, sampleCount: 4, requiredCount: 20 };
+  return { status: 'insufficient-history', metricId, sampleCount: 4, requiredCount: 10 };
 }
 
 export function route(

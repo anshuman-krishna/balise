@@ -6,7 +6,7 @@ import { unusedBytes, unusedBytesFromCoverage, type CoverageFunction, type Sourc
  * this is off unless a scenario asks for it, and it is recorded in the
  * environment fingerprint when it is on. v8's precise coverage instruments
  * execution, so it moves `js_execution_ms`, and a run measured with it is not
- * comparable to a run measured without it. see METHODOLOGY.md section 12.
+ * comparable to a run measured without it. METHODOLOGY.md 12.2 has figures.
  */
 export type CoverageByUrl = ReadonlyMap<string, number | null>;
 

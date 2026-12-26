@@ -75,7 +75,7 @@ export const documents: typeof en = {
     title: 'À savoir avant de lire',
     example: 'Ce document est un exemple. {supplier}, {buyer} et le service qu’il décrit n’existent pas.',
     draft:
-      'La méthodologie de mesure est un projet (version {version}) et n’est pas en vigueur. Les décisions qu’elle laisse ouvertes et qui pèsent sur ces chiffres sont listées à la fin de ce document.',
+      'La méthodologie de mesure est un projet (version {version}). Personne d’extérieur ne l’a encore relue, et elle n’est pas en vigueur.',
     unpinned: {
       one: '{count} séance sur les {all} citées ici a été faite hors du conteneur épinglé. Elle est utile pour travailler et n’a pas valeur de preuve d’audit (méthodologie, section 3).',
       other:
@@ -159,7 +159,7 @@ export const documents: typeof en = {
     noNoise: 'Aucun plancher de bruit n’est établi : ce que le bruit déplace ici n’est pas connu.',
     aside: '{model} note cette page {score} sur 100, classe {grade}, sur sa propre échelle.',
     basis: 'Électricité à {grid} gCO2e/kWh ({zone}, {source}). {hosting}',
-    defaultGrid: 'valeur par défaut, provisoire',
+    defaultGrid: 'valeur par défaut de cet outil',
     declaredGrid: 'déclarée par {supplier}, source : {source}',
     hosted: 'Hébergement chez {provider}, déclaré renouvelable par {supplier}, source : {source}, vérifié le {date}.',
     unhosted: 'Hébergement non vérifié : aucun crédit n’est accordé.',
@@ -294,11 +294,11 @@ export const documents: typeof en = {
     points: {
       runs: 'Chaque page est chargée plusieurs fois à la suite, chaque fois dans un contexte de navigation neuf. La valeur retenue est la médiane, et tous les relevés d’une séance sont conservés avec elle.',
       floor:
-        'Le plancher de bruit vaut {factor} fois la dispersion médiane des séances antérieures de la même page dans le même environnement, {history} au moins. Un écart qui n’en sort pas n’est pas rapporté comme un changement.',
+        'Le plancher de bruit dit de combien un chiffre bouge sans que personne ne touche à la page : c’est l’écart, du relevé le plus léger au plus lourd, dont trois de ses {window} dernières séances sur quatre ne sont pas sorties. Il y faut {history} séances. Une différence qui n’en sort pas n’est pas rapportée comme un changement.',
       confidence:
-        'La confiance est élevée à partir de cinq relevés dont la dispersion ne dépasse pas {high}, moyenne jusqu’à {medium}, faible au-delà, et faible tant qu’il n’y a pas de plancher de bruit. Un indicateur qui ne se reproduit pas n’en reçoit aucune.',
-      icons:
-        'Les octets transférés sont ceux qui sont arrivés, en-têtes compris. Une icône dont l’adresse finit par /favicon.ico n’est pas comptée.',
+        'La confiance dit à quelle distance du chiffre une autre séance pourrait tomber : c’est le plus large de l’écart entre les relevés et du plancher de bruit. Elle est élevée jusqu’à {high} et à partir de cinq relevés, moyenne jusqu’à {medium}, faible au-delà, et faible tant qu’il n’y a pas de plancher. Un indicateur qui ne se reproduit pas n’en reçoit aucune.',
+      counted:
+        'Les octets transférés sont ceux qui sont arrivés, en-têtes compris. Une icône dont l’adresse finit par /favicon.ico n’est pas comptée. Les nœuds DOM sont comptés une fois le réseau au repos.',
     },
     environmentTitle: 'Environnement',
     environment: {
@@ -324,27 +324,6 @@ export const documents: typeof en = {
     },
     modelsTitle: 'Modèles derrière les estimations',
     models: { inBand: 'dans l’étendue', reference: 'dans l’étendue, modèle de référence', aside: 'rapporté à part' },
-  },
-  decisions: {
-    title: 'Décisions encore ouvertes',
-    lede: 'La méthodologie laisse ces questions ouvertes, sous ces numéros. Une autre réponse que la réponse provisoire changerait des chiffres, des verdicts ou des niveaux de confiance de ce document.',
-    items: {
-      '1': 'Le facteur du plancher de bruit, provisoirement {factor}.',
-      '2': 'Le nombre de séances antérieures que demande un plancher, provisoirement {history}.',
-      '3': 'Les paramètres des profils de mesure.',
-      '4': 'Les seuils des niveaux de confiance, provisoirement {high} et {medium}.',
-      '5': 'Le nombre de relevés d’une séance, provisoirement 5, et jamais moins de 3.',
-      '6': 'Le moment où les nœuds DOM sont comptés, provisoirement quand le réseau est au repos.',
-      '7': 'Si les en-têtes des réponses comptent dans les octets transférés. Provisoirement, oui.',
-      '8': 'À qui attribuer les octets d’une origine illisible. Provisoirement, au service lui-même.',
-      '9': 'L’intensité électrique retenue quand personne ne sait où sont les visiteurs, provisoirement {grid} gCO2e/kWh.',
-      '10': 'Le modèle de référence par défaut, provisoirement {model}.',
-      '12': 'S’il faut un minimum par indicateur au plancher de bruit. Il n’y en a pas aujourd’hui.',
-      '14': 'Si la couverture des scripts se prend pendant un relevé mesuré. Aujourd’hui, non.',
-      '17': 'La formulation et les seuils des engagements contractuels.',
-      '18': 'Si le plancher doit couvrir aussi la dispersion entre séances. Aujourd’hui, il ne la couvre pas.',
-      tiers: 'La répartition des critères du référentiel entre automatique, assisté et déclaratif.',
-    },
   },
   register: {
     title: 'Le registre derrière ce document',

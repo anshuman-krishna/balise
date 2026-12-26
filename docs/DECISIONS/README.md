@@ -56,3 +56,7 @@ would otherwise have to reconstruct the reasoning from a diff.
 | [0016](0016-the-service-is-where-the-page-ends-up.md) | The service is where the page ends up | Accepted |
 | [0017](0017-the-browser-asks-for-nothing-of-its-own.md) | The browser asks for nothing of its own | Accepted |
 | [0018](0018-a-strangers-address-is-opened-behind-one-door.md) | A stranger's address is opened behind one door | Accepted |
+| [0019](0019-the-noise-floor-is-the-spread-of-the-last-sessions.md) | The noise floor is the spread of the last sessions | Accepted |
+| [0020](0020-a-grade-says-how-far-another-session-could-lie.md) | A grade says how far another session could lie | Accepted |
+| [0021](0021-the-parameters-of-the-method-stand.md) | The parameters of the method stand | Accepted |
+| [0022](0022-the-method-stays-a-draft-until-somebody-outside-has-read-it.md) | The method stays a draft until somebody outside has read it | Accepted |

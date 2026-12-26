@@ -58,7 +58,7 @@ export const cli: typeof en = {
       header: 'ce que balise mesure, et les limites que les pages doivent tenir',
       runs: 'relevés par séance, jamais moins de 3. un chiffre est leur médiane',
       floor: 'déduit de l’historique de chaque page, jamais écrit à la main',
-      budgets: 'une limite ne décide rien tant que la page n’a pas 20 séances derrière elle',
+      budgets: 'une limite ne décide rien tant que la page n’a pas {history} séances derrière elle',
     },
   },
   measure: {

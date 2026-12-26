@@ -48,8 +48,8 @@ describe('a document', () => {
 
   // when one of these moves, documents already handed out no longer draw the
   // same. raise TEMPLATE, then write the new digests down.
-  it('draws what template 2 drew', async () => {
-    expect(TEMPLATE).toBe(2);
+  it('draws what template 3 drew', async () => {
+    expect(TEMPLATE).toBe(3);
     const digests: Record<string, string> = {};
     for (const kind of ['annexe', 'rapport', 'declaration'] as const) {
       for (const locale of ['fr', 'en'] as const) {
@@ -91,14 +91,12 @@ describe('a document', () => {
     expect(textOf(real)).not.toContain('exemple');
   });
 
-  it('says what is not settled: the draft, the machine, the missing floor, the open decisions', async () => {
+  it('says what stands against its own figures: the draft, the machine, the missing floor, script time', async () => {
     const text = textOf(await draw('annexe', { locale: 'en' }));
-    expect(text).toContain('is a draft (version 1.0-draft) and is not in force');
+    expect(text).toContain('is a draft (version 1.0-draft.2). Nobody outside has reviewed it yet');
     expect(text).toContain('2 of the 2 sessions quoted here were made outside the pinned container');
     expect(text).toContain('No noise floor is established yet for: Demander un acte de naissance');
     expect(text).toContain('JS time does not reproduce from one session to the next yet');
-    expect(text).toContain('The factor of the noise floor, provisionally 1.2.');
-    expect(text).toContain('Whether the floor must also cover the spread between sessions.');
   });
 });
 
@@ -187,7 +185,7 @@ describe('the execution report', () => {
     const html = await draw('rapport');
     const text = textOf(html);
     expect(text).toContain('période du 1er août 2026 au 31 août 2026');
-    expect(text).toContain('Une hausse au-dessus du plancher de bruit de 1,2 ko.');
+    expect(text).toContain('Une hausse au-dessus du plancher de bruit de 6 ko.');
     expect(rowWith(html, "La page d'accueil", '932 ko ± 1,0 ko', '850 ko', '28')).toHaveLength(1);
     expect(text).toContain('L’entrée 22 a été écartée : la page était en maintenance');
     expect(text).toContain(

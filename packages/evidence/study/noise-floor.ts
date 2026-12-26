@@ -1,77 +1,70 @@
-// what a noise floor factor costs, so that whoever signs one can see it.
+// what a rule for the noise floor costs: METHODOLOGY.md 11.2 and ADR 0019 quote it.
 //
 //   pnpm study:floor             on invented noise, under the assumptions in unchanged.ts
 //   pnpm study:floor <register>  on sessions that were measured, of pages nobody changed
 
 import { resolve } from 'node:path';
-import { formatMeasured, type NoiseFloor } from '@balise/schemas';
+import { formatMeasured } from '@balise/schemas';
 import { openFileRegister } from '@balise/ledger/file';
-import { computeNoiseFloor, median, medianAbsoluteDeviation } from '@balise/measure-core';
+import { median, NOISE_FLOOR_MIN_HISTORY, NOISE_FLOOR_WINDOW } from '@balise/measure-core';
 import { isMeasured, readRegister, readSeries } from '../src/index.js';
-import { isChange, simulate, type Outcome, type Shape } from './unchanged.js';
+import { isChange, RULE_NAMES, RULES, SHAPES, simulate, SIZE, type Outcome, type Shape } from './unchanged.js';
 
-const FACTORS = [1.2, 1.5, 2, 2.5, 3, 4, 5];
+const COMPARISONS = 5_000;
 const percent = (value: number) => `${(100 * value).toFixed(1)}%`;
 const row = (name: string, cells: readonly string[]) =>
-  console.log(name.padEnd(34) + cells.map((cell) => cell.padStart(8)).join(''));
+  console.log(name.padEnd(34) + cells.map((cell) => cell.padStart(14)).join(''));
 
 const [folder] = process.argv.slice(2);
 if (folder === undefined) onInventedNoise();
 else await onRegister(resolve(folder));
 
 function onInventedNoise(): void {
-  const settings: [Shape, number][] = [['normal', 5], ['normal', 9], ['slow tail', 5], ['slow tail', 9]];
-  const results = settings.map(([shape, runs]) =>
-    simulate({ shape, runs, factors: FACTORS, comparisons: 10_000, seed: 20_261_224 }),
-  );
-  const print = (title: string, pick: (outcome: Outcome) => number) => {
-    console.log(`${title}\n`);
-    row('factor', FACTORS.map(String));
-    settings.forEach(([shape, runs], index) => row(`${shape} noise, ${runs} runs`, results[index]!.map(pick).map(percent)));
-    console.log('');
-  };
-  print('two sessions of a page nobody changed: how often the rule calls that a change', (one) => one.falseChanges);
-  print('the growth called a regression 8 times in 10, when one run strays by 3%', (one) => one.seenEightInTen);
+  const shapes = Object.keys(SHAPES) as Shape[];
+  for (const history of [NOISE_FLOOR_MIN_HISTORY, NOISE_FLOOR_WINDOW]) {
+    const outcomes = [3, 5, 9].map((runs) => ({
+      runs,
+      byShape: shapes.map((shape) => ({
+        shape,
+        found: simulate({ shape, runs, history, comparisons: COMPARISONS, seed: 20_261_224 }),
+      })),
+    }));
+    const print = (title: string, pick: (outcome: Outcome) => number) => {
+      console.log(`${title}, ${history} earlier sessions, ${COMPARISONS} comparisons each\n`);
+      for (const { runs, byShape } of outcomes) {
+        row(`${runs} runs a session`, RULE_NAMES);
+        for (const { shape, found } of byShape) row(`  ${shape}`, RULE_NAMES.map((rule) => percent(pick(found[rule]))));
+        console.log('');
+      }
+    };
+    print('two sessions of a page nobody changed: how often a rule calls that a change', (one) => one.falseChanges);
+    print(`the growth called a regression 8 times in 10, where the noise is ${percent(SIZE)}`, (one) => one.seenEightInTen);
+  }
 }
 
 async function onRegister(path: string): Promise<void> {
   const register = openFileRegister(path);
   const owner = await register.owner();
   if (owner === undefined) throw new Error(`no register in ${path}`);
-  console.log('every pair of sessions of one page: how often the rule calls the difference a change.');
+  console.log('every two sessions of one page: how often a rule calls the difference a change.');
   console.log('it means something only where the page did not change between them.\n');
-  row('factor', FACTORS.map(String));
+  row('', RULE_NAMES);
 
-  for (const series of readSeries(readRegister(await register.read(owner)))) {
-    const history = series.sessions.filter(isMeasured).map((session) => session.reading.aggregate);
-    console.log(`\n${series.scenario.label}, ${series.scenario.profile}, ${history.length} sessions`);
-    const steady: string[] = [];
-    for (const { metricId, unit } of history[0]?.metrics ?? []) {
+  for (const { scenario, sessions } of readSeries(readRegister(await register.read(owner)))) {
+    const history = sessions.filter(isMeasured).map((session) => session.reading.aggregate);
+    console.log(`\n${scenario.label}, ${scenario.profile}, ${history.length} sessions`);
+    if (history.length < NOISE_FLOOR_MIN_HISTORY) continue;
+    for (const { metricId, unit } of history[0]!.metrics) {
       const metrics = history.map((session) => session.metrics.find((metric) => metric.metricId === metricId)!);
       const medians = metrics.map((metric) => metric.median);
-      if (new Set(medians).size === 1) {
-        steady.push(metricId);
-        continue;
-      }
-      const rates = (floorAt: (factor: number) => NoiseFloor) =>
-        FACTORS.map((factor) => {
-          const floor = floorAt(factor);
-          const pairs = metrics.flatMap((before, index) => metrics.slice(index + 1).map((after) => isChange(before, after, floor)));
-          return percent(pairs.filter(Boolean).length / pairs.length);
-        });
       const show = (value: number) => formatMeasured(value, unit);
-      console.log(`  ${metricId}, ${show(Math.min(...medians))} to ${show(Math.max(...medians))}, middle ${show(median(medians))}`);
-      row('    spread inside a session', rates((scalingFactor) => computeNoiseFloor(history, metricId, { scalingFactor })));
-      // not what METHODOLOGY.md section 7 says. here to be compared with it.
-      row('    spread between sessions', rates((scalingFactor) => ({
-        status: 'established',
-        metricId,
-        unit,
-        value: scalingFactor * medianAbsoluteDeviation(medians),
-        sampleCount: medians.length,
-        scalingFactor,
-      })));
+      const pairs = metrics.flatMap((before, index) => metrics.slice(index + 1).map((after) => ({ before, after })));
+      const rates = RULE_NAMES.map((rule) => {
+        const floor = RULES[rule](history, metricId);
+        return percent(pairs.filter(({ before, after }) => isChange(before, after, floor)).length / pairs.length);
+      });
+      row(`  ${metricId}`, rates);
+      console.log(`    ${show(Math.min(...medians))} to ${show(Math.max(...medians))}, middle ${show(median(medians))}`);
     }
-    if (steady.length > 0) console.log(`  the same in every session: ${steady.join(', ')}`);
   }
 }

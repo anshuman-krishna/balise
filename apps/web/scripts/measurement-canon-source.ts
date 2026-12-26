@@ -10,15 +10,8 @@ import type {
 } from '@balise/schemas';
 import { METRIC_UNIT } from '@balise/schemas';
 import type { CanonMetric } from '../src/fixtures/measurement-types';
-import {
-  aggregateRuns,
-  buildFingerprint,
-  computeNoiseFloor,
-  extractMetrics,
-  gradeConfidence,
-  NOISE_FLOOR_MIN_HISTORY,
-  PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR,
-} from '@balise/measure-core';
+import { aggregateRuns, buildFingerprint, extractMetrics } from '@balise/measure-core';
+import { MIN_HISTORY, oldConfidence, oldNoiseFloor } from './old-rule';
 import {
   ACCUEIL,
   ACCUEIL_CAPTURE,
@@ -48,7 +41,7 @@ import {
  * how far its runs spread, how many of them there were, and how much history
  * sits behind it. the median is then the median of those runs, the mad is
  * their mad, the floor is the scaled median of the historical mads, and the
- * grade is what `gradeConfidence` returns. no surface downstream may state a
+ * grade is what `oldConfidence` returns. no surface downstream may state a
  * statistic the runs beside it do not produce, which is the reason this file
  * exists: the fixtures it replaces drew five run dots and printed a mad of 9
  * where those five runs give 4, and marked a row low confidence where the
@@ -326,11 +319,11 @@ function buildScenario(spec: ScenarioSpec) {
   // scenario publishes is read against it.
   const floors = new Map<MetricId, NoiseFloor>();
   for (const metricId of Object.keys(spec.metrics) as MetricId[]) {
-    floors.set(metricId, computeNoiseFloor(history, metricId));
+    floors.set(metricId, oldNoiseFloor(history, metricId));
   }
   const shareId: MetricId = 'third_party_share_pct';
   if (spec.metrics.third_party_bytes !== undefined) {
-    floors.set(shareId, computeNoiseFloor(history, shareId));
+    floors.set(shareId, oldNoiseFloor(history, shareId));
   }
 
   const aggregations = spec.aggregations.map((aggregation, aggregationIndex) => {
@@ -354,8 +347,8 @@ function buildScenario(spec: ScenarioSpec) {
         runValues: runs.map(
           (run) => run.values.find((value) => value.metricId === metric.metricId)!.value,
         ),
-        floor: floors.get(metric.metricId) ?? computeNoiseFloor(history, metric.metricId),
-        confidence: gradeConfidence(metric, {
+        floor: floors.get(metric.metricId) ?? oldNoiseFloor(history, metric.metricId),
+        confidence: oldConfidence(metric, {
           fingerprintStable: aggregation.fingerprintStable,
           noiseFloor: floors.get(metric.metricId) ?? null,
         }),
@@ -735,9 +728,8 @@ function corpusScenario(service: CorpusService): ScenarioSpec {
 export function buildMeasurementCanon() {
   const built = [...SCENARIOS, ...CORPUS_SERVICES.map(corpusScenario)].map(buildScenario);
   return {
-    scalingFactor: PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR,
     corpusSweepDays: CORPUS_SWEEP_DAYS,
-    minHistory: NOISE_FLOOR_MIN_HISTORY,
+    minHistory: MIN_HISTORY,
     runOffsets: RUN_OFFSETS,
     scenarios: built.map((entry) => entry.scenario),
     aggregations: built.flatMap((entry) => entry.aggregations),

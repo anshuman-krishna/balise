@@ -1,12 +1,6 @@
 import { THROTTLE_PROFILES, type EnvironmentFingerprint } from '@balise/schemas';
-import {
-  CONFIDENCE_THRESHOLDS,
-  NOISE_FLOOR_MIN_HISTORY,
-  NOT_REPRODUCIBLE,
-  PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR,
-  UNPINNED,
-} from '@balise/measure-core';
-import { DEFAULT_GRID, METHODOLOGY_IN_FORCE, METHODOLOGY_VERSION } from '@balise/evidence';
+import { CONFIDENCE_THRESHOLDS, NOISE_FLOOR_MIN_HISTORY, NOISE_FLOOR_WINDOW, NOT_REPRODUCIBLE, UNPINNED } from '@balise/measure-core';
+import { METHODOLOGY_IN_FORCE, METHODOLOGY_VERSION } from '@balise/evidence';
 import { fill } from '@balise/i18n';
 import { canonicalise } from '@balise/ledger';
 import { estimateOf, quotedSessions, type Contents } from './contents.js';
@@ -111,7 +105,7 @@ function Environments({ fingerprints, words }: { fingerprints: readonly Environm
 }
 
 function Method({ contents, words }: Drawn) {
-  const { t, number, percent, locale } = words;
+  const { t, percent, locale } = words;
   const { points, environment, models } = t.method;
   const quoted = quotedSessions(contents);
   const fingerprints = [...new Map(quoted.map(({ value }) => [canonicalise(value.fingerprint), value.fingerprint!])).values()];
@@ -119,19 +113,14 @@ function Method({ contents, words }: Drawn) {
   return (
     <Section title={t.method.title}>
       <p>{points.runs}</p>
-      <p>
-        {fill(points.floor, {
-          factor: number(PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR, 1),
-          history: NOISE_FLOOR_MIN_HISTORY,
-        })}
-      </p>
+      <p>{fill(points.floor, { window: NOISE_FLOOR_WINDOW, history: NOISE_FLOOR_MIN_HISTORY })}</p>
       <p>
         {fill(points.confidence, {
-          high: percent(CONFIDENCE_THRESHOLDS.maxRelativeMadForHigh),
-          medium: percent(CONFIDENCE_THRESHOLDS.maxRelativeMadForMedium),
+          high: percent(CONFIDENCE_THRESHOLDS.maxSpreadForHigh),
+          medium: percent(CONFIDENCE_THRESHOLDS.maxSpreadForMedium),
         })}
       </p>
-      <p>{points.icons}</p>
+      <p>{points.counted}</p>
       {fingerprints.length === 0 ? null : (
         <>
           <h3>{t.method.environmentTitle}</h3>
@@ -161,31 +150,6 @@ function Method({ contents, words }: Drawn) {
           ))}
         </>
       )}
-    </Section>
-  );
-}
-
-/** the open questions of METHODOLOGY.md section 12 that weigh on this kind of document. */
-function Decisions({ contents, words }: Drawn) {
-  const { t, number, percent } = words;
-  const { evidence, config, commitments } = contents;
-  const { items } = t.decisions;
-  const values = {
-    factor: number(PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR, 1),
-    history: NOISE_FLOOR_MIN_HISTORY,
-    high: percent(CONFIDENCE_THRESHOLDS.maxRelativeMadForHigh),
-    medium: percent(CONFIDENCE_THRESHOLDS.maxRelativeMadForMedium),
-    grid: DEFAULT_GRID.gCO2ePerKwh,
-    model: config.referenceModel,
-  };
-  const numbers = (['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '12', '14', '17', '18'] as const).filter(
-    (item) => item !== '17' || commitments.length > 0,
-  );
-  return (
-    <Section title={t.decisions.title}>
-      <p>{t.decisions.lede}</p>
-      <Pairs numbered rows={numbers.map((item) => [item, fill(items[item], values)])} />
-      {evidence.kind === 'declaration' ? <p>{items.tiers}</p> : null}
     </Section>
   );
 }
@@ -255,7 +219,6 @@ export function Closing(drawn: Drawn) {
   return (
     <>
       <Method {...drawn} />
-      <Decisions {...drawn} />
       <RegisterBehind {...drawn} />
     </>
   );

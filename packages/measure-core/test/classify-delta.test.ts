@@ -21,8 +21,7 @@ function establishedFloor(value: number): NoiseFloor {
     metricId: 'transferred_bytes',
     unit: 'bytes',
     value,
-    sampleCount: 30,
-    scalingFactor: 1.2,
+    sampleCount: 20,
   };
 }
 
@@ -30,7 +29,7 @@ const noFloor: NoiseFloor = {
   status: 'insufficient-history',
   metricId: 'transferred_bytes',
   sampleCount: 4,
-  requiredCount: 20,
+  requiredCount: 10,
 };
 
 describe('classifyDelta', () => {
@@ -154,8 +153,7 @@ describe('classifyDelta', () => {
       metricId: 'request_count',
       unit: 'count',
       value: 2,
-      sampleCount: 30,
-      scalingFactor: 1.2,
+      sampleCount: 20,
     };
     expect(() => classifyDelta(metric(), metric(), floor)).toThrow('noise floor for');
   });

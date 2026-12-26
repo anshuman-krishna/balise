@@ -17,13 +17,14 @@ in `docs/DECISIONS/` as well as an entry here.
 - `extractMetrics`, `summariseResources` and `findings` over a raw capture.
 - `aggregateRuns`: median and median absolute deviation. There is no function
   here that returns a mean.
-- `computeNoiseFloor`, with `PROVISIONAL_NOISE_FLOOR_SCALING_FACTOR` and
-  `NOISE_FLOOR_MIN_HISTORY` exported under names that say they are provisional.
+- `computeNoiseFloor`: the spread that three of the last twenty sessions in four
+  stayed within, from ten sessions on. It was 1.2 times the median of past MADs,
+  with the factor as an option (ADR 0019).
 - `classifyDelta`: the one implementation of "a delta below the floor is not a
   change".
-- `gradeConfidence`, whose `ConfidenceContext.noiseFloor` is **required**. It
-  was optional once, and a scenario with no history graded high for eleven
-  weeks.
+- `gradeConfidence`, on the wider of a session's spread and the floor (ADR 0020).
+  `ConfidenceContext.noiseFloor` is **required**. It was optional once, and a
+  scenario with no history graded high for eleven weeks.
 - `unusedBytesFromCoverage`, which resolves V8's nested ranges and refuses
   rather than approximating when offsets fall outside the text.
 - A finding may carry a `ReferencePosition`, which is a percentile computed

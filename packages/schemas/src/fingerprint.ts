@@ -55,16 +55,9 @@ const KBPS = 1024 / 8;
 const MBPS = (1024 * 1024) / 8;
 
 /**
- * provisional. the exact parameters of a named profile are a methodology
- * decision (METHODOLOGY.md section 4, open decision 3) and are frozen only when
- * v1 is signed off. changing one after that is a breaking change to every
- * historical comparison, because it changes what a stored measurement meant.
- *
- * the table lives in the shared contract rather than in the runner because two
- * things read it: the runner, which applies it, and every surface that states
- * which environment a figure came from. a screen that typed "1.6 Mbps" beside a
- * profile the runner had since changed would be stating an environment that
- * never existed.
+ * the table of METHODOLOGY.md section 4. a fingerprint carries the name of a
+ * profile and not its network, so a number here never changes: other numbers are
+ * another profile, with a name of its own.
  */
 export const THROTTLE_PROFILES: Record<ThrottleProfile, ThrottleProfileDefinition> = {
   'desktop-fibre': {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readConfig } from '@balise/budgets';
+import { NOISE_FLOOR_MIN_HISTORY, NOISE_FLOOR_WINDOW } from '@balise/measure-core';
 import type { BudgetConfig, GridIntensity } from '@balise/schemas';
 import {
   assessBudgets,
@@ -20,10 +21,10 @@ async function seriesOf(register: TestRegister): Promise<Series[]> {
   return readSeries(readRegister(await register.entries()));
 }
 
-/** twenty sessions, the least that establishes a floor. */
+/** the least that gives the next session a floor. */
 async function withFloor(bytes = 842_000): Promise<TestRegister> {
   const register = new TestRegister();
-  for (let index = 0; index < 20; index += 1) await register.measured(ACTE, around(bytes));
+  for (let index = 0; index < NOISE_FLOOR_MIN_HISTORY; index += 1) await register.measured(ACTE, around(bytes));
   return register;
 }
 
@@ -45,19 +46,28 @@ describe('readSeries', () => {
     const session = latestMeasured((await seriesOf(register))[0]!)!;
     const figure = session.reading.figures.transferred_bytes;
     expect(figure).toMatchObject({ median: 843_000, mad: 1_000, runs: 5, confidence: 'low' });
-    expect(figure.floor).toMatchObject({ status: 'insufficient-history', sampleCount: 0, requiredCount: 20 });
+    expect(figure.floor).toMatchObject({ status: 'insufficient-history', sampleCount: 0, requiredCount: NOISE_FLOOR_MIN_HISTORY });
   });
 
   it('establishes the floor from the sessions before, never from the session itself', async () => {
     const register = await withFloor();
-    const twentieth = latestMeasured((await seriesOf(register))[0]!)!;
-    expect(twentieth.reading.figures.transferred_bytes.floor.status).toBe('insufficient-history');
+    const tenth = latestMeasured((await seriesOf(register))[0]!)!;
+    expect(tenth.reading.figures.transferred_bytes.floor.status).toBe('insufficient-history');
 
     // a wild session is judged against the calm ones before it.
     await register.measured(ACTE, around(842_000, 90_000));
     const figure = latestMeasured((await seriesOf(register))[0]!)!.reading.figures.transferred_bytes;
-    expect(figure.floor).toMatchObject({ status: 'established', value: 1_200, sampleCount: 20 });
-    expect(figure.confidence).toBe('medium');
+    expect(figure.floor).toMatchObject({ status: 'established', value: 6_000, sampleCount: NOISE_FLOOR_MIN_HISTORY });
+    // its own runs lie further apart than any page's floor allows for.
+    expect(figure.confidence).toBe('low');
+  });
+
+  it('forgets how noisy a page was before its last twenty sessions', async () => {
+    const register = new TestRegister();
+    for (let index = 0; index < 30; index += 1) await register.measured(ACTE, around(842_000, 40_000));
+    for (let index = 0; index < NOISE_FLOOR_WINDOW; index += 1) await register.measured(ACTE, around(842_000));
+    const { floor } = latestMeasured((await seriesOf(register))[0]!)!.reading.figures.transferred_bytes;
+    expect(floor).toMatchObject({ value: 6_000, sampleCount: NOISE_FLOOR_WINDOW });
   });
 
   it('starts a new history when the browser changes', async () => {
@@ -133,9 +143,10 @@ describe('compareSessions', () => {
       if (comparison.status !== 'compared') throw new Error(comparison.status);
       return comparison.deltas.find((delta) => delta.metricId === 'transferred_bytes')!.classification;
     };
-    expect(verdict(19, 20)).toBe('no-significant-change');
-    expect(verdict(20, 21)).toBe('regression');
-    expect(verdict(21, 20)).toBe('improvement');
+    const calm = NOISE_FLOOR_MIN_HISTORY;
+    expect(verdict(calm - 1, calm)).toBe('no-significant-change');
+    expect(verdict(calm, calm + 1)).toBe('regression');
+    expect(verdict(calm + 1, calm)).toBe('improvement');
     expect(verdict(0, 1)).toBe('indeterminate');
   });
 

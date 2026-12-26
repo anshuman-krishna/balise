@@ -7,7 +7,7 @@ import { quotedSessions, readContents, readFiles } from './contents.js';
 import { dayOf } from './words.js';
 
 /** raised whenever the same evidence would give another page. a test holds it to that. */
-export const TEMPLATE = 2;
+export const TEMPLATE = 3;
 
 export const DocumentKind = DocumentIssued.shape.kind;
 export type DocumentKind = z.infer<typeof DocumentKind>;

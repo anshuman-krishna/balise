@@ -133,13 +133,7 @@ export interface FindingThresholds {
   minimumBytes: number;
 }
 
-/**
- * provisional, and provisional in the same sense as the noise floor scaling
- * factor: these numbers decide what a public surface calls a problem, which is
- * a methodology decision and not an engineering one. METHODOLOGY.md section 12
- * carries them as open decision 15 and nothing is presented as evidence under
- * v1.0 until they are signed off.
- */
+/** provisional: these decide what is called a problem, and METHODOLOGY.md 12.1 still has them open. */
 export const PROVISIONAL_FINDING_THRESHOLDS: FindingThresholds = {
   unusedDecodedShare: { caution: 0.4, breach: 0.6 },
   thirdPartyShare: { caution: 0.2, breach: 0.35 },

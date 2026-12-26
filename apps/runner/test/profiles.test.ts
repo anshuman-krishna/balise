@@ -20,13 +20,19 @@ describe('PROFILES', () => {
     }
   });
 
-  it('throttles the mobile profiles and leaves fibre alone', () => {
-    expect(PROFILES['desktop-fibre'].network).toBeNull();
-    expect(PROFILES['desktop-fibre'].cpuThrottlingRate).toBe(1);
-    expect(PROFILES['mobile-4g'].network).not.toBeNull();
-    expect(PROFILES['mobile-3g'].network!.downloadBytesPerSecond).toBeLessThan(
-      PROFILES['mobile-4g'].network!.downloadBytesPerSecond,
-    );
+  // a fingerprint carries the name of a profile and not its network. sessions
+  // measured under other numbers would pass for comparable.
+  it('holds the numbers of METHODOLOGY.md section 4: other numbers are another profile', () => {
+    const kbps = (bytesPerSecond: number) => (bytesPerSecond * 8) / 1024;
+    const table = Object.values(PROFILES).map(({ id, network, ...rest }) => [
+      ...[id, network && [kbps(network.downloadBytesPerSecond), kbps(network.uploadBytesPerSecond), network.latencyMs]],
+      ...[rest.cpuThrottlingRate, rest.viewportWidth, rest.viewportHeight, rest.deviceScaleFactor],
+    ]);
+    expect(table).toEqual([
+      ['desktop-fibre', null, 1, 1440, 900, 1],
+      ['mobile-4g', [1.6 * 1024, 750, 150], 4, 390, 844, 3],
+      ['mobile-3g', [400, 400, 400], 4, 390, 844, 3],
+    ]);
   });
 });
 
