@@ -39,6 +39,8 @@ export async function measure(options: MeasureOptions): Promise<Measurement> {
   try {
     for (let run = 1; run <= requestedRuns; run += 1) {
       try {
+        // a browser that was told to close still opens a page or two.
+        signal?.throwIfAborted();
         measurement.runs.push(await captureRun(browser, capture));
       } catch (error) {
         measurement.failures.push({ run, message: failureMessage(signal?.aborted ? signal.reason : error) });

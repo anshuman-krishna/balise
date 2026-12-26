@@ -97,17 +97,18 @@ describe.skipIf(!(await browserInstalled()))('scan', () => {
   });
 
   it('is over with the first run that fails, since a figure takes all three', async () => {
-    let opened = 0;
+    let over = 0;
+    const asked: string[] = [];
     respond = (request) => {
-      opened += 1;
+      asked.push(`in run ${over + 1}`);
       request.socket.destroy();
     };
-    const { measurement } = await visit();
+    const { measurement } = await visit({ onRun: (finished) => (over = finished) });
     expect(measurement.failures).toEqual([
       { run: 1, message: expect.stringContaining('net::ERR_') },
       ...[2, 3].map((run) => ({ run, message: 'a run before it failed, and a figure takes all three' })),
     ]);
-    expect(opened).toBe(1);
+    expect(asked).toEqual(['in run 1']);
   });
 
   it('ends on time when no name server answers', async () => {
