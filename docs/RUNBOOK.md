@@ -274,6 +274,53 @@ balise serve --data /srv/balise --public-url https://balise.example.fr --proxy 1
 - **The log** goes to the terminal, one line for each request: method, path,
   status, duration. No query, no token, no address of a visitor.
 
+### With the free scan
+
+`--scan 200` lets anybody who reaches the server have a page opened in a browser on
+it, 200 times a day at most. Without the option there is no scan.
+[ADR 0018](DECISIONS/0018-a-strangers-address-is-opened-behind-one-door.md) says
+where that browser may go, and
+[ADR 0026](DECISIONS/0026-the-free-scan-keeps-nothing-and-shares-nothing.md) what a
+scan may cost and what is kept of it. What the server cannot see to itself has to be
+around it:
+
+- **A machine of its own, away from the registers.** A virtual machine, say, and a
+  `--data` folder that stays empty. Sandboxes of browsers have had holes, and behind
+  this one should be nothing worth taking.
+- **A ceiling for the memory.** Beside the server, a scan of a page of 450 KB
+  took 310 MB, and one of 8 MB with 18,000 elements 460 MB (private memory of all it
+  starts, on Windows 11). Fifty reports of the largest size add 100 MB.
+  A page that wants to takes all there is, for as long as its scan may last, and the
+  server has no means to stop it. systemd does:
+
+  ```ini
+  [Service]
+  User=balise-scan
+  # as this user, once before: balise browser
+  ExecStart=/usr/local/bin/balise serve --data /srv/balise-scan --public-url https://scan.example.fr --proxy 127.0.0.1 --scan 200
+  MemoryMax=2G
+  MemorySwapMax=0
+  TasksMax=600
+  OOMPolicy=continue
+  ```
+
+  With `OOMPolicy=continue` the service goes on when the kernel ends one of its
+  processes, and that scan has failed. For a container it is `--memory 2g
+  --memory-swap 2g --pids-limit 600`. **Neither has been tried yet.** Do that before
+  strangers can reach it, with a page that fills an array without end.
+- **User namespaces**, which chromium builds its sandbox from. Without them `--scan`
+  does not start, and says so. Ubuntu 24.04 gives them to every program after
+  `sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`, as the workflow of this
+  repository does it. In containers they are usually forbidden, which is one more
+  reason for a virtual machine.
+- **A name server that knows no internal names.** The time a refusal takes would tell
+  which of them exist.
+- **A firewall** that lets the machine out to its name server and to ports 80 and 443
+  of the public internet, and to nothing of the network it stands in.
+- **The log of the web server in front.** Ours has eight characters of the number of a
+  scan and no visitor. That one writes the address of the visitor next to the whole
+  number, which opens the report as long as there is one: leave `/api/scans` out of it.
+
 ---
 
 ## 10. What has no procedure yet
@@ -283,3 +330,4 @@ balise serve --data /srv/balise --public-url https://balise.example.fr --proxy 1
 - An alert when a chain does not hold (section 5) or a floor drifts (section 4).
   `balise verify` ends with 1, so a job that runs it every night is a start.
 - Deleting old captures. How long they are kept is not decided.
+- A site that asks not to be scanned. There is no list of such sites.

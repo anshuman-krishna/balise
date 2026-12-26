@@ -63,3 +63,4 @@ would otherwise have to reconstruct the reasoning from a diff.
 | [0023](0023-what-reproduces-is-read-from-many-runs.md) | What reproduces is read from many runs | Accepted |
 | [0024](0024-the-server-keeps-registers-and-writes-none.md) | The server keeps registers and writes none | Accepted |
 | [0025](0025-windows-nobody-clicked-for-stay-shut.md) | Windows nobody clicked for stay shut | Accepted |
+| [0026](0026-the-free-scan-keeps-nothing-and-shares-nothing.md) | The free scan keeps nothing and shares nothing | Accepted |
