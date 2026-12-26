@@ -52,7 +52,7 @@ would otherwise have to reconstruct the reasoning from a diff.
 | [0012](0012-no-body-is-read-back.md) | No body is read back | Accepted |
 | [0013](0013-a-document-carries-its-evidence.md) | A document carries its evidence | Accepted |
 | [0014](0014-one-reader-for-what-people-write.md) | One reader for the files people write | Accepted |
-| [0015](0015-nothing-is-decided-on-what-does-not-reproduce.md) | Nothing is decided on a metric that does not reproduce | Accepted |
+| [0015](0015-nothing-is-decided-on-what-does-not-reproduce.md) | Nothing is decided on a metric that does not reproduce | Accepted, in part superseded by 0023 |
 | [0016](0016-the-service-is-where-the-page-ends-up.md) | The service is where the page ends up | Accepted |
 | [0017](0017-the-browser-asks-for-nothing-of-its-own.md) | The browser asks for nothing of its own | Accepted |
 | [0018](0018-a-strangers-address-is-opened-behind-one-door.md) | A stranger's address is opened behind one door | Accepted |
@@ -60,3 +60,4 @@ would otherwise have to reconstruct the reasoning from a diff.
 | [0020](0020-a-grade-says-how-far-another-session-could-lie.md) | A grade says how far another session could lie | Accepted |
 | [0021](0021-the-parameters-of-the-method-stand.md) | The parameters of the method stand | Accepted |
 | [0022](0022-the-method-stays-a-draft-until-somebody-outside-has-read-it.md) | The method stays a draft until somebody outside has read it | Accepted |
+| [0023](0023-what-reproduces-is-read-from-many-runs.md) | What reproduces is read from many runs | Accepted |

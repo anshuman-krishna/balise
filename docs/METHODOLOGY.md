@@ -523,6 +523,10 @@ This is tested against a fixture site on every merge, and the test is slow on
 purpose. If it becomes flaky, the fix is to find the source of non-determinism.
 It is never to loosen the assertion.
 
+Nothing is asserted about a metric that section 11.1 says does not reproduce, as
+Balise gives no verdict on it either. Each run on GitHub shows the figures of all
+six on its page.
+
 ### 11.1 What the test says
 
 Run twice on 24 December 2026, on a shared Windows 11 laptop outside the pinned
@@ -545,11 +549,14 @@ said it had, then seventeen. The five other metrics gave the same figures both
 times, on a page that serves the same bytes to every request.
 
 The verdicts in this table come from the rule of version 1.0-draft (section 13).
-The test has yet to be run again under the one of section 7.
+What the test says under the one of section 7 is not in it yet.
 
 Until script time reproduces, `js_execution_ms` is reported with the spread of its
 runs and nothing else: it gets no confidence grade and no verdict, and a limit or an
-engagement on it is shown as not settled, neither held nor exceeded.
+engagement on it is shown as not settled, neither held nor exceeded. It reproduces
+when fewer than one comparison in a hundred was called a change, over fifteen runs of
+the test on GitHub's machine and fifteen on a laptop somebody is working on
+([ADR 0023](DECISIONS/0023-what-reproduces-is-read-from-many-runs.md)).
 
 ### 11.2 What the rule costs
 
@@ -655,6 +662,8 @@ spread. A heavier page has not been tried.
 - Section 9: grades go by the wider of a session's spread and the floor, no longer
   by the MAD of its runs.
 - Section 1: what a page makes itself (`blob:`) is not counted.
+- Section 11: the test no longer expects script time to fail. It reports it, and
+  11.1 says what it takes to be judged again.
 - Section 12: fifteen of the eighteen questions are answered. No number in use
   changed by that.
 

@@ -1,6 +1,6 @@
 # 0015. Nothing is decided on a metric that does not reproduce
 
-- **Status**: Accepted
+- **Status**: Accepted. What the suite expects of script time is superseded by [0023](0023-what-reproduces-is-read-from-many-runs.md)
 - **Date**: 2026-12-25
 - **Area**: statistics
 

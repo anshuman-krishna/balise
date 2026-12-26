@@ -1,3 +1,4 @@
+import { availableParallelism, cpus, platform } from 'node:os';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MetricId, type AggregatedMetrics, type DeltaClassification, type EnvironmentFingerprint } from '@balise/schemas';
 import {
@@ -29,8 +30,9 @@ import { startFixtureSite, type FixtureSite } from '../test/fixture-site.js';
 // what a floor is made of at most, and one more to serve as the baseline.
 const SESSIONS = NOISE_FLOOR_WINDOW + 1;
 
-// what does not pass is expected to fail below, so the suite turns red the day
-// it does, and the list has to be corrected.
+// nothing is asserted about the others. one run can go either way for them, and a
+// test that has to fail would be red by luck. ADR 0023 says how many runs it takes
+// to get one off that list.
 const REPRODUCIBLE = MetricId.options.filter((metricId) => !NOT_REPRODUCIBLE.includes(metricId));
 
 const installed = await browserInstalled();
@@ -50,10 +52,7 @@ describe.skipIf(!installed)('reproducibility', () => {
     }
   });
 
-  afterAll(async () => {
-    await site?.close();
-    console.log(`${SESSIONS} sessions of ${DEFAULT_RUNS} runs\n${MetricId.options.map(summary).join('\n')}`);
-  });
+  afterAll(() => site?.close());
 
   const aggregates = (metricId: MetricId) => sessions.map((session) => getAggregatedMetric(session, metricId)!);
 
@@ -97,11 +96,16 @@ describe.skipIf(!installed)('reproducibility', () => {
     expect(computeNoiseFloor(sessions, metricId).status).toBe('established');
   });
 
-  const sameEveryTime = (metricId: MetricId) => {
+  it.each(REPRODUCIBLE)('gives %s the same verdict and the same grade every time', (metricId) => {
     expect(new Set(verdicts(metricId)), 'nothing changed').toEqual(new Set(['no-significant-change']));
     expect(new Set(grades(metricId)).size, 'one confidence grade').toBe(1);
-  };
+  });
 
-  it.each(REPRODUCIBLE)('gives %s the same verdict and the same grade every time', sameEveryTime);
-  it.fails.each(NOT_REPRODUCIBLE)('does not yet give %s the same verdict every time', sameEveryTime);
+  it('says what it saw of every metric', async ({ annotate }) => {
+    const machine = `${platform()}, ${cpus()[0]?.model.trim()}, ${availableParallelism()} threads`;
+    const table = [`${SESSIONS} sessions of ${DEFAULT_RUNS} runs on ${machine}`, ...MetricId.options.map(summary)].join('\n');
+    console.log(table);
+    // on github the log is for people who are signed in, and a notice is for everybody.
+    await annotate(table);
+  });
 });
