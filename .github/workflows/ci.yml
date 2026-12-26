@@ -9,17 +9,15 @@ on:
 permissions:
   contents: read
 
-env:
-  # hosted runners have no user namespaces to build chromium's sandbox from. the
-  # machine is thrown away and only ever loads our own fixture pages.
-  BALISE_CHROMIUM_SANDBOX: 'off'
-
 jobs:
   check:
     # the newest ubuntu the pinned playwright-core knows the system packages of.
     # move it together with playwright-core.
     runs-on: ubuntu-24.04
     steps:
+      # chromium builds its sandbox from user namespaces, which ubuntu gives only
+      # to programs it knows. without the sandbox no scan runs, tested or not.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -56,9 +54,10 @@ jobs:
 
   reproducibility:
     # METHODOLOGY.md section 11. slow on purpose, and never moved to a nightly
-    # job for being slow. the same machine image as `check`, for the same reason.
+    # job for being slow. the same machine as `check`, for the same reasons.
     runs-on: ubuntu-24.04
     steps:
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
