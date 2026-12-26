@@ -58,12 +58,12 @@ describe('a document', () => {
     }
     expect(digests).toMatchInlineSnapshot(`
       {
-        "annexe en": "cd4682cfd4a3031a",
-        "annexe fr": "a2b3f1a644d5a4ad",
-        "declaration en": "44e41db94435da08",
-        "declaration fr": "114ed2c086f87f68",
-        "rapport en": "ee53cb76d1a12a42",
-        "rapport fr": "0edf218a457a1fb4",
+        "annexe en": "1ce62abba3091166",
+        "annexe fr": "bf115922c0bacc20",
+        "declaration en": "14e1540c8adf5f49",
+        "declaration fr": "8e14447ba3fee55e",
+        "rapport en": "c95a8646983a036c",
+        "rapport fr": "9daf75552db85ffe",
       }
     `);
   });
@@ -185,7 +185,7 @@ describe('the execution report', () => {
     const html = await draw('rapport');
     const text = textOf(html);
     expect(text).toContain('période du 1er août 2026 au 31 août 2026');
-    expect(text).toContain('Une hausse au-dessus du plancher de bruit de 6 ko.');
+    expect(text).toContain('Une hausse au-dessus du plancher de bruit de 6,0 ko.');
     expect(rowWith(html, "La page d'accueil", '932 ko ± 1,0 ko', '850 ko', '28')).toHaveLength(1);
     expect(text).toContain('L’entrée 22 a été écartée : la page était en maintenance');
     expect(text).toContain(
