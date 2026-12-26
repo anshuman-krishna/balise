@@ -3,11 +3,9 @@ import { isAbsolute, join, resolve } from 'node:path';
 import type { BudgetConfig, OrganizationId } from '@balise/schemas';
 import { fill } from '@balise/i18n';
 import { CONFIG_FILE, readConfig, type FileIssue } from '@balise/budgets';
-import { openFileRegister, type FileRegister } from '@balise/ledger/file';
+import { openFileRegister, REGISTER_FOLDER, type FileRegister } from '@balise/ledger/file';
 import { readRegister, readSeries, type Register, type Series } from '@balise/evidence';
 import { UsageError, type Session } from './io.js';
-
-export const REGISTER_FOLDER = '.balise';
 
 export interface Workspace {
   folder: string;

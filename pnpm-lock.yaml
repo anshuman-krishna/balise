@@ -128,6 +128,21 @@ importers:
 
   apps/server:
     dependencies:
+      '@balise/budgets':
+        specifier: workspace:*
+        version: link:../../packages/budgets
+      '@balise/documents':
+        specifier: workspace:*
+        version: link:../../packages/documents
+      '@balise/evidence':
+        specifier: workspace:*
+        version: link:../../packages/evidence
+      '@balise/ledger':
+        specifier: workspace:*
+        version: link:../../packages/ledger
+      '@balise/rule-packs':
+        specifier: workspace:*
+        version: link:../../packages/rule-packs
       '@balise/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas

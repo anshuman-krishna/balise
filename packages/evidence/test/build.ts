@@ -59,6 +59,7 @@ export const around = (bytes: number, spread = 1_000): RunNumbers[] =>
 export class TestRegister {
   readonly store: LedgerStore;
   readonly captures = new Map<string, RawCapture>();
+  readonly organization: OrganizationId;
   readonly #keep: ((capture: RawCapture) => Promise<Sha256>) | undefined;
   #clock: number;
 
@@ -66,8 +67,10 @@ export class TestRegister {
   constructor(
     into?: LedgerStore & { putCapture: (capture: unknown) => Promise<Sha256> },
     startsAt = '2026-08-01T06:00:00.000Z',
+    organization = ORG,
   ) {
     this.store = into ?? createMemoryStore();
+    this.organization = organization;
     this.#keep = into?.putCapture;
     this.#clock = Date.parse(startsAt);
   }
@@ -130,10 +133,10 @@ export class TestRegister {
   ): Promise<LedgerEntry> {
     return append(
       this.store,
-      { organizationId: ORG, kind, refId, payload, ...(supersedes === undefined ? {} : { supersedes }) },
+      { organizationId: this.organization, kind, refId, payload, ...(supersedes === undefined ? {} : { supersedes }) },
       { now: this.now },
     );
   }
 
-  entries = () => this.store.read(ORG);
+  entries = () => this.store.read(this.organization);
 }

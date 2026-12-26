@@ -6,6 +6,9 @@ import { canonicalise } from './canonical.js';
 import { sha256 } from './hash.js';
 import type { LedgerStore } from './store.js';
 
+/** where a register is, in the folder of the service it is about. */
+export const REGISTER_FOLDER = '.balise';
+
 const LOCK_WAIT_MS = 10_000;
 const TAIL_BYTES = 65_536;
 
