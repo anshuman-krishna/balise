@@ -8,7 +8,6 @@ describe('recordedUrl', () => {
     ['https://exemple.fr/page#jeton=abc', 'https://exemple.fr/page'],
     ['https://jeanne:secret@exemple.fr/', 'https://exemple.fr/'],
     ['http://localhost:4173/a?b#c', 'http://localhost:4173/a?'],
-    ['blob:https://exemple.fr/3f2504e0-4f89-11d3-9a0c-0305e82c3301', 'blob:https://exemple.fr/'],
   ])('%s is recorded as %s', (address, expected) => {
     expect(recordedUrl(address)).toBe(expected);
   });

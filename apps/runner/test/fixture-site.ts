@@ -133,6 +133,12 @@ for (const word of words.slice(0, 1500)) list.append(Object.assign(document.crea
     '/open': '<script>fetch("/stream?session=s3cr3t")</script>',
     '/framed': `<iframe src="${elsewhere}/frame"></iframe>`,
     '/private': '<script src="/app.js?session=s3cr3t#frag"></script>',
+    // two files that never cross the wire, one of them made from one that did.
+    '/assembled': `<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><script>
+fetch('/app.js').then((response) => response.blob()).then((copy) => {
+  document.body.append(Object.assign(document.createElement('script'), { src: URL.createObjectURL(copy) }));
+});
+</script>`,
     '/cached': '<script src="/cached.js"></script>',
   };
 

@@ -78,6 +78,9 @@ const hasNoBody = (method: string, status: number) => method === 'HEAD' || [204,
 
 const withoutFragment = (url: string) => url.split('#', 1)[0]!;
 
+/** put together by the page out of what it already has. playwright reports these, and leaves `data:` out by itself. */
+const madeByThePage = (url: string) => url.startsWith('blob:');
+
 /**
  * everything a page asked for from the moment it is created until `stop`.
  *
@@ -153,6 +156,7 @@ export class NetworkLog {
   }
 
   readonly #onRequest = (request: Request): void => {
+    if (madeByThePage(request.url())) return;
     this.#requestCount += 1;
     this.#loading.add(request);
   };
@@ -167,7 +171,7 @@ export class NetworkLog {
   }
 
   readonly #onResponse = (response: Response): void => {
-    this.#responses.push(response);
+    if (!madeByThePage(response.url())) this.#responses.push(response);
   };
 
   /**

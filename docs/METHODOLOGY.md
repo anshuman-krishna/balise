@@ -32,7 +32,7 @@ Six metrics are extracted from every run:
 | Metric | Unit | Definition |
 | --- | --- | --- |
 | `transferred_bytes` | bytes | Sum, over every response, of the encoded response body plus its response headers. What crossed the wire, not what the page decompressed to. |
-| `request_count` | count | Every request the page issued, including redirects and requests that returned no body. |
+| `request_count` | count | Every request the page sent, including redirects and requests that returned no body. |
 | `dom_node_count` | count | `document.getElementsByTagName("*").length` at network idle. |
 | `js_execution_ms` | ms | Chrome DevTools Protocol `Performance.getMetrics` → `ScriptDuration`, converted from seconds. Wall-clock time of the measured load only. |
 | `third_party_bytes` | bytes | Transferred bytes from any origin other than the service origin. |
@@ -45,9 +45,12 @@ the two, and it is the one that reflects what the page settles at.
 **Third party** means a different origin than the service's, decided by exact
 origin comparison and nothing else. The service origin is the one the page is on
 when it is measured: an address that redirects to another origin is measured
-there, and only its redirect counts as third party. A resource whose URL cannot
-be parsed, or whose origin is opaque (`data:`, `blob:`, `about:`), has no network
-host of its own and is counted as first party rather than guessed at.
+there, and only its redirect counts as third party.
+
+**What a page makes out of what it already has is not counted.** An image written
+into the document (`data:`) or a script put together in the browser (`blob:`) never
+crosses the wire. It is no request, it weighs nothing, and it is not in the
+inventory. The file it was made from is.
 
 Every metric in this table falls into the same direction of harm: it regresses
 when it grows.
@@ -163,6 +166,9 @@ decode counted without its response headers, a few hundred bytes. And after each
 measured load the runner asked the site again for what the browser had not kept,
 broken pictures and prefetched files, which entered no figure and did appear in
 the site's own logs.
+
+Until 26 December 2026 a file the page had put together itself (`blob:`) counted
+as a request and was listed with the others.
 
 ## 2. What is not measured
 
@@ -580,8 +586,9 @@ open.
 5. **Default run count**, currently 5, and the floor of 3.
 6. **`dom_node_count` reads at network idle**, not at load.
 7. **Transferred bytes counts response headers** alongside the encoded body.
-8. **Opaque and unparsable origins count as first party.** The alternative is a
-   separate "unattributed" bucket.
+8. **An address without a readable host counts as first party.** The runner
+   records none, since what has no host never crossed the wire (section 1). A
+   capture from elsewhere may hold one.
 9. **The default grid intensity** used when no visitor geography exists.
 10. **The default reference model**, currently SWD v4, and whether a customer may
     change it, and whether that change is written to the ledger.

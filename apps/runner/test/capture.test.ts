@@ -113,6 +113,14 @@ describe.skipIf(!installed)('captureRun', () => {
     expect(capture.resources.filter((entry) => entry.cutShort).map((entry) => entry.url)).toEqual([picture.url]);
   });
 
+  it('counts nothing the page made itself: no request, no bytes, no line in the inventory', async () => {
+    const { capture } = await run('/assembled');
+    // html, head, meta, title, link, body, img and two scripts: the made one was put in.
+    expect(capture.domNodeCountAtNetworkIdle).toBe(9);
+    expect(capture.requestCount).toBe(3);
+    expect(capture.resources.map(({ url }) => new URL(url).pathname)).toEqual(['/assembled', '/style.css', '/app.js']);
+  });
+
   it('records of every kind of answer what the server put on the wire, to the byte', async () => {
     const paths = [
       ...['/answers', '/app.js', '/zipped.js', '/chunked.js', '/revalidated.js', '/ahead.js'],
