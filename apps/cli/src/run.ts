@@ -57,13 +57,15 @@ const workspaceOf = (session: Session, values: Values) => openWorkspace(session,
 
 const COMMANDS: Record<keyof Catalog['cli']['commands'], Command> = {
   init: {
-    synopsis: '[--url https://exemple.fr] [--service nom] | --dossier | --answers',
+    synopsis: '[--url https://exemple.fr] [--service nom] | [--dossier] [--answers]',
     options: { url: text, service: text, dossier: flag, answers: flag },
-    run: (session, values) =>
-      init(session, resolve(session.io.cwd, (values.dir as string | undefined) ?? '.'), {
-        file: values.dossier === true ? 'dossier' : values.answers === true ? 'answers' : 'config',
+    run: (session, values) => {
+      const asked = (['dossier', 'answers'] as const).filter((file) => values[file] === true);
+      return init(session, resolve(session.io.cwd, (values.dir as string | undefined) ?? '.'), {
+        files: asked.length === 0 ? ['config'] : asked,
         ...optional(values, 'url', 'service'),
-      }),
+      });
+    },
   },
   measure: {
     synopsis: '[page | https://...]... [--sessions 21] [--profile mobile-4g] [--pass cold] [--runs 5] [--base-url ...] [--coverage]',

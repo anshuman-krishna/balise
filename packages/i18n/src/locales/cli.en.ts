@@ -48,6 +48,7 @@ export const cli = {
   },
   init: {
     exists: '{file} is already there, it was left as it is.',
+    notForThese: '--url and --service are for balise.yml. ask for that one alone: balise init --url https://exemple.fr',
     written: '{file} written. put your pages and your limits in it, then: balise measure',
     dossier: '{file} written. say in it who hands the documents over and to whom, then: balise document annexe',
     answers: '{file} written, with the {count} criteria of {pack}. answer them, then: balise attest --by "your name"',

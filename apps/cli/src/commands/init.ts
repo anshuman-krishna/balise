@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONFIG_FILE } from '@balise/budgets';
 import { ANSWERS_FILE, answersTemplate, DOSSIER_FILE, dossierTemplate, packReference } from '@balise/documents';
@@ -8,22 +9,26 @@ import { slug, writeNew } from '../workspace.js';
 
 export type InitFile = 'config' | 'dossier' | 'answers';
 
-/** writes one of the three files people fill in, never over one that is there. */
+/** writes the files people fill in, all that were asked for or none, and never over one that is there. */
 export async function init(
   session: Session,
   folder: string,
-  options: { file: InitFile; url?: string; service?: string },
+  options: { files: readonly InitFile[]; url?: string; service?: string },
 ): Promise<number> {
   const { io, t, locale } = session;
   const strings = t.cli.init;
-  const { name, text, next } = {
+  if (!options.files.includes('config') && (options.url ?? options.service) !== undefined) throw new UsageError(strings.notForThese);
+  const templates = {
     config: () => ({ name: CONFIG_FILE, text: configTemplate(t, options), next: strings.written }),
     dossier: () => ({ name: DOSSIER_FILE, text: dossierTemplate(locale), next: strings.dossier }),
     answers: () => ({ name: ANSWERS_FILE, text: answersTemplate(pack, locale), next: strings.answers }),
-  }[options.file]();
-  const file = join(folder, name);
-  await writeNew(session, file, text);
-  io.out(fill(next, { file, count: pack.criteria.length, pack: packReference(pack) }));
+  };
+  const files = options.files.map((one) => templates[one]()).map(({ name, ...rest }) => ({ file: join(folder, name), ...rest }));
+  for (const { file } of files) if (existsSync(file)) throw new UsageError(fill(strings.exists, { file }));
+  for (const { file, text, next } of files) {
+    await writeNew(session, file, text);
+    io.out(fill(next, { file, count: pack.criteria.length, pack: packReference(pack) }));
+  }
   return 0;
 }
 

@@ -50,6 +50,7 @@ export const cli: typeof en = {
   },
   init: {
     exists: '{file} existe déjà, il est resté tel quel.',
+    notForThese: '--url et --service concernent balise.yml. demandez-le seul : balise init --url https://exemple.fr',
     written: '{file} écrit. mettez-y vos pages et vos limites, puis : balise measure',
     dossier: '{file} écrit. dites-y qui remet les documents et à qui, puis : balise document annexe',
     answers: '{file} écrit, avec les {count} critères de {pack}. répondez-y, puis : balise attest --by "votre nom"',

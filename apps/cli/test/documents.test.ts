@@ -60,6 +60,21 @@ describe('init', () => {
     expect(await balise('init', '--dossier')).toMatchObject({ code: 2, err: expect.stringContaining('already there') });
     expect(await readFile(at('dossier.yml'), 'utf8')).toBe('supplier: Atelier Sextant');
   });
+
+  it('writes both at once, or neither when one is there', async () => {
+    const both = () => balise('init', '--dossier', '--answers');
+    expect(await both()).toMatchObject({ code: 0, err: '' });
+    expect((await readdir(folder)).sort()).toEqual(['dossier.yml', 'reponses.yml']);
+    await rm(at('dossier.yml'));
+    expect(await both()).toMatchObject({ code: 2, err: expect.stringContaining('reponses.yml is already there') });
+    expect(await readdir(folder)).toEqual(['reponses.yml']);
+  });
+
+  it('takes an address for balise.yml only', async () => {
+    const { code, err } = await balise('init', '--dossier', '--url', 'https://exemple.fr');
+    expect([code, err]).toEqual([2, expect.stringContaining('--url and --service are for balise.yml')]);
+    expect(await readdir(folder)).toEqual([]);
+  });
 });
 
 describe('attest', () => {
