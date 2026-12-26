@@ -170,15 +170,18 @@ const COMMANDS: Record<keyof Catalog['cli']['commands'], Command> = {
     run: (session, values) => push(session, folderOf(session, values)),
   },
   serve: {
-    synopsis: '[--port 3210] | --data registres [--host 0.0.0.0] [--public-url https://balise.exemple.fr --proxy 127.0.0.1]',
-    options: { port: text, host: text, data: text, 'public-url': text, proxy: text },
-    run: (session, values) =>
-      serve(session, () => workspaceOf(session, values), {
+    synopsis: '[--port 3210] | --data registres [--host 0.0.0.0] [--public-url https://balise.exemple.fr --proxy 127.0.0.1] [--scan 200]',
+    options: { port: text, host: text, data: text, 'public-url': text, proxy: text, scan: text },
+    run: (session, values) => {
+      const scan = whole(session, values, 'scan');
+      return serve(session, () => workspaceOf(session, values), {
         port: whole(session, values, 'port') ?? 3210,
         host: typeof values.host === 'string' ? values.host : '127.0.0.1',
         ...optional(values, 'data', 'proxy'),
         ...(typeof values['public-url'] === 'string' ? { publicUrl: values['public-url'] } : {}),
-      }),
+        ...(scan === undefined ? {} : { scan }),
+      });
+    },
   },
   token: {
     synopsis: 'create --data registres --org metropole --name "ci" [--scope ingest,read] [--days 365] | list --data registres | revoke 3f2a... --data registres',

@@ -1,4 +1,5 @@
 import { catalogs, type Catalog, type Locale } from '@balise/i18n';
+import type { ScannerProcess } from '@balise/runner';
 
 /** everything a command touches outside its own folder. tests pass their own. */
 export interface Io {
@@ -12,6 +13,8 @@ export interface Io {
   systemLocale: string;
   /** the folder the built app is in. */
   app: string;
+  /** what opens an address for a stranger, in a process of its own. */
+  scanner: ScannerProcess;
   /** waits until someone asks the tool to stop. only a command that would run for ever does. */
   stopped: () => Promise<void>;
 }

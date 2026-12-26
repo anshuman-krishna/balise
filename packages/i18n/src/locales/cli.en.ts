@@ -10,7 +10,7 @@ export const cli = {
     document: 'make the tender annex, the execution report or the ecodesign declaration, from the register',
     verify: 'recompute every hash and every figure, of the register or of a document someone gave you',
     push: 'send the register of this folder, and the files filled in beside it, to the server in BALISE_SERVER',
-    serve: 'show this folder in a browser, or keep the registers of several organisations',
+    serve: 'show this folder in a browser, or keep the registers of several organisations. --scan opens addresses visitors type, so many a day',
     token: 'give and take back the tokens people and machines reach a server with',
     browser: 'download the one browser build measurements are made with',
   },
@@ -85,6 +85,10 @@ export const cli = {
     badPublicUrl: '--public-url takes the https address people will use.',
     badProxy: '--proxy takes the ip address your web server asks from, such as 127.0.0.1.',
     openToAll: 'to be reached from other machines, the server needs --data and --public-url: tokens do not travel without https.',
+    scanNeedsSandbox:
+      '--scan opens addresses strangers type, and BALISE_CHROMIUM_SANDBOX has turned the browser’s sandbox off. one of the two has to go.',
+    noSandboxHere:
+      'the browser does not start with its sandbox here, and without it no stranger’s address is opened. on linux the sandbox needs user namespaces, see docs/RUNBOOK.md. ({reason})',
   },
   init: {
     exists: '{file} is already there, it was left as it is.',
@@ -190,6 +194,7 @@ export const cli = {
     own: 'this folder is at {address}\nthe address holds a key that is good until you stop this with ctrl+c.',
     shared: 'listening on {address}, for whoever has a token. stop with ctrl+c.',
     noApp: 'this tool was built without the app: registers are kept and handed out, and there is no page to look at them.',
+    scan: 'the free scan is open, {count} a day at most: addresses that visitors type are opened in a browser on this machine. docs/RUNBOOK.md says what to put around it.',
     oneVisitor: 'without --proxy, everybody who comes through {address} counts as one visitor and shares one set of limits.',
   },
   token: {

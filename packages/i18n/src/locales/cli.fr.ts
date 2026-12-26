@@ -12,7 +12,7 @@ export const cli: typeof en = {
     document: 'produit l’annexe, le rapport d’exécution ou la déclaration d’écoconception, à partir du registre',
     verify: 'recalcule chaque empreinte et chaque valeur, du registre ou d’un document qu’on vous a remis',
     push: 'envoie le registre de ce dossier, et les fichiers remplis à côté, au serveur de BALISE_SERVER',
-    serve: 'montre ce dossier dans un navigateur, ou tient les registres de plusieurs organisations',
+    serve: 'montre ce dossier dans un navigateur, ou tient les registres de plusieurs organisations. --scan ouvre des adresses tapées par les visiteurs, tant par jour',
     token: 'donne et reprend les jetons avec lesquels personnes et machines accèdent à un serveur',
     browser: 'télécharge la version du navigateur qui sert aux mesures',
   },
@@ -87,6 +87,10 @@ export const cli: typeof en = {
     badPublicUrl: '--public-url attend l’adresse https que les gens utiliseront.',
     badProxy: '--proxy attend l’adresse ip d’où votre serveur web envoie ses demandes, par exemple 127.0.0.1.',
     openToAll: 'pour être joint depuis d’autres machines, le serveur demande --data et --public-url : sans https, aucun jeton ne circule.',
+    scanNeedsSandbox:
+      '--scan ouvre des adresses tapées par des inconnus, et BALISE_CHROMIUM_SANDBOX a coupé le bac à sable du navigateur. l’un des deux doit partir.',
+    noSandboxHere:
+      'le navigateur ne démarre pas ici avec son bac à sable, et sans lui aucune adresse d’un inconnu n’est ouverte. sous linux, il lui faut les espaces de noms utilisateur, voir docs/RUNBOOK.md. ({reason})',
   },
   init: {
     exists: '{file} existe déjà, il est resté tel quel.',
@@ -195,6 +199,7 @@ export const cli: typeof en = {
     own: 'ce dossier est à l’adresse {address}\nelle contient une clé, valable jusqu’à ce que vous arrêtiez avec ctrl+c.',
     shared: 'à l’écoute sur {address}, pour qui a un jeton. ctrl+c pour arrêter.',
     noApp: 'cet outil a été construit sans l’application : il garde et rend les registres, sans page pour les regarder.',
+    scan: 'le scan gratuit est ouvert, {count} par jour au plus : des adresses tapées par les visiteurs s’ouvrent dans un navigateur sur cette machine. docs/RUNBOOK.md dit quoi mettre autour.',
     oneVisitor: 'sans --proxy, tous ceux qui passent par {address} comptent pour un seul visiteur et se partagent les mêmes limites.',
   },
   token: {

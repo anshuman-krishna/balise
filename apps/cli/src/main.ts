@@ -14,6 +14,7 @@ process.exitCode = await run(process.argv.slice(2), {
   now: () => new Date(),
   systemLocale: process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale,
   app: join(import.meta.dirname, 'web'),
+  scanner: { module: join(import.meta.dirname, 'scan-worker.js') },
   stopped: () =>
     new Promise((resolve) => {
       for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => resolve());

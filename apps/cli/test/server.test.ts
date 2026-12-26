@@ -4,7 +4,8 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { chromium, type Browser } from 'playwright-core';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { packagedFonts } from '@balise/documents/fonts';
 import { readRegister } from '@balise/evidence';
 import { around, scenarioOf, TestRegister } from '@balise/evidence/testing';
@@ -283,6 +284,52 @@ describe('balise serve', () => {
     const behind = ['--data', 'data', '--public-url', 'https://balise.example'];
     expect((await served(behind, async () => {})).out).toContain('counts as one visitor');
     expect((await served([...behind, '--proxy', '127.0.0.1'], async () => {})).out).not.toContain('one visitor');
+  });
+
+  describe('with the free scan', () => {
+    const launch = vi.spyOn(chromium, 'launch');
+    beforeEach(() => void launch.mockReset());
+    afterAll(() => launch.mockRestore());
+    const starts = () => launch.mockResolvedValue({ close: async () => {} } as Browser);
+
+    it('opens what visitors type in a process of its own, so many a day', async () => {
+      starts();
+      const scanner = { module: join(root, 'scanner.mjs') };
+      await writeFile(
+        scanner.module,
+        `process.once('message', ({ url }) => process.send({ kind: 'failed', message: 'asked for ' + url }, () => process.disconnect()));`,
+      );
+      const { out, err } = await served(['--data', 'data', '--scan', '1'], async (address) => {
+        const scans = new URL('/api/scans', address);
+        const ask = () =>
+          fetch(scans, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"address":"un.example"}' });
+        const { id } = (await (await ask()).json()) as { id: string };
+        await vi.waitFor(async () => expect(await (await fetch(`${scans.href}/${id}`)).json()).toEqual({ state: 'failed' }), 20_000);
+        expect((await ask()).status).toBe(503);
+      }, { scanner });
+      expect(out).toContain('the free scan is open, 1 a day at most');
+      expect(err).toMatch(/^scan [0-9a-f]{8} failed: asked for https:\/\/un\.example\/$/);
+      expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ chromiumSandbox: true }));
+    });
+
+    it('does not start while the sandbox of the browser is turned off', async () => {
+      starts();
+      const env = { BALISE_CHROMIUM_SANDBOX: 'off' };
+      await expect(served(['--scan', '5'], async () => {}, { env })).rejects.toThrow('one of the two has to go');
+      expect(launch).not.toHaveBeenCalled();
+    });
+
+    it('does not start where the browser cannot have its sandbox', async () => {
+      launch.mockRejectedValue(new Error('browserType.launch: closed\nNo usable sandbox!'));
+      await expect(served(['--scan', '5'], async () => {})).rejects.toThrow(/without it no stranger’s address is opened.*launch: closed/);
+    });
+
+    it('is not there unless it was asked for', async () => {
+      await served([], async (address) => {
+        expect(await (await fetch(new URL('/api/session', address))).json()).toMatchObject({ scans: null });
+      });
+      expect(launch).not.toHaveBeenCalled();
+    });
   });
 
   it('keeps registers without the app, and shows nothing without it', async () => {

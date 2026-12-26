@@ -26,7 +26,7 @@ await build({
 });
 await build({
   ...common,
-  entryPoints: ['src/main.ts'],
+  entryPoints: { main: 'src/main.ts', 'scan-worker': '../runner/src/scan-worker.ts' },
   // what draws and reads a pdf is loaded by the commands that need it.
   splitting: true,
   target: 'node22',

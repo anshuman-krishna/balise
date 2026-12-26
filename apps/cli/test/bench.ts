@@ -11,6 +11,7 @@ export const STILL: Io = {
   now: () => new Date('2026-09-01T08:00:00.000Z'),
   systemLocale: 'en-GB',
   app: '.',
+  scanner: { module: '.' },
   stopped: () => Promise.resolve(),
 };
 
