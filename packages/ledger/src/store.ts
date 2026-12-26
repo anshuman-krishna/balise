@@ -1,5 +1,8 @@
 import type { LedgerEntry, OrganizationId } from '@balise/schemas';
 
+/** where a chain ends. the next entry needs no more of it. */
+export type Position = Pick<LedgerEntry, 'sequence' | 'entryHash'>;
+
 /**
  * where a chain is kept. there is no update and no delete here to call.
  *
@@ -12,7 +15,7 @@ export interface LedgerStore {
   read(organizationId: OrganizationId, fromSequence?: number): Promise<readonly LedgerEntry[]>;
   extend(
     organizationId: OrganizationId,
-    next: (head: LedgerEntry | undefined) => LedgerEntry,
+    next: (head: Position | undefined) => LedgerEntry,
   ): Promise<LedgerEntry>;
 }
 
