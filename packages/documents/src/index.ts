@@ -6,6 +6,7 @@ export {
   DocumentKind,
   gatherEvidence,
   Period,
+  periodProblem,
   TEMPLATE,
   type DocumentRequest,
 } from './evidence.js';

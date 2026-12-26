@@ -15,6 +15,12 @@ export type DocumentKind = z.infer<typeof DocumentKind>;
 export const Period = z.strictObject({ from: z.iso.date(), to: z.iso.date() });
 export type Period = z.infer<typeof Period>;
 
+/** what is wrong with the days a report is asked for, as of today. */
+export function periodProblem({ from, to }: Period, now: Date): 'backwards' | 'ahead' | null {
+  if (from > to) return 'backwards';
+  return to > dayOf(now.toISOString()) ? 'ahead' : null;
+}
+
 /**
  * everything a document is drawn from, and nothing else: the same evidence
  * gives the same page, byte for byte. it travels inside the document.

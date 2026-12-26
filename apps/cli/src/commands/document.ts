@@ -8,12 +8,13 @@ import {
   FilesUnreadable,
   gatherEvidence,
   holds,
+  Period,
+  periodProblem,
   readFiles,
   renderDocument,
   tellRegister,
   type DocumentEvidence,
   type DocumentKind,
-  type Period,
 } from '@balise/documents';
 import { packagedFonts } from '@balise/documents/fonts';
 import { CONFIG_FILE } from '@balise/budgets';
@@ -91,11 +92,10 @@ function periodOf({ io, t }: Session, { kind, from, to }: DocumentCommand): Peri
   }
   if (from === undefined || to === undefined) throw new UsageError(errors.periodNeeded);
   for (const value of [from, to]) {
-    const real = /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
-    if (!real) throw new UsageError(fill(errors.badDate, { value }));
+    if (!Period.shape.from.safeParse(value).success) throw new UsageError(fill(errors.badDate, { value }));
   }
-  if (from > to) throw new UsageError(fill(errors.periodBackwards, { from, to }));
-  if (to > dayOf(io.now().toISOString())) throw new UsageError(fill(errors.periodAhead, { to }));
+  const problem = periodProblem({ from, to }, io.now());
+  if (problem !== null) throw new UsageError(fill(problem === 'ahead' ? errors.periodAhead : errors.periodBackwards, { from, to }));
   return { from, to };
 }
 
