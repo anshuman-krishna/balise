@@ -102,7 +102,11 @@ It is never a projected saving. "Convert these images and save 214 KB" is a
 statement about a page nobody measured, and a report that mixes one measurement
 with one projection has to be read as a projection throughout.
 
-Seven findings are defined. Six are quantities the capture holds:
+The published library `measure-core` derives findings from a capture. No command and
+no document shows any of them, because the thresholds they go by are open (section
+12.1).
+
+Seven are defined. Six are quantities the capture holds:
 
 | Finding | The quantity | Its share is of |
 | --- | --- | --- |
@@ -138,7 +142,7 @@ than as the whole.
 of the page and saying so is arithmetic. The minimum is 50 KB.
 
 The thresholds that decide whether a share is raised at all, and whether it is
-raised as a caution or as a breach, are provisional: see section 12.
+raised as a caution or as a breach, are provisional: see section 12.1.
 
 ### 1.3 What earlier records got wrong
 
@@ -461,19 +465,18 @@ tracked the grid, and that test is what corrected it.
 
 ### 10.2 Comparing one service with another
 
-Two comparisons appear in the product, and they are not the same kind of claim.
+Two comparisons are defined, and they are not the same kind of claim. No command and
+no document makes either of them.
 
 **Against a published distribution.** A measured value is placed in the quantile
 tables EcoIndex publishes for DOM nodes, requests and page weight. The table is
 someone else's, it is public, and the source and its version travel with the
-number. This is what the free scan's seventh finding does (section 1.2).
+number. This is what the seventh finding does (section 1.2).
 
-**Against the corpus.** The public index and the fleet view rank services
-against each other. Every position on those surfaces is computed from the
-services actually measured, and the size of that set is stated wherever a
-position is:
+**Against a corpus.** Balise keeps none. A ranking of services that were measured
+with it is held to these rules:
 
-1. **The corpus is what was measured.** The index states the number of services
+1. **The corpus is what was measured.** The ranking states the number of services
    it holds. It does not state a number of services someone intends to measure.
 2. **A rank is on a measured quantity**, transferred page weight, not on an
    estimate. Adjacent services' gCO2e bands overlap, so ordering by them would
@@ -486,7 +489,7 @@ position is:
    out of the argument.
 5. **Hosting is per service.** Green hosting credit is applied only where the
    Green Web Foundation check was made, and the date is carried. An unchecked
-   host receives no credit, and the surface says how many were unchecked.
+   host receives no credit, and the ranking says how many were unchecked.
 6. **A trend is two measurements against the scenario's own floor**, classified
    by the same function as every other delta. Where no floor is established
    there is no trend, and the cell says so.
@@ -629,8 +632,8 @@ What a machine that does nothing else would give has not been measured.
   decide what is called a problem on a service whose owner may never have asked to
   be measured. They are held in `PROVISIONAL_FINDING_THRESHOLDS` in
   `measure-core`, and a caller may supply its own.
-- **What a comparison between services may be made on** (section 10.2). A rank is
-  taken on transferred page weight, which is one metric standing in for a page's
+- **What a comparison between services may be made on** (section 10.2). A rank would
+  be taken on transferred page weight, which is one metric standing in for a page's
   cost. The reference model's estimate, the EcoIndex score, or no rank at all are
   the alternatives.
 
@@ -668,6 +671,7 @@ spread. A heavier page has not been tried.
 - Section 3: windows a page opens by itself stay shut. Until now they were opened and
   loaded beside the page, and nothing said so.
 - Section 2 names what else a page can set going that is not in its figures.
+- Sections 1.2 and 10.2 say that findings and rankings are defined and shown nowhere.
 
 *Existing registers.* The figures of a page never held what its windows loaded. Its
 scripts did share the processor with them, so on a page that opens windows script
