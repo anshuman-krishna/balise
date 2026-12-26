@@ -54,6 +54,12 @@ export async function send(request: IncomingMessage, response: ServerResponse, a
     ...(secure ? { 'strict-transport-security': 'max-age=31536000' } : {}),
     ...headers,
   };
+  if (status === 204) {
+    // it has no content, and may not name the length of any (RFC 9110, 8.6).
+    response.writeHead(status, all).end();
+    request.resume();
+    return;
+  }
   let bytes = typeof body === 'string' ? Buffer.from(body) : body;
   const packs = /\bgzip\b/.test(String(request.headers['accept-encoding'] ?? ''));
   if (packs && all['content-encoding'] === undefined && bytes.length > WORTH_COMPRESSING && /json|html/.test(all['content-type'] ?? '')) {
@@ -71,10 +77,15 @@ export async function bodyOf(request: IncomingMessage, limit: number): Promise<B
   if (Number(request.headers['content-length'] ?? 0) > limit) throw new Problem(413, 'too-large', { limit });
   const chunks: Buffer[] = [];
   let size = 0;
-  for await (const chunk of request.iterator({ destroyOnReturn: false }) as AsyncIterable<Buffer>) {
-    size += chunk.length;
-    if (size > limit) throw new Problem(413, 'too-large', { limit });
-    chunks.push(chunk);
+  try {
+    for await (const chunk of request.iterator({ destroyOnReturn: false }) as AsyncIterable<Buffer>) {
+      size += chunk.length;
+      if (size > limit) throw new Problem(413, 'too-large', { limit });
+      chunks.push(chunk);
+    }
+  } catch (error) {
+    // whoever was sending is gone, which is nothing that went wrong here.
+    throw request.complete || error instanceof Problem ? error : new Problem(400, 'cut-short');
   }
   return Buffer.concat(chunks);
 }

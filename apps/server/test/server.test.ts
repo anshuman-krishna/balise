@@ -183,8 +183,26 @@ describe('who may ask', () => {
     const headers = { cookie: both.headers['set-cookie']![0]!.split(';')[0]! };
     const { push } = await elsewhere(SEXTANT, 842_000);
     expect((await ask('/api/register', { method: 'POST', headers, body: push() })).status).toBe(403);
-    expect((await ask('/api/session', { method: 'DELETE', headers })).status).toBe(204);
+    const closed = await ask('/api/session', { method: 'DELETE', headers });
+    expect([closed.status, closed.headers['content-length'], closed.headers['transfer-encoding']]).toEqual([204, undefined, undefined]);
     expect((await ask('/api/register', { headers })).status).toBe(401);
+  });
+
+  it('ends the oldest session of a token that opens too many, and those of nobody else', async () => {
+    // from different addresses: one alone would be slowed down long before.
+    await start({ proxy: '127.0.0.1' });
+    const [busy, quiet] = [await tokenFor(SEXTANT, 'read'), await tokenFor(BOUSSOLE, 'read')];
+    let visitor = 0;
+    const open = async (token: string) => {
+      const from = { 'x-forwarded-for': `203.0.113.${(visitor += 1)}` };
+      const { headers } = await ask('/api/session', { method: 'POST', body: { token }, headers: from });
+      return { cookie: headers['set-cookie']![0]!.split(';')[0]! };
+    };
+    const isOpen = async (headers: Record<string, string>) => (await ask('/api/register', { headers })).status === 200;
+    const other = await open(quiet);
+    const cookies = [];
+    for (let index = 0; index < 21; index += 1) cookies.push(await open(busy));
+    expect(await Promise.all([other, cookies[0]!, cookies[1]!, cookies[20]!].map(isOpen))).toEqual([true, false, true, true]);
   });
 
   it('slows down whoever keeps guessing', async () => {
@@ -284,10 +302,12 @@ describe('a push', () => {
     expect(await kept()).toHaveLength(2);
   });
 
-  it('from two machines at once: one goes on, the other is told', async () => {
-    const [one, other] = [await elsewhere(SEXTANT, 842_000, 1), await elsewhere(SEXTANT, 611_000, 1)];
-    const statuses = (await Promise.all([push(one.push()), push(other.push())])).map(({ status }) => status);
-    expect(statuses.sort()).toEqual([200, 409]);
+  it('from two machines at once: one goes on, and the other is told so when it asks again', async () => {
+    const both = [await elsewhere(SEXTANT, 842_000, 1), await elsewhere(SEXTANT, 611_000, 1)];
+    const first = await Promise.all(both.map((one) => push(one.push())));
+    expect(first.map(({ status }) => status).sort()).toEqual([200, 429]);
+    const late = both[first.findIndex(({ status }) => status === 429)]!;
+    expect((await push(late.push())).status).toBe(409);
     expect(await kept()).toHaveLength(1);
   });
 
@@ -318,6 +338,101 @@ describe('a push', () => {
     expect((await ask('/api/files/balise.yml', { method: 'PUT', token, body: '#'.repeat(256_001) })).status).toBe(413);
     // without a length to believe, it counts.
     expect((await ask('/api/files/balise.yml', { method: 'PUT', token, body: '#'.repeat(256_001), headers: { 'transfer-encoding': 'chunked' } })).status).toBe(413);
+  });
+});
+
+describe('what is in memory at the same time', () => {
+  /** a push that has begun and does not go on. */
+  const half = (token: string) =>
+    new Promise<{ answered: Promise<Heard>; leave: () => void }>((resolve) => {
+      const sent = httpRequest({
+        ...{ host: '127.0.0.1', port: server.port, path: '/api/register', method: 'POST' },
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', 'content-length': '30000000' },
+      });
+      const answered = new Promise<Heard>((answer, reject) => {
+        sent.on('error', reject);
+        sent.on('response', async (response) => {
+          const chunks: Buffer[] = [];
+          for await (const chunk of response) chunks.push(chunk as Buffer);
+          const text = Buffer.concat(chunks).toString('utf8');
+          answer({ status: response.statusCode!, headers: response.headers, text, json: JSON.parse(text) });
+        });
+      });
+      answered.catch(() => {});
+      sent.write('{"entries":[', () => resolve({ answered, leave: () => sent.destroy() }));
+    });
+  /** what a push is told: that there is no place for it, or that it is none. */
+  const told = async (token: string) => (await ask('/api/register', { method: 'POST', token, body: {} })).json.error;
+
+  it('is one push of an organisation, and whoever comes on top is told before the rest is read', async () => {
+    await start();
+    const [sextant, second, boussole] = [await tokenFor(SEXTANT, 'ingest'), await tokenFor(SEXTANT, 'ingest'), await tokenFor(BOUSSOLE, 'ingest')];
+    const first = await half(sextant);
+    await vi.waitFor(async () => expect(await told(second)).toBe('busy'));
+    const refused = await (await half(second)).answered;
+    expect([refused.status, refused.json.error, refused.headers['retry-after']]).toEqual([429, 'busy', '2']);
+    expect(await told(boussole)).toBe('not-a-push');
+    // it never arrives, and its place is free again.
+    first.leave();
+    await vi.waitFor(async () => expect(await told(second)).toBe('not-a-push'));
+    expect(lines.filter((line) => line.startsWith('!'))).toEqual([]);
+  });
+
+  it('is four pushes in all', async () => {
+    await start();
+    const all: string[] = [];
+    for (const name of ['a', 'b', 'c', 'd', 'e'] as OrganizationId[]) all.push(await tokenFor(name, 'ingest'));
+    const begun = await Promise.all(all.slice(0, 4).map(half));
+    await vi.waitFor(async () => expect(await told(all[4]!)).toBe('busy'));
+    begun[0]!.leave();
+    await vi.waitFor(async () => expect(await told(all[4]!)).toBe('not-a-push'));
+  });
+
+  it('is what four of an organisation read, while the others of it wait and other organisations do not', async () => {
+    let inside = 0;
+    let most = 0;
+    let open = () => {};
+    const door = new Promise<void>((resolve) => (open = resolve));
+    const slow = (organization: OrganizationId) => {
+      const holding = data.holdingOf(organization);
+      const read: typeof holding.register.read = async (...asked) => {
+        most = Math.max(most, (inside += 1));
+        if (organization === SEXTANT) await door;
+        inside -= 1;
+        return holding.register.read(...asked);
+      };
+      return { ...holding, register: { ...holding.register, read } };
+    };
+    await start({ holdingOf: slow });
+    const [sextant, boussole] = [await tokenFor(SEXTANT, 'read'), await tokenFor(BOUSSOLE, 'read')];
+    const asked = Array.from({ length: 4 }, () => ask('/api/register', { token: sextant }));
+    await vi.waitFor(() => expect(inside).toBe(4));
+    // four that wait and go away again, and take no place with them.
+    const gone = Array.from({ length: 4 }, () =>
+      httpRequest({ host: '127.0.0.1', port: server.port, path: '/api/register', headers: { authorization: `Bearer ${sextant}` } }),
+    );
+    for (const one of gone) one.on('error', () => {}).end();
+    asked.push(...Array.from({ length: 5 }, () => ask('/api/register', { token: sextant })));
+    expect((await ask('/api/register', { token: boussole })).status).toBe(200);
+    for (const one of gone) one.destroy();
+    open();
+    expect((await Promise.all(asked)).map(({ status }) => status)).toEqual(Array(9).fill(200));
+    expect(most).toBeLessThanOrEqual(5);
+    const again = await Promise.all(Array.from({ length: 5 }, () => ask('/api/register', { token: sextant })));
+    expect(again.map(({ status }) => status)).toEqual(Array(5).fill(200));
+  });
+
+  it('is one answer for each connection: what is asked before it is out ends the connection', async () => {
+    await start();
+    const socket = connect(server.port, '127.0.0.1');
+    const heard: Buffer[] = [];
+    socket.on('data', (chunk) => heard.push(chunk));
+    socket.on('error', () => {});
+    const over = new Promise((resolve) => socket.once('close', resolve));
+    const one = `GET /api/session HTTP/1.1\r\nhost: 127.0.0.1:${server.port}\r\n\r\n`;
+    socket.write(one.repeat(50));
+    await over;
+    expect(Buffer.concat(heard).toString('utf8').match(/HTTP\/1\.1/g)?.length ?? 0).toBeLessThan(2);
   });
 });
 

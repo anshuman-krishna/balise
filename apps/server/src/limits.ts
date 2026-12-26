@@ -44,6 +44,33 @@ export function limiter({ burst, seconds }: Limit, now: () => number = Date.now,
   };
 }
 
+/** lets in one of a kind at a time and a few in all. null for whoever comes on top. */
+export function room({ each, all }: { each: number; all: number }): (key: string) => (() => void) | null {
+  const inside: string[] = [];
+  return (key) => {
+    if (inside.length >= all || inside.filter((one) => one === key).length >= each) return null;
+    inside.push(key);
+    return () => void inside.splice(inside.indexOf(key), 1);
+  };
+}
+
+/** a few at a time for each key, and the rest in line. gives what has to be called on leaving, once. */
+export function line(atOnce: number): (key: string) => Promise<() => void> {
+  const lines = new Map<string, { inside: number; waiting: (() => void)[] }>();
+  return async (key) => {
+    const own = lines.get(key) ?? { inside: 0, waiting: [] };
+    lines.set(key, own);
+    if (own.inside < atOnce) own.inside += 1;
+    else await new Promise<void>((resolve) => own.waiting.push(resolve));
+    return () => {
+      // the place goes to whoever is next, and is not free in between.
+      const next = own.waiting.shift();
+      if (next !== undefined) next();
+      else if ((own.inside -= 1) === 0) lines.delete(key);
+    };
+  };
+}
+
 /** an ipv4 address as itself, also where a socket writes it as an ipv6 one. */
 export const plainAddress = (address: string): string => address.replace(/^::ffff:(?=\d+\.)/i, '');
 

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { createServer, type IncomingMessage } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { isIP, type AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -25,7 +25,7 @@ import { rgesn2024v2 } from '@balise/rule-packs';
 import { GENESIS_PREV_HASH, LedgerEntry, Sha256, type OrganizationId } from '@balise/schemas';
 import type { Holding } from './data.js';
 import { bodyOf, cookieOf, DOCUMENT_POLICY, json, jsonOf, Problem, send, type Answer } from './http.js';
-import { askerOf, limiter, plainAddress } from './limits.js';
+import { askerOf, limiter, line, plainAddress, room } from './limits.js';
 import { logError, plainLog, type Log } from './log.js';
 import type { Site } from './site.js';
 import type { Holder, Scope, Tokens } from './tokens.js';
@@ -56,7 +56,8 @@ const FILES = [CONFIG_FILE, DOSSIER_FILE, ANSWERS_FILE] as const;
 const MAX_FILE_BYTES = 256_000;
 const MAX_PUSH_BYTES = 32_000_000;
 const SESSION_MS = 12 * 3_600_000;
-const MAX_SESSIONS = 1_000;
+/** for each token, so that signing in often ends the sessions of nobody else. */
+const MOST_SESSIONS = 20;
 
 const Push = z.strictObject({
   entries: z.array(LedgerEntry).min(1).max(200),
@@ -94,6 +95,10 @@ export async function startServer(options: ServerOptions, listen: { host: string
     push: limiter({ burst: 60, seconds: 1 }),
     document: limiter({ burst: 10, seconds: 5 }),
   };
+  // what is sent and what is asked for is in memory whole, so there is a number to how much of it there is
+  // at once: a token gone wild is a matter for its own organisation.
+  const pushing = room({ each: 1, all: 4 });
+  const reading = line(4);
   const pass = (limit: keyof typeof limits, key: string) => {
     const wait = limits[limit].wait(key);
     if (wait > 0) throw new Problem(429, 'too-often', { wait });
@@ -136,9 +141,12 @@ export async function startServer(options: ServerOptions, listen: { host: string
         const { token } = z.object({ token: z.string() }).catch({ token: '' }).parse(await jsonOf(request, 1_000));
         const holder = await tokens.holderOf(token);
         if (holder === null || !holder.scopes.includes('read')) throw new Problem(401, 'who-is-asking');
+        const at = now().getTime();
+        for (const [old, { until }] of sessions) if (until <= at) sessions.delete(old);
+        const own = [...sessions].filter(([, session]) => session.holder.tokenId === holder.tokenId);
+        if (own.length >= MOST_SESSIONS) sessions.delete(own[0]![0]);
         const id = randomBytes(32).toString('base64url');
-        sessions.set(id, { holder: { ...holder, scopes: ['read'] }, until: now().getTime() + SESSION_MS });
-        if (sessions.size > MAX_SESSIONS) sessions.delete(sessions.keys().next().value!);
+        sessions.set(id, { holder: { ...holder, scopes: ['read'] }, until: at + SESSION_MS });
         const flags = `Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_MS / 1000}${secure ? '; Secure' : ''}`;
         return json({ organization: holder.organization }, { headers: { 'set-cookie': `${cookieName}=${id}; ${flags}` } });
       },
@@ -169,24 +177,17 @@ export async function startServer(options: ServerOptions, listen: { host: string
       method: 'POST',
       path: /^\/api\/register$/,
       scope: 'ingest',
-      handle: async ({ request, holder, holding: { register } }) => {
+      handle: async ({ request, holder, holding }) => {
         pass('push', holder.tokenId);
-        const pushed = Push.safeParse(await jsonOf(request, MAX_PUSH_BYTES));
-        if (!pushed.success) throw new Problem(422, 'not-a-push');
-        const { entries, captures } = pushed.data;
-        if (entries.some(({ organizationId }) => organizationId !== holder.organization)) throw new Problem(403, 'not-yours');
-        const elsewhere = (head: Position | undefined) => new Problem(409, 'other-head', { head: head === undefined ? null : positionOf(head) });
-        const before = await register.head(holder.organization);
-        if (entries[0]!.prevHash !== (before?.entryHash ?? GENESIS_PREV_HASH)) throw elsewhere(before);
-        // everything is checked before anything is written.
-        const { findings } = await verifyRegister(entries, (digest) => captures[digest] ?? register.getCapture(digest));
-        if (findings.length > 0) throw new Problem(422, 'does-not-verify', { findings });
-        // a capture no entry names is evidence of nothing, and is not kept.
-        const named = readRegister(entries).sessions.flatMap(({ value }) => value.runs.map(({ capture }) => capture));
-        for (const digest of named) if (captures[digest] !== undefined) await register.putCapture(captures[digest]);
-        const adoption = await adopt(register, holder.organization, entries);
-        if (adoption.status === 'ends-elsewhere') throw elsewhere(adoption.head);
-        return json({ head: positionOf(entries.at(-1)!) });
+        const leave = pushing(holder.organization);
+        if (leave === null) throw new Problem(429, 'busy', { wait: 2 });
+        try {
+          const pushed = Push.safeParse(await jsonOf(request, MAX_PUSH_BYTES));
+          if (!pushed.success) throw new Problem(422, 'not-a-push');
+          return json({ head: await take(pushed.data, holder, holding) });
+        } finally {
+          leave();
+        }
       },
     },
     {
@@ -262,7 +263,7 @@ export async function startServer(options: ServerOptions, listen: { host: string
   const hosts = new Set<string>(publicUrl === undefined ? [] : [publicUrl.host]);
   const proxy = options.proxy === undefined ? undefined : plainAddress(options.proxy);
 
-  const respond = async (request: IncomingMessage): Promise<Answer> => {
+  const respond = async (request: IncomingMessage, response: ServerResponse): Promise<Answer> => {
     // a name somebody pointed at this address is not ours, whoever's browser believes it.
     if (!hosts.has(request.headers.host ?? '')) throw new Problem(421, 'not-this-host');
     const url = URL.parse(request.url ?? '/', 'http://localhost');
@@ -283,14 +284,22 @@ export async function startServer(options: ServerOptions, listen: { host: string
     if (route.scope === null) return route.handle(call);
     const holder = await holderOf(request);
     if (route.scope !== 'any' && !holder.scopes.includes(route.scope)) throw new Problem(403, 'not-allowed');
+    if (route.scope !== 'ingest') {
+      const leave = await reading(holder.organization);
+      // an answer is there until it is sent, however slowly somebody reads it.
+      if (response.destroyed) leave();
+      else response.once('close', leave);
+    }
     return route.handle({ ...call, holder, holding: holdingOf(holder.organization) });
   };
 
   const server = createServer(async (request, response) => {
+    // asked before the last answer was out. no browser and no web server does that, and what is answered would pile up here.
+    if (response.socket === null) return void request.socket.destroy();
     const started = performance.now();
     let answer: Answer;
     try {
-      answer = await respond(request);
+      answer = await respond(request, response);
     } catch (error) {
       const problem = error instanceof Problem ? error : new Problem(500, 'failed');
       if (problem !== error) logError(log, error);
@@ -310,6 +319,7 @@ export async function startServer(options: ServerOptions, listen: { host: string
   });
   server.headersTimeout = 10_000;
   server.requestTimeout = 60_000;
+  server.timeout = 60_000;
   server.maxConnections = 500;
   server.listen(listen.port, listen.host);
   await once(server, 'listening');
@@ -328,6 +338,23 @@ export async function startServer(options: ServerOptions, listen: { host: string
 }
 
 const positionOf = ({ sequence, entryHash }: Position): Position => ({ sequence, entryHash });
+
+/** adds what was sent to the register, all of it or nothing, and says where the register ends then. */
+async function take({ entries, captures }: z.infer<typeof Push>, { organization }: Holder, { register }: Holding): Promise<Position> {
+  if (entries.some(({ organizationId }) => organizationId !== organization)) throw new Problem(403, 'not-yours');
+  const elsewhere = (head: Position | undefined) => new Problem(409, 'other-head', { head: head === undefined ? null : positionOf(head) });
+  const before = await register.head(organization);
+  if (entries[0]!.prevHash !== (before?.entryHash ?? GENESIS_PREV_HASH)) throw elsewhere(before);
+  // everything is checked before anything is written.
+  const { findings } = await verifyRegister(entries, (digest) => captures[digest] ?? register.getCapture(digest));
+  if (findings.length > 0) throw new Problem(422, 'does-not-verify', { findings });
+  // a capture no entry names is evidence of nothing, and is not kept.
+  const named = readRegister(entries).sessions.flatMap(({ value }) => value.runs.map(({ capture }) => capture));
+  for (const digest of named) if (captures[digest] !== undefined) await register.putCapture(captures[digest]);
+  const adoption = await adopt(register, organization, entries);
+  if (adoption.status === 'ends-elsewhere') throw elsewhere(adoption.head);
+  return positionOf(entries.at(-1)!);
+}
 
 /** a request some other site made the visitor's browser send. */
 function isForeign({ headers }: IncomingMessage): boolean {
