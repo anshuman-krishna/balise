@@ -278,11 +278,27 @@ Promise.all([...targets.flatMap((target) => [get(target), socket(target)]), tran
 </script>`);
   };
 
-  it('follows no redirect into this machine', async () => {
-    respond = (_, response) => response.writeHead(302, { location: `http://127.0.0.1:${insidePort}/` }).end();
-    const open = await guarded({ 'site.example': [PUBLIC] });
+  it.each([
+    ['this machine', '127.0.0.1'],
+    ['this machine in ipv6', '[::1]'],
+    ['this machine in ipv4 inside ipv6', '[::ffff:127.0.0.1]'],
+    ['the network around it', '192.168.1.1'],
+    ['where a cloud keeps what its machines may do', '169.254.169.254'],
+    ['a link-local address', '[fe80::1]'],
+    ['a name that points inside', 'intranet.example'],
+    ['a name that points inside and outside', 'both.example'],
+  ])('follows a redirect to a public name, and from there none to %s', async (_, inward) => {
+    respond = ({ headers }, response) => {
+      const location = headers.host === 'site.example' ? 'http://next.example/' : `http://${inward}:${insidePort}/`;
+      response.writeHead(302, { location }).end();
+    };
+    const open = await guarded({
+      ...{ 'site.example': [PUBLIC], 'next.example': [PUBLIC] },
+      ...{ 'intranet.example': ['127.0.0.1'], 'both.example': [PUBLIC, '127.0.0.1'] },
+    });
     expect((await visit('http://site.example/', open.browserArgs)).error).toContain('ERR_SOCKS_CONNECTION_FAILED');
-    expect(open.refusals).toEqual([{ host: '127.0.0.1', port: insidePort, reason: 'private-address' }]);
+    expect(open.refusals).toMatchObject([{ port: insidePort, reason: 'private-address' }]);
+    expect(dialled).toEqual([PUBLIC, PUBLIC]);
     expect(reached).toEqual(new Set());
   });
 
