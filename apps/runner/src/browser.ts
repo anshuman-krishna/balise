@@ -66,6 +66,8 @@ export async function launchBrowser(options: BrowserOptions = {}): Promise<Brows
     return await chromium.launch({
       channel: 'chromium',
       args: [...LAUNCH_ARGS, ...(options.args ?? [])],
+      // windows nobody clicked for stay shut, as they do for a visitor. METHODOLOGY.md section 2.
+      ignoreDefaultArgs: ['--disable-popup-blocking'],
       chromiumSandbox: options.sandbox ?? sandboxed(),
     });
   } catch (error) {

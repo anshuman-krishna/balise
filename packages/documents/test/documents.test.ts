@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { METHODOLOGY_VERSION } from '@balise/evidence';
 import { sha256 } from '@balise/ledger';
 import { rgesn2024v2 } from '@balise/rule-packs';
 import { around, scenarioOf, TestRegister } from '@balise/evidence/testing';
@@ -48,8 +49,8 @@ describe('a document', () => {
 
   // when one of these moves, documents already handed out no longer draw the
   // same. raise TEMPLATE, then write the new digests down.
-  it('draws what template 3 drew', async () => {
-    expect(TEMPLATE).toBe(3);
+  it('draws what template 4 drew', async () => {
+    expect(TEMPLATE).toBe(4);
     const digests: Record<string, string> = {};
     for (const kind of ['annexe', 'rapport', 'declaration'] as const) {
       for (const locale of ['fr', 'en'] as const) {
@@ -58,12 +59,12 @@ describe('a document', () => {
     }
     expect(digests).toMatchInlineSnapshot(`
       {
-        "annexe en": "1ce62abba3091166",
-        "annexe fr": "bf115922c0bacc20",
-        "declaration en": "14e1540c8adf5f49",
-        "declaration fr": "8e14447ba3fee55e",
-        "rapport en": "c95a8646983a036c",
-        "rapport fr": "9daf75552db85ffe",
+        "annexe en": "05d68e8c32a14ab1",
+        "annexe fr": "0e25fd6d7f976c26",
+        "declaration en": "d0e80162b6d09738",
+        "declaration fr": "3ac23bb9b4d94250",
+        "rapport en": "1b6f855a3614238d",
+        "rapport fr": "0a29cd1d9d1d0b95",
       }
     `);
   });
@@ -93,7 +94,7 @@ describe('a document', () => {
 
   it('says what stands against its own figures: the draft, the machine, the missing floor, script time', async () => {
     const text = textOf(await draw('annexe', { locale: 'en' }));
-    expect(text).toContain('is a draft (version 1.0-draft.2). Nobody outside has reviewed it yet');
+    expect(text).toContain(`is a draft (version ${METHODOLOGY_VERSION}). Nobody outside has reviewed it yet`);
     expect(text).toContain('2 of the 2 sessions quoted here were made outside the pinned container');
     expect(text).toContain('No noise floor is established yet for: Demander un acte de naissance');
     expect(text).toContain('JS time does not reproduce from one session to the next yet');

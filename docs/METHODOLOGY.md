@@ -1,6 +1,6 @@
 # Balise measurement methodology
 
-**Version 1.0-draft.2. A draft: nobody outside has reviewed it yet.**
+**Version 1.0-draft.3. A draft: nobody outside has reviewed it yet.**
 
 This document is the public measurement contract. It states exactly how a figure
 produced by Balise was arrived at, so that a buyer can check the claim without
@@ -178,6 +178,11 @@ accuracy for reproducibility. A competitor measuring on real devices will report
 different numbers, and for some questions theirs are better ones. Ours are
 repeatable, and repeatability is what a contractual claim needs.
 
+What a page sets going beside itself is not in its figures. A window it opens stays
+shut, as it does for a visitor who clicked nothing. What a service worker fetches is
+loaded and not counted. And a page that uses a shared worker cannot be measured:
+the browser never tells the end of its loading, and the run fails and names it.
+
 ## 3. The browser
 
 Measurements are taken with Chromium, pinned to an exact build:
@@ -215,6 +220,9 @@ and for nothing else:
 --host-resolver-rules=MAP redirector.gvt1.com ~NOTFOUND
 --enable-features=CDPScreenshotNewSurface,NetworkTimeServiceQuerying:FetchBehavior/on-demand-only
 ```
+
+One switch the library that drives Chromium would add is left out:
+`--disable-popup-blocking`. Nobody clicks during a measurement, so no window opens.
 
 Chromium runs inside its own sandbox. Turning that off takes an explicit
 `BALISE_CHROMIUM_SANDBOX=off`, for throwaway build machines that cannot provide
@@ -654,6 +662,17 @@ the fixture page that runs scripts, 28 alternated pairs of loads gave 22.9 ms (M
 spread. A heavier page has not been tried.
 
 ## 13. Versions
+
+**1.0-draft.3**, 26 December 2026.
+
+- Section 3: windows a page opens by itself stay shut. Until now they were opened and
+  loaded beside the page, and nothing said so.
+- Section 2 names what else a page can set going that is not in its figures.
+
+*Existing registers.* The figures of a page never held what its windows loaded. Its
+scripts did share the processor with them, so on a page that opens windows script
+time can fall from now on, and a page that does something else when it is refused
+one is measured doing that. Every other page is measured as before.
 
 **1.0-draft.2**, 26 December 2026.
 

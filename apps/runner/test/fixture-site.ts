@@ -140,6 +140,15 @@ fetch('/app.js').then((response) => response.blob()).then((copy) => {
 });
 </script>`,
     '/cached': '<script src="/cached.js"></script>',
+    // every way to a window for a page nobody clicked, windows that open windows, and one that waits for a click.
+    '/windows': `<form target="_blank" action="/window"></form><a target="_blank" href="/window">x</a><script>
+const depth = Number(location.search.slice(1));
+if (depth < 3) for (const name of ['', 'named']) window.open('/windows?' + (depth + 1), name);
+document.forms[0].submit();
+document.links[0].click();
+setInterval(() => navigator.userActivation.isActive && window.open('/window'), 5);
+</script>`,
+    '/registers': '<script>navigator.serviceWorker.register("/worker.js")</script>',
   };
 
   const comment = (bytes: number) => `/*${'z'.repeat(bytes - 4)}*/`;
@@ -154,6 +163,12 @@ fetch('/app.js').then((response) => response.blob()).then((copy) => {
     switch (path) {
       case '/app.js':
         return send(response, 'text/javascript', `/*${'a'.repeat(FIXTURE_SCRIPT_BYTES - 4)}*/`);
+      case '/worker.js':
+        return send(
+          response,
+          'text/javascript',
+          'addEventListener("install", (event) => event.waitUntil(Promise.all([1, 2, 3].map((index) => fetch("/ahead.js?" + index)))))',
+        );
       case '/cached.js':
         return send(response, 'text/javascript', `/*${'c'.repeat(FIXTURE_SCRIPT_BYTES - 4)}*/`, {
           'cache-control': 'max-age=3600',

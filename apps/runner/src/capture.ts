@@ -96,7 +96,11 @@ async function settle(page: Page, log: NetworkLog, timeout: number): Promise<voi
   }
 }
 
-const NODE_COUNT = 'document.getElementsByTagName("*").length';
+/** asked over the protocol: playwright's own way counts as a click, and a page that was clicked may open windows. */
+async function countNodes(cdp: CDPSession): Promise<number> {
+  const { result } = await cdp.send('Runtime.evaluate', { expression: 'document.getElementsByTagName("*").length' });
+  return Number(result.value);
+}
 
 /** a phase the protocol has no timing for reads -1, and a cache hit has none at all. */
 function timingOf(response: Response, navigationStartedAt: number | null) {
@@ -189,10 +193,10 @@ export async function captureRun(browser: Browser, options: CaptureOptions): Pro
     if (options.coverage === true) await startCoverage(page);
 
     await page.goto(options.url, { waitUntil: 'load', timeout });
-    const domNodeCountAtLoad = Number(await page.evaluate(NODE_COUNT));
+    const domNodeCountAtLoad = await countNodes(cdp);
     await settle(page, log, timeout);
     const { requestCount, responses } = log.stop();
-    const domNodeCountAtNetworkIdle = Number(await page.evaluate(NODE_COUNT));
+    const domNodeCountAtNetworkIdle = await countNodes(cdp);
     const jsExecutionMs = await scriptDurationMs(cdp);
 
     // read only now: while the page loads it would put our own work inside the

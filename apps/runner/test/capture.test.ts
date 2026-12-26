@@ -164,6 +164,15 @@ describe.skipIf(!installed)('captureRun', () => {
     ]);
   });
 
+  it('opens no window for a page, and measures the page', async () => {
+    site.asked.length = 0;
+    const { capture } = await run('/windows');
+    expect(site.asked.filter((entry) => entry !== 'GET /favicon.ico').toSorted()).toEqual(['GET /style.css', 'GET /windows']);
+    expect(capture.resources.map(({ url }) => new URL(url).pathname)).toEqual(['/windows', '/style.css']);
+    expect(capture.requestCount).toBe(2);
+    expect(capture.domNodeCountAtNetworkIdle).toBe(9);
+  });
+
   it('takes the origin a page moved to for its own, and the redirect for the only thing from elsewhere', async () => {
     const { capture } = await run('/left');
     const home = new URL(resource(capture, '/home').url).origin;
