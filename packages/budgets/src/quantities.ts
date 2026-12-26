@@ -26,6 +26,12 @@ function parseCount(written: string): number | null {
   return /^\d+$/.test(written.trim()) ? Number(written) : null;
 }
 
+/** `250ms`, or `250`: every key it can stand under ends in `_ms`. */
+function parseMilliseconds(written: string): number | null {
+  const match = /^(\d+)\s*(?:ms)?$/.exec(written.trim());
+  return match === null ? null : Number(match[1]);
+}
+
 interface Notation {
   parse: (written: string) => number | null;
   example: string;
@@ -35,7 +41,7 @@ const NOTATIONS: Partial<Record<Unit, Notation>> = {
   bytes: { parse: parseByteSize, example: '900KB' },
   pct: { parse: parsePercent, example: '30%' },
   count: { parse: parseCount, example: '60' },
-  ms: { parse: parseCount, example: '250' },
+  ms: { parse: parseMilliseconds, example: '250ms' },
 };
 
 /** how a limit on a metric is written, by the unit of the metric. */

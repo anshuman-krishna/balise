@@ -50,6 +50,12 @@ describe('quantities', () => {
     expect(notationOf('count').parse('90.5')).toBeNull();
   });
 
+  it('reads a time with its unit or without', () => {
+    const { parse } = notationOf('ms');
+    expect(['250ms', '250 ms', '250'].map(parse)).toEqual([250, 250, 250]);
+    expect(['250s', '0.25', 'ms'].map(parse)).toEqual([null, null, null]);
+  });
+
   it('gives an example of each that it reads itself', () => {
     for (const unit of ['bytes', 'pct', 'count', 'ms'] as const) {
       const { parse, example } = notationOf(unit);
